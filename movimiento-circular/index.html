@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Movimiento circular</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mismo lenguaje visual que "Movimiento rectilíneo": gráficas a la izquierda, planteamiento y lectura a la derecha. */
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3; --hatch:#b9c3d3;
+  --grid-minor:rgba(43,97,170,.07); --grid-major:rgba(43,97,170,.18);
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c; --hatch:#3a4862;
+    --grid-minor:rgba(120,165,235,.06); --grid-major:rgba(120,165,235,.16);
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c; --hatch:#3a4862;
+  --grid-minor:rgba(120,165,235,.06); --grid-major:rgba(120,165,235,.16);
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:22px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:70ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+canvas.edit{touch-action:none}
+.cwrap{min-width:0}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar input[type=range]{flex:1 1 200px;min-width:0}
+.tval{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--ink)}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%}
+input[type=range]{accent-color:var(--ink);width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.means .tag{font:700 12px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;display:inline-block;margin-right:6px}
+.means .ar{color:var(--vel)} .means .sl{color:var(--A)}
+
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .field label,.sl .field label{display:flex;justify-content:space-between;gap:6px}
+.fgrid .field label .nt,.field label .nt{text-transform:none}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+input[type=text]:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.pv{font:600 13px var(--f-mono);color:var(--ink);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.sl{display:grid;gap:12px}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 12px var(--f-mono);color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Dinámica</div>
+    <h1>Movimiento circular</h1>
+    <p>Periodo, frecuencia, velocidad angular y aceleración centrípeta enlazados, y las fuerzas que la producen en seis situaciones: cuerda, curva, círculo vertical, péndulo cónico y cilindro que gira.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar">
+          <button id="bPlay" class="play">❚❚ Pausa</button>
+          <span class="note" id="speedNote"></span>
+        </div>
+        <div class="cwrap" id="w0"><canvas id="c0" aria-label="Escena del movimiento circular"></canvas></div>
+        <div class="legend" id="legend"></div>
+        <div class="cwrap" id="w1"><canvas id="c1" aria-label="Gráfica o diagrama auxiliar"></canvas></div>
+        <p class="note" id="auxNote"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="means" id="means"></div>
+      </div>
+
+      <div class="card">
+        <h2>2 · Datos</h2>
+        <div class="field" id="exF"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+        <div class="sl" id="sl"></div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="kV" checked> <span>Velocidad v</span></label>
+          <label class="check"><input type="checkbox" id="kA" checked> <span>Aceleración a<sub>c</sub></span></label>
+          <label class="check"><input type="checkbox" id="kF" checked> <span id="kFt">Fuerzas</span></label>
+        </div>
+        <div class="row">
+          <div class="field"><label for="gS">Gravedad <span class="nt">g</span></label>
+            <select id="gS"><option value="9.81" selected>9,81 m/s²</option><option value="10">10 m/s²</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+/* número con 3 cifras significativas, coma decimal y notación científica solo si hace falta */
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(3)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 3 });
+};
+/* valor para las cajas de texto (editable: coma decimal y 1,5e11) */
+const plain = n => {
+  if (!isFinite(n)) return '';
+  const a = Math.abs(n);
+  const s = (a >= 1e6 || (a < 1e-3 && a > 0)) ? n.toExponential(3).replace(/\.?0+e/, 'e').replace('e+', 'e') : String(+n.toPrecision(4));
+  return s.replace('.', ',');
+};
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const nice = span => { const r = span / 6, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: U(v, u), hl });
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const st = {
+  sc: 'cin', g: 9.81, phi: 0, clk: 0, playing: true,
+  cin: { r: 3.5, w: TAU / 1.24, m: 1, dth: 90 },
+  pv: {}, show: { v: true, a: true, f: true }
+};
+const gg = () => st.g;
+
+/* =====================================================================
+   SITUACIONES. Para añadir una nueva basta con una entrada en SC:
+   params (deslizadores), compute() → { omega, r, v, ac, rows, status, … },
+   scene() dibuja la escena y aux() la gráfica o el diagrama de abajo.
+   ===================================================================== */
+const P = id => st.pv[st.sc][id];
+
+const SC = {
+  cin: {
+    g: 'Cinemática', name: 'Cinemática: T, f, ω, v y a_c', fz: 'Marcar P, Q y Δv', params: [],
+    txt: 'En un movimiento circular uniforme el módulo de la velocidad no cambia, pero su dirección sí. Por eso hay aceleración: apunta siempre hacia el centro (aceleración centrípeta) y vale a<sub>c</sub> = v²/r = ω²r = 4π²r/T². La fuerza neta, F = m·a<sub>c</sub>, apunta al mismo sitio.',
+    leg: [['vel', 'velocidad v (tangente)'], ['A', 'aceleración a_c (al centro)'], ['meet', 'variación de velocidad Δv']],
+    compute() {
+      const { r, w, m, dth } = st.cin, v = w * r, ac = w * w * r, th = dth * Math.PI / 180;
+      const dv = 2 * v * Math.sin(th / 2), dt = th / w, am = dv / dt;
+      return { omega: w, r, v, ac, m, th, dv, rows: [
+        row('Velocidad <span class="nt">v</span> = ω·r', fmtS(v), 'm/s'),
+        row('Aceleración centrípeta <span class="nt">a<sub>c</sub></span>', fmtS(ac), 'm/s²', true),
+        row('Fuerza centrípeta <span class="nt">F = m·a<sub>c</sub></span>', fmtS(m * ac), 'N', true),
+        row('|Δv| entre P y Q', fmtS(dv), 'm/s'),
+        row('Tiempo de P a Q', fmtS(dt), 's'),
+        row('Aceleración <i>media</i> P→Q', fmtS(am), 'm/s²'),
+        row('<span class="nt">a<sub>media</sub> / a<sub>c</sub></span>', fmtS(am / ac), '')
+      ], status: null };
+    },
+    scene(c, W, H, tk, R, phi) { topView(c, W, H, tk, R, phi, { radius: true, cin: true }); },
+    aux(c, W, H, tk, R) { triangleDv(c, W, H, tk, R); },
+    note: R => `Δv apunta hacia el centro. |Δv| = 2·v·sen(Δθ/2) = ${fmtS(R.dv / R.v)}·v. Cuando Δθ → 0, la aceleración media tiende a a<sub>c</sub>.`
+  },
+
+  cuerda: {
+    g: 'Fuerzas', name: 'Masa atada a una cuerda (mesa horizontal)', fz: 'Fuerza real (tensión)',
+    params: [
+      { id: 'm', lab: 'Masa <span class="nt">m</span>', u: 'kg', min: 0.1, max: 5, step: 0.1, def: 1.0, d: 1 },
+      { id: 'r', lab: 'Longitud de la cuerda <span class="nt">r</span>', u: 'm', min: 0.1, max: 2, step: 0.05, def: 0.40, d: 2 },
+      { id: 'v', lab: 'Velocidad <span class="nt">v</span>', u: 'm/s', min: 0.5, max: 10, step: 0.1, def: 2.0, d: 1 },
+      { id: 'Tm', lab: 'Tensión de rotura', u: 'N', min: 5, max: 50, step: 1, def: 20, d: 0 }],
+    txt: 'Una masa gira sobre una mesa horizontal sin rozamiento. La única fuerza horizontal es la tensión de la cuerda, y <b>ella</b> es la fuerza centrípeta: T = m·v²/r. (El peso y la normal se compensan y no se dibujan.) Sube v hasta que la cuerda se rompa y mira por dónde sale la masa.',
+    leg: [['vel', 'velocidad v'], ['A', 'tensión T (centrípeta)']],
+    compute() {
+      const m = P('m'), r = P('r'), v = P('v'), Tm = P('Tm'), T = m * v * v / r, w = v / r;
+      const vmax = Math.sqrt(Tm * r / m), rmin = m * v * v / Tm, slip = T > Tm;
+      return { omega: w, r, v, ac: v * v / r, m, T, Tm, slip, vmax, rows: [
+        row('Tensión <span class="nt">T = m·v²/r</span>', fmtS(T), 'N', true),
+        row('Tensión de rotura', fmtS(Tm), 'N'),
+        row('Velocidad máxima', fmtS(vmax), 'm/s', true),
+        row('Longitud mínima para esta v', fmtS(rmin), 'm'),
+        row('Velocidad angular <span class="nt">ω</span>', fmtS(w), 'rad/s'),
+        row('Periodo <span class="nt">T<sub>p</sub></span>', fmtS(TAU / w), 's')
+      ], status: slip ? { ok: false, t: `¡La cuerda se rompe! Hace falta T = ${fmtS(T)} N y solo aguanta ${fmtS(Tm)} N. La masa sale por la tangente.` }
+        : { ok: true, t: `La cuerda aguanta (T = ${fmtS(T)} N ≤ ${fmtS(Tm)} N).` } };
+    },
+    scene(c, W, H, tk, R, phi) { topView(c, W, H, tk, R, phi, { string: true, F: { val: R.T, ref: R.Tm, lab: 'T', unit: 'N', col: 'A' }, slip: R.slip }); },
+    aux(c, W, H, tk, R) {
+      plot(c, W, H, tk, { title: 'Tensión necesaria según la velocidad', x0: 0, x1: Math.max(R.vmax * 1.7, R.v * 1.15), fn: x => R.m * x * x / R.r,
+        xl: 'v (m/s)', yl: 'T (N)', cur: R.v, thr: R.Tm, thrLab: 'rotura', mark: [{ x: R.vmax, y: R.Tm, lab: 'v máx' }] });
+    },
+    note: () => 'La tensión crece con el cuadrado de la velocidad: si duplicas v, T se multiplica por 4.'
+  },
+
+  curva: {
+    g: 'Fuerzas', name: 'Coche en una curva plana', fz: 'Fuerza real (rozamiento)',
+    params: [
+      { id: 'm', lab: 'Masa del coche <span class="nt">m</span>', u: 'kg', min: 500, max: 2000, step: 50, def: 1100, d: 0 },
+      { id: 'r', lab: 'Radio de la curva <span class="nt">r</span>', u: 'm', min: 20, max: 200, step: 5, def: 95, d: 0 },
+      { id: 'v', lab: 'Velocidad <span class="nt">v</span>', u: 'm/s', min: 5, max: 40, step: 0.5, def: 20, d: 1 },
+      { id: 'mu', lab: 'Coef. de rozamiento estático <span class="nt">μ</span>', u: '', min: 0.1, max: 1, step: 0.05, def: 0.70, d: 2 }],
+    txt: 'En una curva sin peralte, el rozamiento entre las ruedas y el asfalto hace de fuerza centrípeta. Si la fuerza que hace falta, m·v²/r, supera la máxima que da el suelo, μ·m·g, el coche se sale por la tangente. Prueba con μ = 0,70 (seco) y μ = 0,40 (mojado) y fíjate en que la masa no influye en v<sub>máx</sub>.',
+    leg: [['vel', 'velocidad v'], ['A', 'rozamiento f (centrípeta)']],
+    compute() {
+      const m = P('m'), r = P('r'), v = P('v'), mu = P('mu'), g = gg(), f = m * v * v / r, fm = mu * m * g, w = v / r;
+      const vmax = Math.sqrt(mu * g * r), slip = f > fm;
+      return { omega: w, r, v, ac: v * v / r, m, f, fm, slip, vmax, rows: [
+        row('Fuerza necesaria <span class="nt">m·v²/r</span>', fmtS(f), 'N', true),
+        row('Rozamiento máximo <span class="nt">μ·m·g</span>', fmtS(fm), 'N'),
+        row('Velocidad máxima <span class="nt">√(μ·g·r)</span>', fmtS(vmax), 'm/s', true),
+        row('Velocidad máxima', fmtS(vmax * 3.6), 'km/h'),
+        row('Velocidad actual', fmtS(v * 3.6), 'km/h')
+      ], status: slip ? { ok: false, t: `¡Derrapa! Hacen falta ${fmtS(f)} N y el suelo solo da ${fmtS(fm)} N. Velocidad máxima: ${fmtS(vmax)} m/s (${fmtS(vmax * 3.6)} km/h).` }
+        : { ok: true, t: `Toma la curva sin derrapar (f = ${fmtS(f)} N ≤ ${fmtS(fm)} N).` } };
+    },
+    scene(c, W, H, tk, R, phi) { topView(c, W, H, tk, R, phi, { ring: true, F: { val: R.f, ref: R.fm, lab: 'f', unit: 'N', col: 'A' }, slip: R.slip }); },
+    aux(c, W, H, tk, R) {
+      plot(c, W, H, tk, { title: 'Fuerza necesaria según la velocidad', x0: 0, x1: Math.max(R.vmax * 1.7, R.v * 1.15), fn: x => R.m * x * x / R.r,
+        xl: 'v (m/s)', yl: 'f (N)', cur: R.v, thr: R.fm, thrLab: 'μ·m·g', mark: [{ x: R.vmax, y: R.fm, lab: 'v máx' }] });
+    },
+    note: () => 'Donde la curva azul corta la línea del rozamiento máximo está la velocidad límite.'
+  },
+
+  vertical: {
+    g: 'Fuerzas', name: 'Círculo vertical (cuerda)', fz: 'Fuerzas (peso y tensión)',
+    params: [
+      { id: 'm', lab: 'Masa <span class="nt">m</span>', u: 'kg', min: 0.1, max: 5, step: 0.1, def: 0.5, d: 1 },
+      { id: 'r', lab: 'Radio <span class="nt">r</span>', u: 'm', min: 0.2, max: 3, step: 0.1, def: 1.0, d: 1 },
+      { id: 'v', lab: 'Rapidez <span class="nt">v</span> (constante)', u: 'm/s', min: 0, max: 12, step: 0.1, def: 6.0, d: 1 }],
+    txt: 'Una masa gira con rapidez constante en un círculo vertical. El peso siempre apunta abajo, así que la tensión tiene que cambiar a lo largo de la vuelta: es máxima abajo (T = mv²/r + mg) y mínima arriba (T = mv²/r − mg). Si arriba saliera negativa, la cuerda se afloja: hace falta v² ≥ g·r.',
+    leg: [['vel', 'velocidad v'], ['A', 'tensión T'], ['ink', 'peso mg']],
+    compute() {
+      const m = P('m'), r = P('r'), v = P('v'), g = gg(), k = m * v * v / r, w = v / r;
+      const Tb = k + m * g, Tt = k - m * g, vmin = Math.sqrt(g * r);
+      const Tnow = k + m * g * Math.cos(st.phi);
+      return { omega: w, r, v, ac: v * v / r, m, k, Tb, Tt, Tnow, vmin, rows: [
+        row('Tensión abajo <span class="nt">mv²/r + mg</span>', fmtS(Tb), 'N', true),
+        row('Tensión arriba <span class="nt">mv²/r − mg</span>', fmtS(Tt), 'N', true),
+        row('Tensión ahora', fmtS(Tnow), 'N'),
+        row('Velocidad mínima arriba <span class="nt">√(g·r)</span>', fmtS(vmin), 'm/s'),
+        row('Fuerza centrípeta <span class="nt">m·v²/r</span>', fmtS(k), 'N'),
+        row('Periodo', fmtS(w > 0 ? TAU / w : Infinity), 's')
+      ], status: Tt < 0 ? { ok: false, t: `Arriba la cuerda se aflojaría: v = ${fmtS(v)} m/s es menor que √(g·r) = ${fmtS(vmin)} m/s. Con esta velocidad la masa no completaría el círculo.` }
+        : { ok: true, t: `La cuerda va tensa en toda la vuelta (T arriba = ${fmtS(Tt)} N).` } };
+    },
+    scene(c, W, H, tk, R, phi) { verticalView(c, W, H, tk, R, phi); },
+    aux(c, W, H, tk, R) {
+      const al = ((phi => (phi % TAU + TAU) % TAU)(st.phi)) * 180 / Math.PI;
+      plot(c, W, H, tk, { title: 'Tensión a lo largo de la vuelta', x0: 0, x1: 360, xs: 90, fn: x => R.k + R.m * gg() * Math.cos(x * Math.PI / 180),
+        xl: 'posición α desde el punto más bajo (°)', yl: 'T (N)', cur: al, thr: 0, thrLab: 'T = 0', shadeNeg: true });
+    },
+    note: () => 'La zona sombreada es donde la cuerda estaría floja (T < 0): la masa no seguiría el círculo.'
+  },
+
+  conico: {
+    g: 'Fuerzas', name: 'Péndulo cónico', fz: 'Fuerzas (peso, tensión y resultante)',
+    params: [
+      { id: 'L', lab: 'Longitud de la cuerda <span class="nt">L</span>', u: 'm', min: 0.3, max: 3, step: 0.1, def: 1.0, d: 1 },
+      { id: 'm', lab: 'Masa <span class="nt">m</span>', u: 'kg', min: 0.1, max: 3, step: 0.1, def: 0.5, d: 1 },
+      { id: 'w', lab: 'Velocidad angular <span class="nt">ω</span>', u: 'rad/s', min: 0.5, max: 12, step: 0.1, def: 5.0, d: 1 }],
+    txt: 'La masa describe un círculo horizontal. La tensión se descompone en una componente vertical, que compensa el peso (T·cosθ = mg), y una horizontal, que es la fuerza centrípeta (T·senθ = m·ω²·r). No hay ninguna fuerza «centrípeta» extra: solo la tensión y el peso. Si ω² ≤ g/L la masa ni se despega.',
+    leg: [['vel', 'velocidad v'], ['A', 'tensión T'], ['ink', 'peso mg'], ['B', 'resultante (centrípeta)']],
+    compute() {
+      const L = P('L'), m = P('m'), w = P('w'), g = gg(), lift = w * w * L > g;
+      const cth = lift ? g / (w * w * L) : 1, th = Math.acos(cth), r = L * Math.sin(th), T = m * g / cth, Fc = m * w * w * r;
+      return { omega: w, r, v: w * r, ac: w * w * r, m, L, th, T, Fc, lift, rows: [
+        row('Ángulo con la vertical <span class="nt">θ</span>', fmtS(th * 180 / Math.PI), '°', true),
+        row('Radio del círculo <span class="nt">r = L·senθ</span>', fmtS(r), 'm'),
+        row('Tensión <span class="nt">T = mg/cosθ</span>', fmtS(T), 'N', true),
+        row('Fuerza centrípeta <span class="nt">T·senθ</span>', fmtS(Fc), 'N'),
+        row('Velocidad <span class="nt">v</span>', fmtS(w * r), 'm/s'),
+        row('Periodo', fmtS(TAU / w), 's')
+      ], status: lift ? { ok: true, t: `cos θ = g/(ω²·L) = ${fmtS(cth)}. Más ω, más se abre el péndulo.` }
+        : { ok: false, t: `Con ω² ≤ g/L (ω ≤ ${fmtS(Math.sqrt(g / L))} rad/s) la masa no se despega: cuelga vertical.` } };
+    },
+    scene(c, W, H, tk, R, phi) { conicView(c, W, H, tk, R, phi); },
+    aux(c, W, H, tk, R) { triangleF(c, W, H, tk, R); },
+    note: R => `tan θ = ω²·r/g = v²/(r·g) = ${fmtS(Math.tan(R.th))}. La tensión no es «centrípeta» por sí sola: lo es su componente horizontal.`
+  },
+
+  rotor: {
+    g: 'Fuerzas', name: 'Persona pegada a la pared de un cilindro', fz: 'Fuerzas (normal, peso y rozamiento)',
+    params: [
+      { id: 'r', lab: 'Radio del cilindro <span class="nt">r</span>', u: 'm', min: 2, max: 10, step: 0.5, def: 5.0, d: 1 },
+      { id: 'mu', lab: 'Coef. de rozamiento estático <span class="nt">μ</span>', u: '', min: 0.2, max: 1, step: 0.05, def: 0.60, d: 2 },
+      { id: 'rpm', lab: 'Giro', u: 'rpm', min: 0, max: 60, step: 0.5, def: 30, d: 1 },
+      { id: 'm', lab: 'Masa de la persona <span class="nt">m</span>', u: 'kg', min: 40, max: 100, step: 1, def: 60, d: 0 }],
+    txt: 'Una persona está pegada a la pared interior de un cilindro que gira y se baja el suelo. La normal de la pared es la fuerza centrípeta (N = m·ω²·r) y el rozamiento estático, vertical, sostiene el peso. Se sostiene si μ·N ≥ m·g, es decir, ω² ≥ g/(μ·r). La masa no influye.',
+    leg: [['B', 'normal N (centrípeta)'], ['meet', 'rozamiento f'], ['ink', 'peso mg']],
+    compute() {
+      const r = P('r'), mu = P('mu'), rpm = P('rpm'), m = P('m'), g = gg(), w = rpm * TAU / 60, N = m * w * w * r, fm = mu * N;
+      const wmin = Math.sqrt(g / (mu * r)), slip = fm < m * g;
+      return { omega: w, r, v: w * r, ac: w * w * r, m, N, fm, slip, wmin, rows: [
+        row('Normal <span class="nt">N = m·ω²·r</span>', fmtS(N), 'N', true),
+        row('Rozamiento máximo <span class="nt">μ·N</span>', fmtS(fm), 'N'),
+        row('Peso <span class="nt">m·g</span>', fmtS(m * g), 'N'),
+        row('Giro mínimo', fmtS(wmin * 60 / TAU), 'rpm', true),
+        row('Velocidad angular mínima', fmtS(wmin), 'rad/s'),
+        row('Aceleración centrípeta', fmtS(w * w * r), 'm/s²')
+      ], status: slip ? { ok: false, t: `Se desliza hacia abajo: μ·N = ${fmtS(fm)} N < m·g = ${fmtS(m * g)} N. Hace falta girar al menos a ${fmtS(wmin * 60 / TAU)} rpm.` }
+        : { ok: true, t: `Se queda pegada a la pared (μ·N = ${fmtS(fm)} N ≥ m·g = ${fmtS(m * g)} N).` } };
+    },
+    scene(c, W, H, tk, R, phi) { rotorView(c, W, H, tk, R, phi); },
+    aux(c, W, H, tk, R) {
+      const k = 60 / TAU, mu = P('mu');
+      plot(c, W, H, tk, { title: 'Rozamiento máximo según el giro', x0: 0, x1: Math.max(R.wmin * k * 2, (R.omega * k) * 1.2, 10), fn: x => mu * R.m * (x / k) ** 2 * R.r,
+        xl: 'giro (rpm)', yl: 'μ·N (N)', cur: R.omega * k, thr: R.m * gg(), thrLab: 'm·g', mark: [{ x: R.wmin * k, y: R.m * gg(), lab: 'mínimo' }] });
+    },
+    note: () => 'El rozamiento máximo crece con ω²: a partir del giro mínimo ya puede sostener el peso.'
+  }
+};
+Object.keys(SC).forEach(k => { st.pv[k] = {}; SC[k].params.forEach(p => st.pv[k][p.id] = p.def); });
+
+const EX = [
+  { n: 'Libre (los datos actuales)', free: true },
+  { n: 'Ej. 32: r = 3,50 m, T = 1,24 s', r: 3.5, w: TAU / 1.24, m: 1 },
+  { n: 'Ej. 33: r = 2,45 m, 3,5 vueltas por segundo', r: 2.45, w: TAU * 3.5, m: 1 },
+  { n: 'Ej. 34: r = 2,0 m, v = 4,0 m/s', r: 2, w: 2, m: 1 },
+  { n: 'La Tierra alrededor del Sol', r: 1.5e11, w: TAU / (365 * 86400), m: 6e24 },
+  { n: 'Una persona en el ecuador terrestre', r: 6.4e6, w: TAU / 86400, m: 70 },
+  { n: 'Estrella de neutrones (r = 50 km, T = 25 ms)', r: 5e4, w: TAU / 0.025, m: 1 }
+];
+
+/* =====================================================================
+   CONTROLES
+   ===================================================================== */
+const FIELDS = [
+  { id: 'r', lab: 'Radio <span class="nt">r</span>', u: 'm' }, { id: 'T', lab: 'Periodo <span class="nt">T</span>', u: 's' },
+  { id: 'f', lab: 'Frecuencia <span class="nt">f</span>', u: 'Hz' }, { id: 'w', lab: 'Vel. angular <span class="nt">ω</span>', u: 'rad/s' },
+  { id: 'v', lab: 'Velocidad <span class="nt">v</span>', u: 'm/s' }, { id: 'a', lab: 'Acel. centrípeta <span class="nt">a<sub>c</sub></span>', u: 'm/s²' },
+  { id: 'm', lab: 'Masa <span class="nt">m</span>', u: 'kg' }, { id: 'F', lab: 'Fuerza <span class="nt">F = m·a<sub>c</sub></span>', u: 'N', ro: true }
+];
+function buildFields() {
+  $('fgrid').innerHTML = FIELDS.map(f => `<div class="field"><label for="in_${f.id}"><span>${f.lab}</span><span class="u">${f.u}</span></label><input type="text" inputmode="decimal" id="in_${f.id}" autocomplete="off" ${f.ro ? 'readonly tabindex="-1"' : ''}></div>`).join('');
+  FIELDS.filter(f => !f.ro).forEach(f => {
+    const el = $('in_' + f.id);
+    el.addEventListener('change', () => cinEdit(f.id, parseNum(el.value)));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+  });
+}
+function cinEdit(id, x) {
+  const s = st.cin;
+  if (!isFinite(x) || x <= 0) { refresh(); return; }
+  if (id === 'r') s.r = x; else if (id === 'm') s.m = x;
+  else if (id === 'T') s.w = TAU / x; else if (id === 'f') s.w = TAU * x;
+  else if (id === 'w') s.w = x; else if (id === 'v') s.w = x / s.r; else if (id === 'a') s.w = Math.sqrt(x / s.r);
+  $('exS').value = '0'; refresh();
+}
+function updateFields() {
+  const s = st.cin, w = s.w, v = w * s.r, ac = w * w * s.r;
+  const val = { r: s.r, T: TAU / w, f: w / TAU, w, v, a: ac, m: s.m, F: s.m * ac };
+  FIELDS.forEach(f => { const el = $('in_' + f.id); if (document.activeElement !== el) el.value = plain(val[f.id]); });
+}
+function buildSliders() {
+  const sc = SC[st.sc], box = $('sl'); box.innerHTML = '';
+  const mk = (id, lab, u, min, max, step, d, get, set) => {
+    const wrap = document.createElement('div'); wrap.className = 'field';
+    wrap.innerHTML = `<label for="s_${id}"><span>${lab}</span><span class="pv" id="pv_${id}"></span></label><input type="range" id="s_${id}" min="${min}" max="${max}" step="${step}">`;
+    box.appendChild(wrap);
+    const el = wrap.querySelector('input'), pv = wrap.querySelector('.pv');
+    const show = () => { pv.textContent = fmtS(+get().toFixed(d + 2)).replace(/^/, '') + (u ? ' ' + u : ''); el.value = clamp(get(), min, max); };
+    el.addEventListener('input', () => { set(+el.value); if (st.sc === 'cin') $('exS').value = '0'; refresh(); });
+    el._show = show; show();
+  };
+  if (st.sc === 'cin') {
+    mk('r', 'Radio <span class="nt">r</span>', 'm', 0.2, 10, 0.1, 1, () => st.cin.r, x => st.cin.r = x);
+    mk('w', 'Vel. angular <span class="nt">ω</span>', 'rad/s', 0.1, 12, 0.1, 1, () => st.cin.w, x => st.cin.w = x);
+    mk('dth', 'Ángulo entre P y Q', '°', 5, 180, 1, 0, () => st.cin.dth, x => st.cin.dth = x);
+  } else sc.params.forEach(p => mk(p.id, p.lab, p.u, p.min, p.max, p.step, p.d, () => st.pv[st.sc][p.id], x => st.pv[st.sc][p.id] = x));
+}
+function syncSliders() { $('sl').querySelectorAll('input').forEach(el => el._show && el._show()); }
+
+function setSc(id) {
+  st.sc = id; st.phi = 0; st.clk = 0;
+  const sc = SC[id];
+  $('scS').value = id; $('means').innerHTML = `<p>${sc.txt}</p>`;
+  const cin = id === 'cin';
+  $('fgrid').hidden = !cin; $('exF').hidden = !cin;
+  $('kFt').textContent = sc.fz;
+  $('kF').parentElement.hidden = false;
+  $('legend').innerHTML = sc.leg.map(([k, t]) => `<span><i style="background:var(--${k === 'ink' ? 'ink' : k})"></i>${t}</span>`).join('');
+  buildSliders(); refresh();
+}
+function buildSelects() {
+  const groups = {};
+  Object.entries(SC).forEach(([k, s]) => (groups[s.g] = groups[s.g] || []).push([k, s.name]));
+  $('scS').innerHTML = Object.entries(groups).map(([g, a]) => `<optgroup label="${g}">${a.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup>`).join('');
+  $('exS').innerHTML = EX.map((e, i) => `<option value="${i}">${e.n}</option>`).join('');
+}
+$('scS').addEventListener('change', e => setSc(e.target.value));
+$('exS').addEventListener('change', e => {
+  const x = EX[+e.target.value]; if (!x.free) { st.cin.r = x.r; st.cin.w = x.w; st.cin.m = x.m; }
+  refresh();
+});
+$('gS').addEventListener('change', e => { st.g = +e.target.value; refresh(); });
+[['kV', 'v'], ['kA', 'a'], ['kF', 'f']].forEach(([id, k]) => $(id).addEventListener('change', e => { st.show[k] = e.target.checked; draw(); }));
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+const cv = [$('c0'), $('c1')], cx = cv.map(c => c.getContext('2d')), WW = $('w0');
+let PW = 0, PH0 = 0, PH1 = 0, R = null, lastNote = '';
+const tok = () => { const c = getComputedStyle(document.documentElement), g = k => c.getPropertyValue(k).trim(); return { ink: g('--ink'), muted: g('--muted'), minor: g('--grid-minor'), major: g('--grid-major'), A: g('--A'), B: g('--B'), vel: g('--vel'), meet: g('--meet'), panel: g('--panel'), line: g('--line'), ground: g('--ground'), paper: g('--paper') }; };
+function fitC(c, ctx, w, h) { const d = devicePixelRatio || 1; c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); }
+function resize() {
+  PW = WW.clientWidth; if (!PW) return;
+  PH0 = Math.round(clamp(PW * 0.78, 260, 400)); PH1 = Math.round(clamp(PW * 0.5, 200, 260));
+  fitC(cv[0], cx[0], PW, PH0); fitC(cv[1], cx[1], PW, PH1); draw();
+}
+function arrow(c, tk, x1, y1, x2, y2, col, w, lab, side) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 3) return;
+  const ux = dx / L, uy = dy / L, h = Math.min(11, L * 0.5), s = side || 1;
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w || 3; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - ux * h * 0.8, y2 - uy * h * 0.8); c.stroke();
+  c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - ux * h - uy * h * 0.45, y2 - uy * h + ux * h * 0.45); c.lineTo(x2 - ux * h + uy * h * 0.45, y2 - uy * h - ux * h * 0.45); c.closePath(); c.fill();
+  if (lab) text(c, tk, lab, x2 + ux * 12 - uy * 12 * s, y2 + uy * 12 + ux * 12 * s, col, 12, 700);
+}
+function text(c, tk, s, x, y, col, size, w, align) {
+  c.font = mono(size || 12, w || 600); c.textAlign = align || 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 4; c.strokeStyle = tk.panel; c.lineJoin = 'round'; c.strokeText(s, x, y); c.fillStyle = col || tk.ink; c.fillText(s, x, y);
+}
+const mass = (c, tk, x, y, rad, col) => { c.fillStyle = col || tk.ink; c.beginPath(); c.arc(x, y, rad || 9, 0, TAU); c.fill(); c.strokeStyle = tk.panel; c.lineWidth = 2; c.stroke(); };
+
+/* vista desde arriba: cinemática, cuerda en mesa y curva */
+function topView(c, W, H, tk, R, phi, o) {
+  const cxp = W / 2, cyp = H / 2, Rp = Math.min(W, H) * 0.36;
+  const sh = st.show;
+  if (o.ring) { c.strokeStyle = tk.ground; c.lineWidth = 30; c.beginPath(); c.arc(cxp, cyp, Rp, 0, TAU); c.stroke();
+    c.setLineDash([8, 8]); c.strokeStyle = tk.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(cxp, cyp, Rp, 0, TAU); c.stroke(); c.setLineDash([]); }
+  else { c.setLineDash([5, 6]); c.strokeStyle = tk.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(cxp, cyp, Rp, 0, TAU); c.stroke(); c.setLineDash([]); }
+  mass(c, tk, cxp, cyp, 4, tk.muted); text(c, tk, 'O', cxp + 12, cyp + 12, tk.muted, 12);
+  const fly = o.slip;
+  let px, py, tx, ty, nx, ny;
+  if (fly) { const tl = st.clk % 2.6; px = cxp + Rp; py = cyp - Rp * 0.9 * tl; tx = 0; ty = -1; nx = -1; ny = 0; }
+  else { px = cxp + Rp * Math.cos(phi); py = cyp - Rp * Math.sin(phi); tx = -Math.sin(phi); ty = -Math.cos(phi); nx = -Math.cos(phi); ny = Math.sin(phi); }
+  if (o.radius && !fly) { c.setLineDash([3, 4]); c.strokeStyle = tk.muted; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cxp, cyp); c.lineTo(px, py); c.stroke(); c.setLineDash([]);
+    text(c, tk, 'r', (cxp + px) / 2 - ny * 11, (cyp + py) / 2 + nx * 11, tk.muted, 13, 700); }
+  if (o.string) { c.strokeStyle = fly ? tk.muted : tk.ink; c.lineWidth = 2; c.setLineDash(fly ? [3, 5] : []); c.beginPath(); c.moveTo(cxp, cyp); c.lineTo(fly ? cxp + Rp : px, fly ? cyp : py); c.stroke(); c.setLineDash([]); }
+  /* objeto */
+  if (o.ring) { c.save(); c.translate(px, py); c.rotate(Math.atan2(ty, tx)); c.fillStyle = tk.ink; c.beginPath(); c.roundRect(-13, -7, 26, 14, 4); c.fill(); c.strokeStyle = tk.panel; c.lineWidth = 2; c.stroke(); c.restore(); }
+  else mass(c, tk, px, py, 9);
+  /* vectores */
+  if (sh.v) arrow(c, tk, px, py, px + tx * Rp * 0.5, py + ty * Rp * 0.5, tk.vel, 3.5, 'v', 1);
+  if (!fly && sh.a && !o.cin || (o.cin && sh.a)) {
+    const off = (o.F && sh.f) ? 9 : 0, L = Rp * 0.34;
+    arrow(c, tk, px + tx * off, py + ty * off, px + tx * off + nx * L, py + ty * off + ny * L, tk.A, 3, o.cin ? 'a_c' : 'a_c', -1);
+  }
+  if (!fly && o.F && sh.f) {
+    const L = Rp * (0.25 + 0.4 * clamp(o.F.val / o.F.ref, 0, 1.2));
+    arrow(c, tk, px - tx * 4, py - ty * 4, px - tx * 4 + nx * L, py - ty * 4 + ny * L, tk[o.F.col], 4.5, `${o.F.lab} = ${fmtS(o.F.val)} ${o.F.unit}`, -1);
+  }
+  if (fly) text(c, tk, o.string ? '¡Cuerda rota!' : '¡Derrapa!', cxp, H - 16, tk.A, 14, 800);
+  /* P y Q (cinemática) */
+  if (o.cin) {
+    const ph2 = phi + R.th, qx = cxp + Rp * Math.cos(ph2), qy = cyp - Rp * Math.sin(ph2);
+    text(c, tk, 'P', px + Math.cos(phi) * 20 - 0, py - Math.sin(phi) * 20, tk.ink, 13, 800);
+    if (sh.f) {
+      c.fillStyle = tk.panel; c.strokeStyle = tk.meet; c.lineWidth = 2.5; c.beginPath(); c.arc(qx, qy, 8, 0, TAU); c.fill(); c.stroke();
+      text(c, tk, 'Q', qx + Math.cos(ph2) * 20, qy - Math.sin(ph2) * 20, tk.meet, 13, 800);
+      c.strokeStyle = tk.meet; c.lineWidth = 2; c.beginPath(); c.arc(cxp, cyp, Rp * 0.28, -phi - R.th, -phi); c.stroke();
+      text(c, tk, 'Δθ', cxp + Rp * 0.42 * Math.cos(phi + R.th / 2), cyp - Rp * 0.42 * Math.sin(phi + R.th / 2), tk.meet, 12, 700);
+    }
+  }
+}
+
+/* círculo vertical */
+function verticalView(c, W, H, tk, R, phi) {
+  const cxp = W / 2, cyp = H / 2 + 4, Rp = Math.min(W, H) * 0.33, sh = st.show, g = gg();
+  c.setLineDash([5, 6]); c.strokeStyle = tk.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(cxp, cyp, Rp, 0, TAU); c.stroke(); c.setLineDash([]);
+  mass(c, tk, cxp, cyp, 4, tk.muted);
+  const px = cxp + Rp * Math.sin(phi), py = cyp + Rp * Math.cos(phi);
+  const ix = -Math.sin(phi), iy = -Math.cos(phi), tx = Math.cos(phi), ty = -Math.sin(phi);
+  const T = R.k + R.m * g * Math.cos(phi), slack = T < 0;
+  c.strokeStyle = slack ? tk.muted : tk.ink; c.lineWidth = 2; c.setLineDash(slack ? [3, 5] : []); c.beginPath(); c.moveTo(cxp, cyp); c.lineTo(px, py); c.stroke(); c.setLineDash([]);
+  mass(c, tk, px, py, 9);
+  if (sh.v && R.v > 0) arrow(c, tk, px, py, px + tx * Rp * 0.5, py + ty * Rp * 0.5, tk.vel, 3.5, 'v', 1);
+  const Fs = (Rp * 0.7) / Math.max(R.Tb, R.m * g, 1e-9);
+  if (sh.f) {
+    arrow(c, tk, px, py, px, py + R.m * g * Fs, tk.ink, 4, 'mg', 1);
+    if (!slack) arrow(c, tk, px, py, px + ix * T * Fs, py + iy * T * Fs, tk.A, 4.5, 'T = ' + fmtS(T) + ' N', -1);
+    else text(c, tk, 'T < 0: cuerda floja', cxp, H - 14, tk.A, 13, 800);
+  }
+  if (sh.a && R.v > 0) { const L = Rp * 0.3, off = 10; arrow(c, tk, px + tx * off, py + ty * off, px + tx * off + ix * L, py + ty * off + iy * L, tk.meet, 2.5, 'a_c', -1); }
+  text(c, tk, 'α', cxp + 14, cyp + Rp * 0.3, tk.muted, 12, 600);
+  c.strokeStyle = tk.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(cxp, cyp); c.lineTo(cxp, cyp + Rp); c.stroke();
+}
+
+/* péndulo cónico (proyección 3D sencilla) */
+function conicView(c, W, H, tk, R, phi) {
+  const sh = st.show, k = 0.3, ox = W / 2, oy = 34, Ld = Math.min(H - 70, W * 0.62) * 0.95, th = R.th;
+  const rr = Ld * Math.sin(th), d = Ld * Math.cos(th), sc = Math.min(1, (W * 0.38) / Math.max(rr, 1));
+  const S = (X, Y, Z) => [ox + X * sc, oy - Z * sc + k * Y * sc];
+  c.fillStyle = tk.ink; c.fillRect(ox - 30, oy - 6, 60, 6);
+  c.setLineDash([4, 5]); c.strokeStyle = tk.muted; c.lineWidth = 1; c.beginPath(); const [ax, ay] = S(0, 0, 0), [bx, by] = S(0, 0, -d); c.moveTo(ax, ay); c.lineTo(bx, by + 30); c.stroke();
+  c.beginPath(); c.ellipse(ox, S(0, 0, -d)[1], rr * sc, rr * sc * k, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+  const X = rr * Math.cos(phi), Y = rr * Math.sin(phi), Z = -d, [px, py] = S(X, Y, Z);
+  c.strokeStyle = tk.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(px, py); c.stroke();
+  const [cx0, cy0] = S(0, 0, Z); c.setLineDash([2, 4]); c.strokeStyle = tk.muted; c.beginPath(); c.moveTo(cx0, cy0); c.lineTo(px, py); c.stroke(); c.setLineDash([]);
+  mass(c, tk, px, py, 9);
+  /* velocidad (tangente en 3D) */
+  if (sh.v) { const [x2, y2] = S(X - rr * Math.sin(phi) * 0.0 - 0.0, Y, Z), vx = -Math.sin(phi), vy = Math.cos(phi); arrow(c, tk, px, py, px + vx * 56 * sc * 0 + vx * 56, py + k * vy * 56, tk.vel, 3.5, 'v', 1); }
+  if (sh.f) {
+    const Sx = 90 / R.T;
+    const T3 = [-rr * Math.cos(phi) / Ld, -rr * Math.sin(phi) / Ld, d / Ld].map(x => x * R.T * Sx);
+    const proj = v => [v[0], -v[2] + k * v[1]];
+    const tp = proj(T3), wp = proj([0, 0, -R.m * gg() * Sx]), fp = proj([-Math.cos(phi) * R.Fc * Sx, -Math.sin(phi) * R.Fc * Sx, 0]);
+    arrow(c, tk, px, py, px + tp[0], py + tp[1], tk.A, 4.5, 'T', -1);
+    arrow(c, tk, px, py, px + wp[0], py + wp[1], tk.ink, 4, 'mg', 1);
+    if (R.lift) arrow(c, tk, px, py, px + fp[0], py + fp[1], tk.B, 3, 'F_c', -1);
+  }
+  if (sh.a && R.lift) { const [ux, uy] = [-Math.cos(phi), -k * Math.sin(phi)]; arrow(c, tk, px + 10, py + 16, px + 10 + ux * 34, py + 16 + uy * 34, tk.meet, 2.5, 'a_c', 1); }
+  text(c, tk, 'θ', ox + 14, oy + 40, tk.muted, 13, 700);
+}
+
+/* cilindro que gira (vista lateral) */
+function rotorView(c, W, H, tk, R, phi) {
+  const sh = st.show, g = gg(), cxp = W / 2, Rp = Math.min(W * 0.36, H * 0.44), top = 34, bot = H - 24;
+  c.fillStyle = tk.ground; c.fillRect(cxp - Rp, top, 2 * Rp, bot - top);
+  c.strokeStyle = tk.muted; c.lineWidth = 1;
+  for (let k = 0; k < 12; k++) { const a = phi + k * TAU / 12; if (Math.sin(a) > 0) { const x = cxp + Rp * Math.cos(a); c.beginPath(); c.moveTo(x, top); c.lineTo(x, bot); c.stroke(); } }
+  c.strokeStyle = tk.ink; c.lineWidth = 4; c.beginPath(); c.moveTo(cxp - Rp, top); c.lineTo(cxp - Rp, bot); c.moveTo(cxp + Rp, top); c.lineTo(cxp + Rp, bot); c.stroke();
+  c.setLineDash([5, 6]); c.strokeStyle = tk.muted; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cxp, top - 10); c.lineTo(cxp, bot); c.stroke(); c.setLineDash([]);
+  text(c, tk, 'eje', cxp + 14, top - 2, tk.muted, 11);
+  const slide = R.slip ? (st.clk % 2.2) / 2.2 : 0, y0 = (top + bot) / 2 - 24, y = y0 + slide * 70;
+  const px = cxp - Rp + 15;
+  c.fillStyle = tk.ink; c.beginPath(); c.roundRect(px - 11, y - 24, 22, 48, 7); c.fill(); c.strokeStyle = tk.panel; c.lineWidth = 2; c.stroke();
+  const Fs = 80 / Math.max(R.N, R.m * g, 1e-9), f = Math.min(R.m * g, R.fm);
+  if (sh.v && R.omega > 0) arrow(c, tk, cxp + Rp * 0.35, top + 14, cxp + Rp * 0.35, top + 14, tk.vel, 3);
+  if (sh.f) {
+    arrow(c, tk, px + 12, y, px + 12 + Math.max(24, R.N * Fs), y, tk.B, 4.5, 'N', -1);
+    arrow(c, tk, px, y - 24, px, y - 24 - Math.max(10, f * Fs), tk.meet, 4, 'f', -1);
+    arrow(c, tk, px, y + 24, px, y + 24 + Math.max(10, R.m * g * Fs), tk.ink, 4, 'mg', 1);
+  }
+  if (sh.a) arrow(c, tk, cxp + Rp - 15, y + 40, cxp + Rp - 15 - 40, y + 40, tk.A, 2.5, 'a_c', 1);
+  text(c, tk, R.slip ? '¡Se desliza!' : 'Se sostiene', cxp, bot + 8, R.slip ? tk.A : tk.vel, 13, 800);
+  text(c, tk, 'r', cxp + Rp / 2, bot - 24, tk.muted, 12, 700);
+  c.strokeStyle = tk.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(cxp, bot - 14); c.lineTo(cxp + Rp, bot - 14); c.stroke();
+}
+
+/* Δv = v_Q − v_P */
+function triangleDv(c, W, H, tk, R) {
+  text(c, tk, 'Variación de la velocidad entre P y Q', 12, 14, tk.muted, 12, 700, 'left');
+  const ang = st.phi, th = R.th, Lv = Math.min((H - 44) * 0.42, W * 0.3), ox = W / 2, oy = 28 + (H - 28) / 2;
+  const vp = [-Math.sin(ang), Math.cos(ang)], vq = [-Math.sin(ang + th), Math.cos(ang + th)];
+  const P1 = [ox + vp[0] * Lv, oy - vp[1] * Lv], Q1 = [ox + vq[0] * Lv, oy - vq[1] * Lv];
+  c.setLineDash([4, 4]); c.strokeStyle = tk.muted; c.lineWidth = 1; c.beginPath(); c.arc(ox, oy, Lv, 0, TAU); c.stroke(); c.setLineDash([]);
+  arrow(c, tk, ox, oy, P1[0], P1[1], tk.vel, 3, 'v_P', 1);
+  arrow(c, tk, ox, oy, Q1[0], Q1[1], tk.vel, 3, 'v_Q', -1);
+  arrow(c, tk, P1[0], P1[1], Q1[0], Q1[1], tk.meet, 4.5, 'Δv', 1);
+  const mx = (P1[0] + Q1[0]) / 2, my = (P1[1] + Q1[1]) / 2, ln = Math.hypot(mx - ox, my - oy) || 1;
+  if (th < Math.PI * 0.98) { c.setLineDash([2, 4]); c.strokeStyle = tk.A; c.lineWidth = 1.5; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + (ox - mx) / ln * Lv * 0.8, my + (oy - my) / ln * Lv * 0.8); c.stroke(); c.setLineDash([]); }
+}
+/* triángulo de fuerzas del péndulo cónico */
+function triangleF(c, W, H, tk, R) {
+  text(c, tk, 'Triángulo de fuerzas', 12, 14, tk.muted, 12, 700, 'left');
+  const g = gg(), mg = R.m * g, s = Math.min((H - 70) * 0.9, W * 0.32) / Math.max(R.T, 1e-9), wv = mg * s, fv = R.Fc * s;
+  const x0 = W / 2 - fv / 2, y0 = H - 22;
+  arrow(c, tk, x0, y0, x0, y0 - wv, tk.ink, 4);
+  text(c, tk, 'T·cosθ = mg', x0 - 8, y0 - wv / 2, tk.ink, 12, 700, 'right');
+  if (R.lift) { arrow(c, tk, x0, y0 - wv, x0 + fv, y0 - wv, tk.B, 4); text(c, tk, 'T·senθ = m·ω²·r', x0 + fv / 2, y0 - wv - 14, tk.B, 12, 700); }
+  arrow(c, tk, x0, y0, x0 + fv, y0 - wv, tk.A, 3.5);
+  text(c, tk, 'T', x0 + fv / 2 + 12, y0 - wv / 2 + 14, tk.A, 13, 800);
+  const a0 = -Math.PI / 2, a1 = -Math.PI / 2 + R.th; c.strokeStyle = tk.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(x0, y0, 30, a0, a1); c.stroke();
+  text(c, tk, 'θ', x0 + 44 * Math.cos((a0 + a1) / 2), y0 + 44 * Math.sin((a0 + a1) / 2), tk.muted, 13, 700);
+}
+
+/* gráfica genérica con umbral */
+function plot(c, W, H, tk, o) {
+  const L = 56, Rr = W - 14, T = 34, B = H - 38, N = 220, xs = [], ys = [];
+  for (let i = 0; i <= N; i++) { const x = o.x0 + (o.x1 - o.x0) * i / N; xs.push(x); ys.push(o.fn(x)); }
+  let lo = Math.min(0, ...ys, o.thr == null ? 0 : o.thr), hi = Math.max(...ys, o.thr == null ? 0 : o.thr);
+  if (hi - lo < 1e-9) hi = lo + 1; const pad = (hi - lo) * 0.1; hi += pad; if (lo < 0) lo -= pad;
+  const X = x => L + (x - o.x0) / (o.x1 - o.x0) * (Rr - L), Y = y => B - (y - lo) / (hi - lo) * (B - T);
+  text(c, tk, o.title, L, 14, tk.muted, 12, 700, 'left');
+  const sy = nice(hi - lo), sx = o.xs || nice(o.x1 - o.x0);
+  c.font = mono(11); c.fillStyle = tk.muted; c.lineWidth = 1;
+  for (let y = Math.ceil(lo / sy) * sy; y <= hi + 1e-9; y += sy) { c.strokeStyle = y === 0 ? tk.muted : tk.major; c.beginPath(); c.moveTo(L, Y(y)); c.lineTo(Rr, Y(y)); c.stroke(); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(fmtS(y), L - 6, Y(y)); }
+  for (let x = Math.ceil(o.x0 / sx) * sx; x <= o.x1 + 1e-9; x += sx) { c.strokeStyle = tk.minor; c.beginPath(); c.moveTo(X(x), T); c.lineTo(X(x), B); c.stroke(); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = tk.muted; c.fillText(fmtS(x), X(x), B + 5); }
+  c.fillStyle = tk.muted; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(o.xl, Rr, H - 2); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(o.yl, 4, T - 14 + 0);
+  if (o.shadeNeg) { c.fillStyle = tk.A; c.globalAlpha = 0.12; c.beginPath(); let on = false; xs.forEach((x, i) => { if (ys[i] < 0) { if (!on) { c.moveTo(X(x), Y(0)); on = true; } c.lineTo(X(x), Y(ys[i])); } else if (on) { c.lineTo(X(xs[i - 1]), Y(0)); on = false; } }); if (on) c.lineTo(X(xs[N]), Y(0)); c.fill(); c.globalAlpha = 1; }
+  if (o.thr != null) { c.setLineDash([6, 5]); c.strokeStyle = tk.A; c.lineWidth = 2; c.beginPath(); c.moveTo(L, Y(o.thr)); c.lineTo(Rr, Y(o.thr)); c.stroke(); c.setLineDash([]); text(c, tk, o.thrLab, Rr - 6, Y(o.thr) - 9, tk.A, 12, 700, 'right'); }
+  c.strokeStyle = tk.B; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); xs.forEach((x, i) => i ? c.lineTo(X(x), Y(ys[i])) : c.moveTo(X(x), Y(ys[i]))); c.stroke();
+  (o.mark || []).forEach(m => { if (m.x >= o.x0 && m.x <= o.x1) { c.fillStyle = tk.A; c.beginPath(); c.arc(X(m.x), Y(m.y), 5, 0, TAU); c.fill(); text(c, tk, m.lab + ' = ' + fmtS(m.x), X(m.x), Y(m.y) + 16, tk.A, 12, 700); } });
+  const cx0 = clamp(o.cur, o.x0, o.x1), cy0 = o.fn(cx0);
+  c.setLineDash([3, 4]); c.strokeStyle = tk.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(cx0), T); c.lineTo(X(cx0), B); c.stroke(); c.setLineDash([]);
+  mass(c, tk, X(cx0), Y(cy0), 6, tk.ink);
+}
+
+function draw() {
+  if (!PW || !R) return;
+  const tk = tok(), c0 = cx[0], c1 = cx[1];
+  c0.clearRect(0, 0, PW, PH0); c1.clearRect(0, 0, PW, PH1);
+  const sc = SC[st.sc]; R = sc.compute();
+  sc.scene(c0, PW, PH0, tk, R, st.phi);
+  sc.aux(c1, PW, PH1, tk, R);
+  const nt = sc.note ? sc.note(R) : ''; if (nt !== lastNote) { $('auxNote').innerHTML = nt; lastNote = nt; }
+  renderRes();
+}
+function renderRes() {
+  const sc = SC[st.sc], key = st.sc + R.rows.map(r => r.v).join('|');
+  $('res').innerHTML = R.rows.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  const s = $('status'); if (R.status) { s.hidden = false; s.className = 'status ' + (R.status.ok ? 'ok' : 'warn'); s.textContent = R.status.t; } else s.hidden = true;
+}
+function visualOmega() {
+  if (!(R.omega > 0)) { $('speedNote').textContent = ''; return 0; }
+  const Tr = TAU / R.omega, Tv = clamp(Tr, 1.6, 10);
+  $('speedNote').textContent = Tr < 1.6 ? 'Cámara lenta ×' + fmtS(Tv / Tr) : Tr > 10 ? 'Acelerado ×' + fmtS(Tr / Tv) : 'Tiempo real';
+  return TAU / Tv;
+}
+function refresh() { R = SC[st.sc].compute(); updateFields(); syncSliders(); visualOmega(); draw(); }
+
+let last = 0;
+function tick(now) {
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+  if (st.playing && R) { st.phi = (st.phi + visualOmega() * dt) % TAU; st.clk += dt; draw(); }
+  requestAnimationFrame(tick);
+}
+$('bPlay').addEventListener('click', () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Seguir'; });
+new ResizeObserver(resize).observe(WW);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+buildFields(); buildSelects(); setSc('cin'); resize(); requestAnimationFrame(t => { last = t; tick(t); });
+</script>
+</body>
+</html>
