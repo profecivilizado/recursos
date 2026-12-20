@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Pendiente y área de una gráfica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mismo lenguaje visual que "Movimiento rectilíneo": gráficas a la izquierda, planteamiento y lectura a la derecha. */
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3; --hatch:#b9c3d3;
+  --grid-minor:rgba(43,97,170,.07); --grid-major:rgba(43,97,170,.18);
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c; --hatch:#3a4862;
+    --grid-minor:rgba(120,165,235,.06); --grid-major:rgba(120,165,235,.16);
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c; --hatch:#3a4862;
+  --grid-minor:rgba(120,165,235,.06); --grid-major:rgba(120,165,235,.16);
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:22px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:70ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+canvas.edit{touch-action:none}
+.cwrap{min-width:0}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar input[type=range]{flex:1 1 200px;min-width:0}
+.tval{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--ink)}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%}
+input[type=range]{accent-color:var(--ink);width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.means .tag{font:700 12px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;display:inline-block;margin-right:6px}
+.means .ar{color:var(--vel)} .means .sl{color:var(--A)}
+
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Gráficas</div>
+    <h1>Pendiente y área de una gráfica</h1>
+    <p>Dibuja una gráfica arrastrando sus puntos y mira su área acumulada y su pendiente. Cambia el contexto (cinemática, muelle, impulso, corriente, gases, potencial eléctrico) y cambia lo que significan.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar">
+          <button id="bPlay" class="play">▶ Recorrer</button>
+          <input type="range" id="cR" min="0" max="1000" step="1" value="500" aria-label="Posición del cursor">
+          <span class="tval" id="cO"></span>
+        </div>
+        <div class="cwrap" id="w0"><canvas id="c0" class="edit" aria-label="Gráfica editable: arrastra los puntos"></canvas></div>
+        <div class="cwrap" id="w1"><canvas id="c1" aria-label="Área acumulada bajo la gráfica"></canvas></div>
+        <div class="cwrap" id="w2"><canvas id="c2" aria-label="Pendiente de la gráfica"></canvas></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Contexto</h2>
+        <select id="ctxS" aria-label="Contexto"></select>
+        <div class="means" id="means"></div>
+      </div>
+
+      <div class="card">
+        <h2>2 · Dibuja la gráfica</h2>
+        <div class="field"><label for="preS">Ejemplo de partida</label><select id="preS"></select></div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="kSmooth"> Curva suave</label>
+          <label class="check"><input type="checkbox" id="kShade" checked> Sombrear el área</label>
+          <label class="check"><input type="checkbox" id="kTan" checked> Tangente</label>
+        </div>
+        <label class="check"><input type="checkbox" id="kHide"> Predicción: ocultar área y pendiente (dibújalas en papel primero)</label>
+        <p class="note">Arrastra los puntos de la gráfica de arriba. Arrastra por cualquier otra zona, o usa el control de arriba, para mover el cursor.</p>
+      </div>
+
+      <div class="card">
+        <h2>3 · Lectura en el cursor</h2>
+        <div class="res" id="res"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 2) => { if (!isFinite(n)) return '—'; const r = Math.abs(n) < 0.5 * 10 ** -d ? 0 : n; return (r < 0 ? '−' : '') + Math.abs(r).toFixed(d).replace('.', ','); };
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+/* número con 3 cifras significativas, coma decimal y notación científica solo si hace falta */
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(3)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 3 });
+};
+const Z = (n, v) => Array.from({ length: n }, () => v);
+const I = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const r2 = v => Math.round(v * 100) / 100;
+
+/* =====================================================================
+   CONTEXTOS. Para añadir un tema nuevo basta con añadir una entrada aquí:
+   x e y (símbolo, unidad, rango), y opcionalmente
+   - area:  qué representa el área bajo la curva (símbolo, unidad, texto)
+   - slope: qué representa la pendiente (k = −1 si es "menos la pendiente")
+   - pre:   ejemplos de partida con 11 valores de y (uno cada x.max/10)
+   ===================================================================== */
+const CTX = [
+  { id: 'vt', g: 'Cinemática', name: 'Velocidad – tiempo (v–t)',
+    x: { sym: 't', unit: 's', min: 0, max: 10 }, y: { sym: 'v', unit: 'm/s', min: -10, max: 10, step: 0.5 },
+    area: { sym: 'Δs', unit: 'm', what: 'desplazamiento', mean: 'velocidad media',
+      txt: 'El área entre la curva v–t y el eje t es el desplazamiento Δs. Lo que queda bajo el eje cuenta como negativo: por eso el desplazamiento y la distancia recorrida pueden ser distintos.' },
+    slope: { sym: 'a', unit: 'm/s²', what: 'aceleración', k: 1, txt: 'La pendiente de la gráfica v–t es la aceleración a.' },
+    def: 1, pre: [
+      { n: 'MRU: v = 4 m/s', d: Z(11, 4) },
+      { n: 'MRUA: a = +1 m/s²', d: I(11, i => i) },
+      { n: 'Frena hasta parar', d: [10, 8, 6, 4, 2, 0, 0, 0, 0, 0, 0] },
+      { n: 'Va y vuelve', d: [10, 10, 10, 10, 10, -5, -5, -5, -5, -5, -5] },
+      { n: 'MRUA con cambio de sentido', d: [10, 8, 6, 4, 2, 0, -2, -4, -6, -8, -10] },
+      { n: 'Arranca, crucero y frena', d: [0, 4, 8, 8, 8, 8, 8, 8, 4, 0, 0] }] },
+
+  { id: 'st', g: 'Cinemática', name: 'Posición – tiempo (s–t)',
+    x: { sym: 't', unit: 's', min: 0, max: 10 }, y: { sym: 's', unit: 'm', min: -30, max: 30, step: 1 },
+    area: null,
+    slope: { sym: 'v', unit: 'm/s', what: 'velocidad', k: 1, txt: 'La pendiente de la gráfica s–t es la velocidad v: recta inclinada, velocidad constante; curva, velocidad que cambia; tangente horizontal, velocidad cero.' },
+    def: 1, pre: [
+      { n: 'Reposo', d: Z(11, 0) },
+      { n: 'MRU: v = +2 m/s', d: I(11, i => 2 * i) },
+      { n: 'MRU: v = −2 m/s', d: I(11, i => 20 - 2 * i) },
+      { n: 'MRUA: s = t²/4', d: I(11, i => i * i / 4), smooth: true },
+      { n: 'Ida y vuelta', d: [0, 4, 8, 12, 16, 20, 16, 12, 8, 4, 0] },
+      { n: 'Oscilación', d: I(11, i => r2(10 * Math.sin(2 * Math.PI * i / 5))), smooth: true }] },
+
+  { id: 'at', g: 'Cinemática', name: 'Aceleración – tiempo (a–t)',
+    x: { sym: 't', unit: 's', min: 0, max: 10 }, y: { sym: 'a', unit: 'm/s²', min: -10, max: 10, step: 0.5 },
+    area: { sym: 'Δv', unit: 'm/s', what: 'variación de la velocidad', mean: 'aceleración media',
+      txt: 'El área bajo la curva a–t es la variación de velocidad Δv = v − v₀.' },
+    slope: null, def: 1, pre: [
+      { n: 'a = 0', d: Z(11, 0) },
+      { n: 'a = +2 m/s²', d: Z(11, 2) },
+      { n: 'Frenada: a = −2 m/s²', d: Z(11, -2) },
+      { n: 'Aceleración creciente', d: I(11, i => i * 0.5) },
+      { n: 'Acelera y frena', d: [3, 3, 3, 3, 0, 0, 0, -3, -3, -3, -3] }] },
+
+  { id: 'fx', g: 'Trabajo y energía', name: 'Fuerza – alargamiento de un muelle (F–x)',
+    x: { sym: 'x', unit: 'm', min: 0, max: 0.2 }, y: { sym: 'F', unit: 'N', min: 0, max: 30, step: 0.5 },
+    area: { sym: 'W', unit: 'J', what: 'trabajo', mean: 'fuerza media',
+      txt: 'El área bajo la gráfica F–x es el trabajo W de esa fuerza. Para un muelle ideal es un triángulo: W = ½·F·x = ½·k·x², y ese trabajo queda almacenado como energía elástica.' },
+    slope: { sym: 'k', unit: 'N/m', what: 'constante del muelle', k: 1,
+      txt: 'En un muelle ideal la pendiente de F–x es constante e igual a la constante elástica k (ley de Hooke). Si la gráfica se curva, la pendiente cambia: el muelle no es ideal.' },
+    def: 0, pre: [
+      { n: 'Muelle ideal: k = 100 N/m', d: I(11, i => 100 * 0.02 * i) },
+      { n: 'Muelle blando: k = 50 N/m', d: I(11, i => 50 * 0.02 * i) },
+      { n: 'Muelle duro: k = 150 N/m', d: I(11, i => 150 * 0.02 * i) },
+      { n: 'Se endurece (F ∝ x²)', d: I(11, i => r2(500 * (0.02 * i) ** 2)), smooth: true },
+      { n: 'Se ablanda (F ∝ √x)', d: I(11, i => r2(20 * Math.sqrt(i / 10))), smooth: true }] },
+
+  { id: 'ft', g: 'Momento lineal', name: 'Fuerza – tiempo en un choque (F–t)',
+    x: { sym: 't', unit: 's', min: 0, max: 0.1 }, y: { sym: 'F', unit: 'N', min: 0, max: 2000, step: 50 },
+    area: { sym: 'Δp', unit: 'kg·m/s', what: 'impulso', mean: 'fuerza media',
+      txt: 'El área bajo la gráfica F–t es el impulso J = F·Δt, que es igual a la variación del momento lineal Δp. Con la misma área, un golpe más corto exige una fuerza mayor.' },
+    slope: null, def: 1, pre: [
+      { n: 'Fuerza constante: 500 N', d: Z(11, 500) },
+      { n: 'Golpe triangular (pico 2000 N)', d: [0, 400, 800, 1200, 1600, 2000, 1600, 1200, 800, 400, 0] },
+      { n: 'Pulso rectangular', d: [0, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 0] },
+      { n: 'Golpe corto y fuerte', d: [0, 0, 0, 1000, 2000, 1500, 500, 0, 0, 0, 0] }] },
+
+  { id: 'it', g: 'Electricidad', name: 'Intensidad – tiempo (I–t)',
+    x: { sym: 't', unit: 's', min: 0, max: 10 }, y: { sym: 'I', unit: 'A', min: 0, max: 5, step: 0.25 },
+    area: { sym: 'Q', unit: 'C', what: 'carga eléctrica', mean: 'intensidad media',
+      txt: 'El área bajo la gráfica I–t es la carga Q que ha pasado por el conductor, porque I = ΔQ/Δt.' },
+    slope: null, def: 1, pre: [
+      { n: 'Corriente constante: 2 A', d: Z(11, 2) },
+      { n: 'Rampa de 0 a 4 A', d: I(11, i => 0.4 * i) },
+      { n: 'Descarga de un condensador', d: I(11, i => r2(4 * Math.exp(-i / 3))), smooth: true },
+      { n: 'Pulsos', d: [0, 4, 4, 0, 0, 4, 4, 0, 0, 4, 4] }] },
+
+  { id: 'vx', g: 'Electricidad', name: 'Potencial – posición (V–x)',
+    x: { sym: 'x', unit: 'm', min: 0, max: 0.1 }, y: { sym: 'V', unit: 'V', min: 0, max: 100, step: 5 },
+    area: null,
+    slope: { sym: 'E', unit: 'V/m', what: 'campo eléctrico', k: -1,
+      txt: 'El campo eléctrico es menos la pendiente de la gráfica V–x: E = −dV/dx. Donde el potencial es constante no hay campo; donde cambia deprisa, el campo es intenso.' },
+    def: 0, pre: [
+      { n: 'Campo uniforme (V = 1000·x)', d: I(11, i => 10 * i) },
+      { n: 'Sin campo (V constante)', d: Z(11, 50) },
+      { n: 'Campo que se debilita', d: I(11, i => r2(100 * (1 - Math.exp(-i / 3)) / (1 - Math.exp(-10 / 3)))), smooth: true },
+      { n: 'Tramo con campo y tramo sin campo', d: [0, 20, 40, 60, 80, 100, 100, 100, 100, 100, 100] }] },
+
+  { id: 'pv', g: 'Termodinámica', name: 'Presión – volumen de un gas (p–V)',
+    x: { sym: 'V', unit: 'L', min: 1, max: 6 }, y: { sym: 'p', unit: 'kPa', min: 0, max: 300, step: 10 },
+    area: { sym: 'W', unit: 'J', what: 'trabajo realizado por el gas', mean: 'presión media',
+      txt: 'El área bajo la gráfica p–V es el trabajo W realizado por el gas al expandirse (kPa·L = J). Si el volumen disminuye, el trabajo lo hace el entorno sobre el gas.' },
+    slope: null, def: 0, pre: [
+      { n: 'Isobárica: p = 200 kPa', d: Z(11, 200) },
+      { n: 'Isoterma: p·V = 300 kPa·L', d: I(11, i => r2(300 / (1 + 0.5 * i))), smooth: true },
+      { n: 'Adiabática (γ = 1,4)', d: I(11, i => r2(300 / (1 + 0.5 * i) ** 1.4)), smooth: true },
+      { n: 'Expansión lineal', d: I(11, i => 250 - 20 * i) }] }
+];
+
+const N = 1000;                       // muestras de la curva
+const st = { c: 0, Y: [], smooth: false, shade: true, tan: true, hide: false, f: 0.5, playing: false };
+let M = null;                         // modelo: xs, ys, ds (derivada), ar (área acumulada)
+const CT = () => CTX[st.c];
+
+/* =====================================================================
+   Modelo: curva por 11 puntos (lineal o spline suave), derivada y área
+   ===================================================================== */
+function splineM(S) {                  // segundas derivadas, extremos parabólicos (reproduce parábolas exactamente)
+  const n = S.length - 1, m = n + 1, a = Z(m, 1), b = Z(m, 4), c = Z(m, 1), d = Z(m, 0);
+  a[0] = 0; b[0] = 1; c[0] = -1; a[n] = -1; b[n] = 1; c[n] = 0;
+  for (let i = 1; i < n; i++) d[i] = 6 * (S[i - 1] - 2 * S[i] + S[i + 1]);
+  for (let i = 1; i < m; i++) { const w = a[i] / b[i - 1]; b[i] -= w * c[i - 1]; d[i] -= w * d[i - 1]; }
+  const Mq = new Array(m); Mq[m - 1] = d[m - 1] / b[m - 1];
+  for (let i = m - 2; i >= 0; i--) Mq[i] = (d[i] - c[i] * Mq[i + 1]) / b[i];
+  return Mq;
+}
+function buildModel() {
+  const c = CT(), x0 = c.x.min, x1 = c.x.max, h = (x1 - x0) / 10, Y = st.Y;
+  const Mq = st.smooth ? splineM(Y) : null;
+  const ev = x => {
+    const idx = Math.min(10, Math.max(0, (x - x0) / h)), i = Math.min(9, Math.floor(idx)), u = idx - i;
+    if (!Mq) { const s = Y[i + 1] - Y[i]; return [Y[i] + s * u, s / h]; }
+    const cc = Mq[i] / 2, dd = (Mq[i + 1] - Mq[i]) / 6, bb = (Y[i + 1] - Y[i]) - (2 * Mq[i] + Mq[i + 1]) / 6;
+    return [Y[i] + bb * u + cc * u * u + dd * u * u * u, (bb + 2 * cc * u + 3 * dd * u * u) / h];
+  };
+  const xs = [], ys = [], ds = [], ar = [0];
+  for (let k = 0; k <= N; k++) {
+    const x = x0 + (x1 - x0) * k / N, [y, d] = ev(x);
+    xs.push(x); ys.push(y); ds.push(d * (c.slope ? c.slope.k : 1));
+    if (k) ar.push(ar[k - 1] + (ys[k - 1] + y) / 2 * (x - xs[k - 1]));
+  }
+  M = { xs, ys, ds, ar };
+}
+const ki = () => Math.round(st.f * N);
+
+/* =====================================================================
+   Dibujo
+   ===================================================================== */
+const cv = [$('c0'), $('c1'), $('c2')], cx = cv.map(c => c.getContext('2d')), WW = $('w0');
+let PW = 0, PH = 0;
+const tok = () => { const c = getComputedStyle(document.documentElement), g = k => c.getPropertyValue(k).trim(); return { ink: g('--ink'), muted: g('--muted'), minor: g('--grid-minor'), major: g('--grid-major'), A: g('--A'), B: g('--B'), vel: g('--vel'), panel: g('--panel'), line: g('--line') }; };
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const nice = span => { const r = span / 6, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const decs = step => step >= 1 ? 0 : Math.min(5, Math.ceil(-Math.log10(step) - 1e-9));
+function autoRange(arr) {
+  let lo = Math.min(0, ...arr), hi = Math.max(0, ...arr);
+  const span = Math.max(hi - lo, 1e-9), mid = (hi + lo) / 2;
+  if (span < 1e-9) { lo = -1; hi = 1; } else { lo = Math.min(lo, mid - span / 2); hi = Math.max(hi, mid + span / 2); }
+  const pad = (hi - lo) * 0.12; return [lo - pad, hi + pad];
+}
+function fitC(c, ctx, w, h) { const d = devicePixelRatio || 1; c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); }
+function resize() {
+  PW = WW.clientWidth; if (!PW) return;
+  PH = Math.round(Math.max(170, Math.min(250, PW * 0.42)));
+  cv.forEach((c, i) => fitC(c, cx[i], PW, PH)); draw();
+}
+const GEO = () => ({ L: 58, R: PW - 12, T: 26, B: PH - 30 });
+
+function drawPanel(i, o) {
+  const ctx = cx[i], W = PW, H = PH, C = o.C, { L, R, T, B } = GEO(), c = CT(), x0 = c.x.min, x1 = c.x.max;
+  const lo = o.lo, hi = o.hi, PX = x => L + (x - x0) / (x1 - x0) * (R - L), PY = y => B - (y - lo) / (hi - lo) * (B - T);
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = C.panel; ctx.fillRect(0, 0, W, H);
+  const sy = nice(hi - lo), sx = nice(x1 - x0), dy = decs(sy), dx = decs(sx);
+  ctx.strokeStyle = C.minor; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = x0; x <= x1 + 1e-9; x += sx) { ctx.moveTo(Math.round(PX(x)) + .5, T); ctx.lineTo(Math.round(PX(x)) + .5, B); }
+  for (let y = Math.ceil(lo / sy - 1e-9) * sy; y <= hi + 1e-9; y += sy) { ctx.moveTo(L, Math.round(PY(y)) + .5); ctx.lineTo(R, Math.round(PY(y)) + .5); }
+  ctx.stroke();
+  const zy = PY(Math.max(lo, Math.min(hi, 0)));
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.moveTo(L, zy); ctx.lineTo(R, zy); ctx.stroke();
+  ctx.fillStyle = C.muted; ctx.font = mono(10); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let x = x0; x <= x1 + 1e-9; x += sx) ctx.fillText(fmt(x, dx), PX(x), B + 5);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let y = Math.ceil(lo / sy - 1e-9) * sy; y <= hi + 1e-9; y += sy) ctx.fillText(fmt(y, dy), L - 5, PY(y));
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(`${c.x.sym} (${c.x.unit})`, R, B + 16);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = mono(12, 700); ctx.fillStyle = C.ink; ctx.fillText(o.title, L + 4, 5);
+
+  const xc = x0 + (x1 - x0) * st.f;
+  if (o.hidden) {
+    ctx.fillStyle = C.muted; ctx.font = mono(12); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Oculta: dibújala en papel y desmarca «Predicción»', (L + R) / 2, (T + B) / 2);
+  } else {
+    const kc = ki();
+    if (o.shade) {                      // área entre la curva y el eje, de x0 al cursor
+      const poly = () => { ctx.beginPath(); ctx.moveTo(PX(x0), zy); for (let k = 0; k <= kc; k++) ctx.lineTo(PX(M.xs[k]), PY(M.ys[k])); ctx.lineTo(PX(M.xs[kc]), zy); ctx.closePath(); };
+      ctx.save(); ctx.beginPath(); ctx.rect(L, T, R - L, Math.max(0, zy - T)); ctx.clip(); poly(); ctx.globalAlpha = .22; ctx.fillStyle = C.B; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(L, zy, R - L, Math.max(0, B - zy)); ctx.clip(); poly(); ctx.globalAlpha = .26; ctx.fillStyle = C.A; ctx.fill(); ctx.restore();
+    }
+    ctx.strokeStyle = o.color; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let k = 0; k <= N; k++) { const px = PX(M.xs[k]), py = PY(o.arr[k]); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke();
+    if (o.tan) {                        // tangente en el cursor
+      const sl = M.ds[kc] / (c.slope ? c.slope.k : 1), y0 = M.ys[kc], dxw = (x1 - x0) * 0.13;
+      ctx.save(); ctx.beginPath(); ctx.rect(L, T, R - L, B - T); ctx.clip(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.8; ctx.strokeStyle = C.ink;
+      ctx.beginPath(); ctx.moveTo(PX(xc - dxw), PY(y0 - sl * dxw)); ctx.lineTo(PX(xc + dxw), PY(y0 + sl * dxw)); ctx.stroke(); ctx.restore();
+    }
+    if (o.nodes) {
+      const h = (x1 - x0) / 10;
+      st.Y.forEach((v, j) => { ctx.fillStyle = o.color; ctx.strokeStyle = C.panel; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(PX(x0 + h * j), PY(v), 7, 0, 7); ctx.fill(); ctx.stroke(); });
+    }
+  }
+  ctx.strokeStyle = C.ink; ctx.globalAlpha = .5; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(PX(xc), T); ctx.lineTo(PX(xc), B); ctx.stroke(); ctx.globalAlpha = 1;
+  if (!o.hidden) { ctx.fillStyle = o.color; ctx.strokeStyle = C.panel; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(PX(xc), PY(o.arr[ki()]), 5, 0, 7); ctx.fill(); ctx.stroke(); }
+}
+function draw() {
+  if (!M || !PW) return;
+  const C = tok(), c = CT(), y = c.y, pad = (y.max - y.min) * 0.06;
+  drawPanel(0, { C, lo: y.min - pad, hi: y.max + pad, arr: M.ys, color: C.B, nodes: true, shade: !!c.area && st.shade && !st.hide, tan: st.tan && !(st.hide && c.slope),
+    title: `${y.sym} – ${c.x.sym}  (${y.sym} en ${y.unit})` });
+  if (c.area) {
+    const r = autoRange(M.ar);
+    drawPanel(1, { C, lo: r[0], hi: r[1], arr: M.ar, color: C.vel, hidden: st.hide,
+      title: `${c.area.sym} = ∫ ${y.sym} d${c.x.sym}  (${c.area.sym} en ${c.area.unit})` });
+  }
+  if (c.slope) {
+    const r = autoRange(M.ds);
+    drawPanel(2, { C, lo: r[0], hi: r[1], arr: M.ds, color: C.A, hidden: st.hide,
+      title: `${c.slope.sym} = ${c.slope.k < 0 ? '−' : ''}d${y.sym}/d${c.x.sym}  (${c.slope.sym} en ${c.slope.unit})` });
+  }
+}
+
+/* =====================================================================
+   Lectura y textos
+   ===================================================================== */
+function readouts() {
+  const c = CT(), k = ki(), x = M.xs[k], y = M.ys[k], a = M.ar[k], dxx = x - c.x.min, hid = st.hide;
+  const S = t => `<span class="nt">${t}</span>`;
+  const it = [[S(c.x.sym), fmtS(x), c.x.unit], [S(c.y.sym), fmtS(y), c.y.unit]];
+  if (c.area) {
+    it.push([`${S(c.area.sym)} acumulada (desde ${S(c.x.sym)} = ${fmtS(c.x.min)})`, hid ? '—' : fmtS(a), c.area.unit, 'hl']);
+    it.push([`${c.area.mean} (hasta el cursor)`, hid || dxx < 1e-12 ? '—' : fmtS(a / dxx), c.y.unit]);
+    it.push([`${S(c.area.sym)} total (hasta ${S(c.x.sym)} = ${fmtS(c.x.max)})`, hid ? '—' : fmtS(M.ar[N]), c.area.unit]);
+  }
+  if (c.slope) it.push([`${S(c.slope.sym)} (${c.slope.what})`, hid ? '—' : fmtS(M.ds[k]), c.slope.unit, c.area ? '' : 'hl']);
+  $('res').innerHTML = it.map(([k2, v, u, cls]) => `<div class="ro ${cls || ''}"><div class="k">${k2}</div><div class="v">${v} <span class="unit">${v === '—' ? '' : u}</span></div></div>`).join('');
+  $('cO').textContent = `${c.x.sym} = ${fmtS(x)} ${c.x.unit}`;
+}
+function means() {
+  const c = CT(); let h = '';
+  if (c.area) h += `<p><span class="tag ar">Área</span>${c.area.txt}</p>`;
+  if (c.slope) h += `<p><span class="tag sl">Pendiente</span>${c.slope.txt}</p>`;
+  $('means').innerHTML = h;
+  $('w1').hidden = !c.area; $('w2').hidden = !c.slope;
+  $('kShade').closest('label').hidden = !c.area;
+  $('kTan').closest('label').hidden = false;
+}
+function sync() { $('cR').value = Math.round(st.f * 1000); readouts(); draw(); }
+function rebuild() { buildModel(); sync(); }
+
+/* =====================================================================
+   Interacción
+   ===================================================================== */
+const nodePts = () => { const c = CT(), { L, R, T, B } = GEO(), y = c.y, pad = (y.max - y.min) * 0.06, lo = y.min - pad, hi = y.max + pad; return st.Y.map((v, j) => ({ j, x: L + (R - L) * j / 10, y: B - (v - lo) / (hi - lo) * (B - T) })); };
+const posIn = (e, c) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function hit(p) { let best = -1, bd = 20 * 20; nodePts().forEach(n => { const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2; if (d < bd) { bd = d; best = n.j; } }); return best; }
+const fFromX = x => { const { L, R } = GEO(); return Math.max(0, Math.min(1, (x - L) / (R - L))); };
+let drag = null;
+cv.forEach((c, i) => {
+  c.addEventListener('pointerdown', e => {
+    const p = posIn(e, c), j = i === 0 ? hit(p) : -1;
+    if (j >= 0) drag = { type: 'node', j }; else { drag = { type: 'cur' }; st.f = fFromX(p.x); }
+    st.playing = false; syncBtn(); c.setPointerCapture(e.pointerId); if (i === 0) e.preventDefault(); sync();
+  });
+  c.addEventListener('pointermove', e => {
+    const p = posIn(e, c);
+    if (!drag) { c.style.cursor = (i === 0 && hit(p) >= 0) ? 'ns-resize' : 'col-resize'; return; }
+    if (drag.type === 'cur') { st.f = fFromX(p.x); sync(); return; }
+    const y = CT().y, { T, B } = GEO(), pad = (y.max - y.min) * 0.06, lo = y.min - pad, hi = y.max + pad;
+    let v = lo + (B - p.y) / (B - T) * (hi - lo);
+    v = Math.round(v / y.step) * y.step; v = Math.max(y.min, Math.min(y.max, v)) + 0;
+    st.Y[drag.j] = +v.toFixed(6); rebuild();
+  });
+  c.addEventListener('pointerup', () => { drag = null; });
+  c.addEventListener('pointercancel', () => { drag = null; });
+});
+$('cR').addEventListener('input', e => { st.playing = false; syncBtn(); st.f = +e.target.value / 1000; sync(); });
+
+function loadPreset(i) {
+  const p = CT().pre[i]; st.Y = p.d.slice(); st.smooth = !!p.smooth; $('kSmooth').checked = st.smooth; rebuild();
+}
+function setCtx(i) {
+  st.c = i; const c = CT(); $('ctxS').value = String(i);
+  $('preS').innerHTML = c.pre.map((p, j) => `<option value="${j}">${p.n}</option>`).join('');
+  $('preS').value = String(c.def); st.f = 0.5; means(); loadPreset(c.def);
+}
+(function init() {
+  const groups = {}; CTX.forEach((c, i) => { (groups[c.g] = groups[c.g] || []).push([i, c]); });
+  $('ctxS').innerHTML = Object.keys(groups).map(g => `<optgroup label="${g}">${groups[g].map(([i, c]) => `<option value="${i}">${c.name}</option>`).join('')}</optgroup>`).join('');
+})();
+$('ctxS').addEventListener('change', e => { st.playing = false; syncBtn(); setCtx(+e.target.value); });
+$('preS').addEventListener('change', e => { st.playing = false; syncBtn(); loadPreset(+e.target.value); });
+$('kSmooth').addEventListener('change', e => { st.smooth = e.target.checked; rebuild(); });
+$('kShade').addEventListener('change', e => { st.shade = e.target.checked; draw(); });
+$('kTan').addEventListener('change', e => { st.tan = e.target.checked; draw(); });
+$('kHide').addEventListener('change', e => { st.hide = e.target.checked; sync(); });
+
+let last = 0;
+const syncBtn = () => { $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Recorrer'; };
+$('bPlay').addEventListener('click', () => {
+  if (st.playing) { st.playing = false; syncBtn(); return; }
+  if (st.f >= 0.999) st.f = 0;
+  st.playing = true; syncBtn(); last = performance.now(); requestAnimationFrame(tick);
+});
+function tick(now) {
+  if (!st.playing) return;
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+  st.f = Math.min(1, st.f + dt / 6);
+  if (st.f >= 1) { st.playing = false; syncBtn(); }
+  sync(); if (st.playing) requestAnimationFrame(tick);
+}
+new ResizeObserver(resize).observe(WW);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+setCtx(0);
+resize();
+</script>
+</body>
+</html>
