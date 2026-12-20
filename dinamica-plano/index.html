@@ -129,6 +129,10 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .sysgrid button{text-align:left;padding:10px 12px;font-size:14px}
 @media (max-width:520px){.sysgrid{grid-template-columns:1fr}}
 kbd{font:12px var(--f-mono)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font:600 12px var(--f-mono);color:var(--muted)}
+.legend i{display:inline-block;width:20px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--muted) 0 7px,transparent 7px 12px);height:2px}
+.legend i.dot2{background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 7px);height:2px}
 </style>
 </head>
 <body>
@@ -136,22 +140,29 @@ kbd{font:12px var(--f-mono)}
   <header>
     <div class="eyebrow">Dinámica · Leyes de Newton</div>
     <h1>Dinámica en el plano <span class="eq">ΣF = m·a</span></h1>
-    <p>Plantea cualquier situación de un bloque, o de dos bloques en contacto, unidos por una cuerda o por una polea, sobre una superficie horizontal o inclinada: con o sin rozamiento, subiendo, bajando, a punto de moverse o partiendo del reposo. Marca qué quieres averiguar y obtendrás el diagrama de fuerzas, su descomposición y la resolución paso a paso.</p>
+    <p>Plantea cualquier situación de un bloque, o de dos bloques en contacto, unidos por una cuerda o por una polea, sobre una superficie horizontal o inclinada (y también la máquina de Atwood y el ascensor con báscula): con o sin rozamiento, subiendo, bajando, a punto de moverse o partiendo del reposo. Marca qué quieres averiguar y obtendrás el diagrama de fuerzas, su descomposición y la resolución paso a paso.</p>
   </header>
 
   <div class="main">
     <div class="left">
       <div class="card">
         <div id="diagram" aria-label="Diagrama de fuerzas"></div>
-        <div class="toggles">
+        <div class="toggles" id="togs">
           <label class="check"><input type="checkbox" id="tComp" checked> Descomposición en ejes</label>
           <label class="check"><input type="checkbox" id="tAxes" checked> Ejes x e y</label>
           <label class="check"><input type="checkbox" id="tVals" checked> Valores en las flechas</label>
           <label class="check"><input type="checkbox" id="tAng" checked> Ángulos</label>
         </div>
-        <p class="note">Las flechas están a escala entre sí. Las componentes se dibujan discontinuas.</p>
+        <p class="note" id="togNote">Las flechas están a escala entre sí. Las componentes se dibujan discontinuas.</p>
       </div>
       <div class="card" id="result"></div>
+      <div class="card" id="frCard" hidden>
+        <h2>Rozamiento según la fuerza aplicada</h2>
+        <div id="frPlot"></div>
+        <div class="legend" id="frLeg"><span><i style="background:var(--fN)"></i>no se mueve: f = fuerza que tira (estático)</span><span><i style="background:var(--fR)"></i>se mueve: f = μd·N (dinámico)</span><span><i class="dash"></i>μs·N, máximo estático</span><span><i class="dot2"></i>μd·N</span></div>
+        <div class="grid2"><div class="inp"><span class="lab"><label for="mud">μ dinámico (solo para esta gráfica)</label></span><input type="number" id="mud" min="0" step="0.01"></div></div>
+        <p class="note" id="frNote"></p>
+      </div>
     </div>
 
     <div class="right">
@@ -162,6 +173,8 @@ kbd{font:12px var(--f-mono)}
           <button data-sys="contact">Dos cuerpos en contacto</button>
           <button data-sys="rope">Dos cuerpos unidos por una cuerda</button>
           <button data-sys="pulley">Polea: uno en la superficie y otro colgando</button>
+          <button data-sys="atwood">Máquina de Atwood: dos cuerpos colgando de una polea</button>
+          <button data-sys="lift">Ascensor y báscula</button>
         </div>
       </div>
 
@@ -172,7 +185,7 @@ kbd{font:12px var(--f-mono)}
 
       <div class="card">
         <h2>1 · Superficie y masas</h2>
-        <div class="seg" role="group" aria-label="Superficie">
+        <div class="seg" id="segS" role="group" aria-label="Superficie">
           <button id="sH" aria-pressed="false">Horizontal</button>
           <button id="sI" aria-pressed="true">Plano inclinado</button>
         </div>
@@ -182,22 +195,23 @@ kbd{font:12px var(--f-mono)}
           <div class="inp" id="mBox"><span class="lab"><label for="m">Masa m</label><span class="unit">kg</span></span><input type="number" id="m" min="0" step="0.1"></div>
           <div class="inp" id="m1Box"><span class="lab"><label for="m1" id="m1Lab">Masa m₁</label><span class="unit">kg</span></span><input type="number" id="m1" min="0" step="0.1"></div>
           <div class="inp" id="m2Box"><span class="lab"><label for="m2" id="m2Lab">Masa m₂</label><span class="unit">kg</span></span><input type="number" id="m2" min="0" step="0.1"></div>
+          <div class="inp" id="NBox"><span class="lab"><label for="Nl">Lectura de la báscula N</label><span class="unit">N</span></span><input type="number" id="Nl" min="0" step="1"></div>
           <div class="inp"><span class="lab"><label for="g">Gravedad g</label><span class="unit">m/s²</span></span>
             <select id="g"><option value="9.8">9,8</option><option value="9.81">9,81</option><option value="10">10</option></select></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="fricCard">
         <h2>2 · Rozamiento</h2>
         <label class="check"><input type="checkbox" id="fric"> Hay rozamiento</label>
         <div class="inp" id="muBox"><span class="lab"><label for="mu">Coeficiente de rozamiento μ</label></span><input type="number" id="mu" min="0" step="0.01"></div>
       </div>
 
-      <div class="card">
-        <h2>3 · Situación</h2>
+      <div class="card" id="sitCard">
+        <h2 id="sitH">3 · Situación</h2>
         <div class="radios" id="sits"></div>
-        <div class="inp" id="aBox"><span class="lab"><label for="a">Aceleración a, en el sentido del movimiento</label><span class="unit">m/s²</span></span>
-          <input type="number" id="a" step="0.1"><span class="note">Pon 0 si va a velocidad constante y un valor negativo si va frenando.</span></div>
+        <div class="inp" id="aBox"><span class="lab"><label for="a" id="aLab">Aceleración a, en el sentido del movimiento</label><span class="unit">m/s²</span></span>
+          <input type="number" id="a" step="0.1"><span class="note" id="aNote">Pon 0 si va a velocidad constante y un valor negativo si va frenando.</span></div>
       </div>
 
       <div class="card" id="fSysCard">
@@ -239,7 +253,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const st = {
   incl: true, th: 30, m: 8, g: 9.8, fric: true, mu: 0.25, sit: 'up', a: 1,
   forces: [{ F: 80, ang: 0, ref: 'p' }], unk: 'F0', root: 0,
-  sys: 'one', m1: 4, m2: 6, Fs: 50, als: 0,
+  sys: 'one', m1: 4, m2: 6, Fs: 50, als: 0, N: 0, mud: null,
   show: { comp: true, axes: true, vals: true, ang: true },
 };
 
@@ -273,14 +287,15 @@ function analyze(v) {
 const clone = v => ({ ...v, forces: v.forces.map(f => ({ ...f })) });
 function setU(v, key, u) {
   const w = clone(v);
-  if (['a', 'm', 'th', 'mu', 'm1', 'm2', 'Fs', 'als'].includes(key)) w[key] = u;
+  if (['a', 'm', 'th', 'mu', 'm1', 'm2', 'Fs', 'als', 'N'].includes(key)) w[key] = u;
   else if (key[0] === 'F') w.forces[+key.slice(1)].F = u;
   else if (key.startsWith('al')) w.forces[+key.slice(2)].ang = u;
   return w;
 }
-const LINEAR = k => k === 'a' || k === 'm' || k === 'mu' || k === 'm1' || k === 'm2' || k[0] === 'F';
-const analyzeAny = v => v.sys && v.sys !== 'one' ? analyze2(v) : analyze(v);
-const problemsAny = (w, A, key) => w.sys && w.sys !== 'one' ? problems2(w, A, key) : problems(w, A, key);
+const LINEAR = k => k === 'a' || k === 'm' || k === 'mu' || k === 'm1' || k === 'm2' || k === 'N' || k[0] === 'F';
+const SPEC = v => v.sys === 'atwood' || v.sys === 'lift';
+const analyzeAny = v => SPEC(v) ? analyze3(v) : v.sys && v.sys !== 'one' ? analyze2(v) : analyze(v);
+const problemsAny = (w, A, key) => SPEC(w) ? problems3(w, A, key) : w.sys && w.sys !== 'one' ? problems2(w, A, key) : problems(w, A, key);
 
 function problems(w, A, key) {
   const e = [];
@@ -477,9 +492,9 @@ function diagram(res) {
 /* =====================================================================
    Resolución explicada
    ===================================================================== */
-const UNAME = { a: 'a', m: 'm', th: 'θ', mu: 'μ', m1: 'm₁', m2: 'm₂', Fs: 'F', als: 'ángulo de F' };
+const UNAME = { a: 'a', m: 'm', th: 'θ', mu: 'μ', m1: 'm₁', m2: 'm₂', Fs: 'F', als: 'ángulo de F', N: 'N' };
 const uName = k => UNAME[k] || (k[0] === 'F' ? 'F' + SUB[+k.slice(1)] : 'ángulo de F' + SUB[+k.slice(2)]);
-const uUnit = k => k === 'a' ? 'm/s²' : (k === 'm' || k === 'm1' || k === 'm2') ? 'kg' : k === 'mu' ? '' : k[0] === 'F' ? 'N' : '°';
+const uUnit = k => k === 'a' ? 'm/s²' : (k === 'm' || k === 'm1' || k === 'm2') ? 'kg' : k === 'mu' ? '' : (k === 'N' || k[0] === 'F') ? 'N' : '°';
 const uVal = (k, v) => k === 'a' ? v.a : k === 'm' ? v.m : k === 'th' ? v.th : k === 'mu' ? v.mu : k[0] === 'F' ? v.forces[+k.slice(1)].F : v.forces[+k.slice(2)].ang;
 const uFmt = (k, x) => (k === 'th' || k.startsWith('al')) ? fa(x) : k === 'mu' ? fmt(x, 3) : fmt(x);
 const words = v => v.incl ? { up: 'hacia arriba del plano', down: 'hacia abajo del plano' } : { up: 'hacia la derecha', down: 'hacia la izquierda' };
@@ -891,10 +906,191 @@ function render2(res) {
   R.querySelectorAll('[data-root]').forEach(b => b.addEventListener('click', () => { st.root = +b.dataset.root; render(); }));
 }
 
+
+/* =====================================================================
+   Máquina de Atwood y ascensor (sin rozamiento)
+   atwood: dos cuerpos cuelgan de una polea. s = +1 si m₂ baja y m₁ sube.
+   lift:   persona de masa m en un ascensor con aceleración a (positiva hacia arriba): N = m(g + a)
+   ===================================================================== */
+function analyze3(v) {
+  const g = v.g;
+  if (v.sys === 'lift') { const P = v.m * g, N = v.m * (g + v.a); return { lift: true, P, N, a: v.a, resid: v.N - N, Q: N }; }
+  const P1 = v.m1 * g, P2 = v.m2 * g, M = v.m1 + v.m2, D = P2 - P1;
+  let s, a, moves = true;
+  if (v.sit === 'check') { s = D >= 0 ? 1 : -1; moves = Math.abs(D) > 1e-9; a = moves ? Math.abs(D) / M : 0; }
+  else { s = dirOf(v.sit); a = v.a; }
+  const ax = moves ? s * a : 0, Q = v.m1 * (g + ax);
+  return { atw: true, P1, P2, M, D, s, a, moves, ax, Q, resid: D - s * M * a };
+}
+function problems3(w, A, key) {
+  const e = [];
+  if (w.sys === 'lift') {
+    if (w.m <= 0) e.push(key === 'm' ? 'La masa saldría cero o negativa: con esos datos la situación es imposible.' : 'La masa tiene que ser mayor que 0.');
+    if (A.N < -1e-6) e.push(`La normal saldría negativa (N = ${fmt(A.N)} N): con a < −g el suelo tendría que tirar de la persona hacia abajo. En la realidad se despegaría del suelo.`);
+    return e;
+  }
+  if (w.m1 <= 0 || w.m2 <= 0) e.push(key === 'm1' || key === 'm2' ? `La masa ${UNAME[key]} saldría cero o negativa: con esos datos la situación es imposible.` : 'Las masas tienen que ser mayores que 0.');
+  if (!e.length && A.Q < -1e-6) e.push(`La tensión saldría negativa (${fmt(A.Q)} N): la cuerda se destensaría y los cuerpos no se moverían juntos.`);
+  return e;
+}
+function insights3(res) {
+  const v = res.v, A = res.A, o = [];
+  if (res.kind !== 'ok' && res.kind !== 'check') return o;
+  if (A.lift) {
+    if (Math.abs(v.a + v.g) < 1e-6) o.push('Con a = −g la normal es cero: la persona y el ascensor caen igual de deprisa y la báscula no marca nada (ingravidez aparente).');
+    else if (Math.abs(v.a) < 1e-9) o.push('Con a = 0 la báscula marca el peso, tanto si el ascensor está parado como si va a velocidad constante: lo que cambia la lectura es la aceleración, no la velocidad.');
+    return o;
+  }
+  if (A.moves) {
+    o.push(`Sin rozamiento: a = |m₂ − m₁|·g / (m₁ + m₂) = ${fmt(A.D < 0 ? -A.D : A.D)} / ${fmt(A.M)} = ${fmt(Math.abs(A.D) / A.M)} m/s². Cuanto más parecidas son las masas, más despacio se mueve el sistema.`);
+    o.push(`La tensión (${fmt(A.Q)} N) queda entre los dos pesos (${fmt(Math.min(A.P1, A.P2))} N y ${fmt(Math.max(A.P1, A.P2))} N): por eso el cuerpo pesado baja y el ligero sube.`);
+  } else o.push('Con masas iguales los pesos se equilibran y la tensión vale lo mismo que cada peso: el sistema no tiene por qué moverse.');
+  return o;
+}
+function explain3(res) {
+  const v = res.v, A = res.A, L = [], unk = res.key, g = fmt(v.g, 2);
+  const val = () => `<span class="u">${uName(unk)} = ${uFmt(unk, res.u)}${uUnit(unk) ? ' ' + uUnit(unk) : ''}</span>`;
+  if (A.lift) {
+    L.push(`<b>Fuerzas sobre la persona.</b> Su peso <span class="f">P = m·g = ${fmt(v.m)} · ${g} = ${fmt(A.P)} N</span> (hacia abajo) y la normal N del suelo del ascensor (hacia arriba). La báscula marca N, no el peso.`);
+    L.push(`<b>Eje y</b>, positivo hacia arriba. La aceleración ${v.a > 0 ? 'es positiva: apunta hacia arriba (el ascensor sube acelerando o baja frenando)' : v.a < 0 ? 'es negativa: apunta hacia abajo (el ascensor baja acelerando o sube frenando)' : 'es cero: velocidad constante o reposo'}. 2.ª ley de Newton:<br><span class="f">N − P = m·a → N = m·(g + a)</span>`);
+    if (res.kind === 'ok') {
+      const sg = v.a >= 0 ? '+' : '−';
+      let d;
+      if (unk === 'N') d = `<span class="f">N = m·(g + a) = ${fmt(v.m)} · (${g} ${sg} ${fmt(Math.abs(v.a))}) → ${val()}</span>`;
+      else if (unk === 'a') d = `<span class="f">a = N/m − g = ${fmt(v.N)} / ${fmt(v.m)} − ${g} → ${val()}</span>`;
+      else d = `<span class="f">m = N / (g + a) = ${fmt(v.N)} / (${g} ${sg} ${fmt(Math.abs(v.a))}) → ${val()}</span>`;
+      L.push(`<b>Despejamos.</b> ${d}`);
+    }
+    const r = A.N / A.P;
+    const feel = Math.abs(A.N - A.P) < 1e-6 * (1 + A.P) ? 'N = P: la báscula marca tu peso.'
+      : A.N <= 1e-9 ? 'N = 0: la báscula no marca nada (caída libre).'
+      : A.N > A.P ? `N > P (${fmt(r * 100, 0)} % del peso): la báscula marca más y te notas más pesado.`
+      : `N < P (${fmt(r * 100, 0)} % del peso): la báscula marca menos y te notas más ligero.`;
+    L.push(`<b>Qué marca la báscula.</b> <span class="f">N = ${fmt(A.N)} N → ${fmt(A.N / v.g)} kg</span>. ${feel}`);
+    return L;
+  }
+  const iu = A.s > 0 ? 0 : 1, id = 1 - iu, mu = [v.m1, v.m2], Pw = [A.P1, A.P2], ud = SUB[id], uu = SUB[iu];
+  const chk = v.sit === 'check';
+  L.push(`<b>Planteamiento.</b> ${chk ? `Como P₂ ${A.D > 0 ? '>' : A.D < 0 ? '<' : '='} P₁, ${A.moves ? '' : 'el sistema no tiene por qué moverse. '}` : ''}${A.moves || !chk ? `<b>m${ud} baja y m${uu} sube</b>. ` : ''}La cuerda es inextensible y la polea ideal: los dos cuerpos tienen la misma aceleración a (en módulo) y la cuerda tiene la misma tensión T en todos sus puntos. En cada cuerpo, eje vertical positivo en el sentido en que se mueve.`);
+  L.push(`<b>Pesos.</b><br><span class="f">P₁ = m₁·g = ${fmt(v.m1)} · ${g} = ${fmt(A.P1)} N</span><br><span class="f">P₂ = m₂·g = ${fmt(v.m2)} · ${g} = ${fmt(A.P2)} N</span>`);
+  if (!A.moves && chk) { L.push(`<b>Conclusión.</b> <span class="f">P₁ = P₂ = ${fmt(A.P1)} N</span>: las fuerzas se equilibran y el sistema <b>se queda en equilibrio</b>. La tensión vale <span class="f u">T = ${fmt(A.Q)} N</span>, igual que cada peso.`); return L; }
+  L.push(`<b>2.ª ley de Newton en cada cuerpo</b> (ΣF = m·a):<br><span class="f">Cuerpo ${iu + 1} (sube): T − P${uu} = m${uu}·a</span><br><span class="f">Cuerpo ${id + 1} (baja): P${ud} − T = m${ud}·a</span>`);
+  const num = `${fmt(Pw[id])} − ${fmt(Pw[iu])} = ${fmt(A.M)} · a`;
+  L.push(`<b>Sumamos las dos ecuaciones.</b> La tensión se anula (aparece con signos opuestos):<br><span class="f">P${ud} − P${uu} = (m₁ + m₂)·a → ${num}</span>`);
+  if (chk) L.push(`<b>Despejamos.</b> <span class="f">a = (P${ud} − P${uu}) / (m₁ + m₂) = ${fmt(Math.abs(A.D))} / ${fmt(A.M)} = ${fmt(A.a)} m/s²</span>`);
+  else if (res.kind === 'ok') L.push(`<b>Despejamos.</b> ${unk === 'a' ? `<span class="f">a = ${fmt(Math.abs(A.D))} / ${fmt(A.M)} → ${val()}</span>` : `Con los demás datos, la única incógnita es ${uName(unk)}: <span class="f">${val()}</span>`}`);
+  L.push(`<b>Tensión</b>, de la ecuación del cuerpo que sube:<br><span class="f">T = m${uu}·(g + a) = ${fmt(mu[iu])} · (${g} + ${fmt(A.a)})</span> → <span class="f u">T = ${fmt(A.Q)} N</span>`);
+  L.push(`<b>Comprobación</b> con el cuerpo que baja: <span class="f">T = m${ud}·(g − a) = ${fmt(mu[id])} · (${g} − ${fmt(A.a)}) = ${fmt(mu[id] * (v.g - A.a))} N</span> ✔`);
+  return L;
+}
+function diagram3(res) {
+  const v = res.v, A = res.A, Dw = mkDraw(), { out, grow, text, arrow, caption } = Dw;
+  const col = k => css(k);
+  if (A.lift) {
+    const hw = 135, H = 250, fs = 75 / Math.max(A.N, A.P, 1e-9), cy = 125;
+    out.push(`<line x1="0" y1="-70" x2="0" y2="0" stroke="${col('--muted')}" stroke-width="3"/><rect x="${-hw}" y="0" width="${2 * hw}" height="${H}" fill="${col('--surface')}" fill-opacity=".35" stroke="${col('--ink')}" stroke-width="3"/><rect x="${-hw}" y="${H - 8}" width="${2 * hw}" height="8" fill="${col('--ink')}"/>`);
+    out.push(`<rect x="-30" y="${H - 20}" width="60" height="12" rx="3" fill="${col('--panel')}" stroke="${col('--muted')}" stroke-width="2"/>`);
+    out.push(`<circle cx="0" cy="48" r="13" fill="${col('--ink')}"/><rect x="-14" y="66" width="28" height="${H - 90}" rx="9" fill="${col('--ink')}"/>`);
+    grow(-hw, -70); grow(hw, H);
+    arrow([-26, cy], [-26, cy - Math.max(14, A.N * fs)], '--fN', { w: 4.5, label: `N = ${fmt(A.N)} N`, bold: true, side: [-72, 0] });
+    arrow([26, cy], [26, cy + Math.max(14, A.P * fs)], '--fP', { w: 4.5, label: `P = ${fmt(A.P)} N`, bold: true, side: [72, 0] });
+    if (Math.abs(v.a) > 1e-9) { const dir = v.a > 0 ? -1 : 1, x = hw + 40; arrow([x, H / 2 - dir * 28], [x, H / 2 + dir * 28], '--mov', { w: 5, label: `a = ${fmt(v.a)} m/s²`, bold: true, side: [66, 0] }); }
+    else Dw.top.push(text([hw + 20, H / 2 + 4], 'a = 0', '--muted', 13, 'start', 600));
+    caption(v.a > 1e-9 ? 'La aceleración apunta hacia arriba' : v.a < -1e-9 ? 'La aceleración apunta hacia abajo' : 'Sin aceleración: reposo o velocidad constante');
+    return Dw.svg();
+  }
+  const R = 62, shift = A.moves ? A.s * 26 : 0, mmax = Math.max(v.m1, v.m2, 1e-9), fs = 85 / Math.max(A.P1, A.P2, A.Q, 1e-9);
+  out.push(`<rect x="-80" y="${-R - 22}" width="160" height="12" fill="${col('--surface')}"/><line x1="-80" y1="${-R - 10}" x2="80" y2="${-R - 10}" stroke="${col('--muted')}" stroke-width="2"/><line x1="0" y1="${-R - 10}" x2="0" y2="${-R}" stroke="${col('--muted')}" stroke-width="3"/>`);
+  out.push(`<circle cx="0" cy="0" r="${R}" fill="${col('--panel')}" stroke="${col('--ink')}" stroke-width="3"/><circle cx="0" cy="0" r="4" fill="${col('--ink')}"/>`);
+  grow(-80, -R - 22); grow(80, R);
+  const mid = 190, blocks = [{ m: v.m1, P: A.P1, x: -R, y: mid - shift, n: '₁', sgn: A.s }, { m: v.m2, P: A.P2, x: R, y: mid + shift, n: '₂', sgn: -A.s }];
+  blocks.forEach((b, i) => {
+    const w = 52 + 34 * Math.sqrt(b.m / mmax), h = w * 0.78, cy = b.y + h / 2;
+    out.push(`<line x1="${b.x}" y1="0" x2="${b.x}" y2="${b.y}" stroke="${col('--ink')}" stroke-width="2.5"/><rect x="${b.x - w / 2}" y="${b.y}" width="${w}" height="${h}" rx="5" fill="${col('--surface')}" stroke="${col('--ink')}" stroke-width="2.5"/>`);
+    grow(b.x - w / 2, b.y); grow(b.x + w / 2, b.y + h);
+    Dw.top.push(text([b.x, cy + 5], `m${b.n} = ${fmt(b.m)} kg`, '--ink', 13, 'middle', 700));
+    const dx = w / 2 - 8;
+    arrow([b.x + dx, b.y], [b.x + dx, b.y - Math.max(16, A.Q * fs)], '--fF2', { w: 4.5, label: `T = ${fmt(A.Q)} N`, bold: true, side: [i === 0 ? 4 : 4, 0] });
+    arrow([b.x - dx, b.y + h], [b.x - dx, b.y + h + Math.max(16, b.P * fs)], '--fP', { w: 4.5, label: `P${b.n} = ${fmt(b.P)} N`, bold: true });
+    if (A.moves) { const ax = i === 0 ? b.x - w / 2 - 30 : b.x + w / 2 + 30, d = -b.sgn; arrow([ax, cy - d * 24], [ax, cy + d * 24], '--mov', { w: 5, label: `a = ${fmt(A.a)}`, bold: true, side: [i === 0 ? -34 : 34, 0] }); }
+  });
+  caption(A.moves ? (A.s > 0 ? 'm₂ baja y m₁ sube' : 'm₁ baja y m₂ sube') : 'Masas iguales: equilibrio');
+  return Dw.svg();
+}
+function render3(res) {
+  $('diagram').innerHTML = diagram3(res); $('frCard').hidden = true;
+  const R = $('result'), v = res.v, A = res.A, lift = v.sys === 'lift';
+  let h = '<h2>Resultado</h2>';
+  const err = a => a.map(e => `<div class="err">${e}</div>`).join('');
+  const extra = lift ? `<span class="chip">La báscula marca ${fmt(A.N / v.g)} kg</span>` : `<span class="chip">Tensión T = ${fmt(A.Q)} N</span>`;
+  if (res.kind === 'check') {
+    if (res.errs.length) h += err(res.errs);
+    else if (A.moves) h += `<div class="result-head"><span class="chip warn">Se mueve: ${A.s > 0 ? 'm₂ baja y m₁ sube' : 'm₁ baja y m₂ sube'}</span><span class="big">a = ${fmt(A.a)} m/s²</span>${extra}</div>`;
+    else h += `<div class="result-head"><span class="chip ok">Se queda en equilibrio</span>${extra}</div>`;
+  } else if (res.kind === 'any') h += `<div class="result-head"><span class="chip ok">Cualquier valor sirve</span></div><p class="msg">${uName(res.key)} se simplifica en la ecuación.</p>`;
+  else if (res.kind === 'none') h += `<div class="result-head"><span class="chip warn">Sin solución</span></div>` + (res.errs.length ? err(res.errs) : `<div class="err">Con estos datos no hay ningún valor de ${uName(res.key)} que cumpla la situación. Revisa el sentido del movimiento o los datos.</div>`);
+  else h += res.errs.length ? `<div class="result-head"><span class="chip warn">Sin solución válida</span></div>` + err(res.errs)
+    : `<div class="result-head"><span class="big">${uName(res.key)} = ${uFmt(res.key, res.u)}${uUnit(res.key) ? ' ' + uUnit(res.key) : ''}</span>${extra}</div>`;
+  const valid = (res.kind === 'ok' || res.kind === 'check') && !res.errs.length;
+  if (valid) {
+    h += insights3(res).map(t => `<p class="insight">${t}</p>`).join('');
+    h += `<details class="steps" open><summary>Resolución paso a paso</summary><ol>${explain3(res).map(l => `<li>${l}</li>`).join('')}</ol></details>`;
+    if (lift) h += `<div class="tbl"><table><thead><tr><th>Fuerza</th><th style="text-align:right">Módulo (N)</th><th>Sentido</th></tr></thead><tbody><tr><td><span class="dot" style="background:var(--fP)"></span>Peso P</td><td class="n">${fmt(A.P)}</td><td class="n" style="text-align:left">hacia abajo</td></tr><tr><td><span class="dot" style="background:var(--fN)"></span>Normal N</td><td class="n">${fmt(A.N)}</td><td class="n" style="text-align:left">hacia arriba</td></tr></tbody></table></div>`;
+    else h += `<div class="tbl"><table><thead><tr><th>Cuerpo</th><th>Fuerza</th><th style="text-align:right">Módulo (N)</th></tr></thead><tbody>${[['1', '--fP', 'Peso P₁', A.P1], ['1', '--fF2', 'Tensión T', A.Q], ['2', '--fP', 'Peso P₂', A.P2], ['2', '--fF2', 'Tensión T', A.Q]].map(r => `<tr><td>${r[0]}</td><td><span class="dot" style="background:var(${r[1]})"></span>${r[2]}</td><td class="n">${fmt(r[3])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  R.innerHTML = h;
+}
+
+/* =====================================================================
+   Gráfica del rozamiento frente a la fuerza aplicada (un cuerpo)
+   ===================================================================== */
+const niceStep = span => { const r = span / 5, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+function renderFr(res) {
+  const card = $('frCard'), v = res.v;
+  const ok = st.sys === 'one' && v.fric && v.mu > 0 && !(res.errs && res.errs.length) && (res.kind === 'ok' || res.kind === 'check');
+  card.hidden = !ok; if (!ok) return;
+  const mus = v.mu, mud = st.mud == null ? Math.round(mus * 80) / 100 : st.mud;
+  if (document.activeElement !== $('mud')) $('mud').value = mud;
+  const hasF = v.forces.length > 0, f0 = hasF ? v.forces[0] : { F: 0, ang: 0, ref: 'p' }, rest = v.forces.slice(1).map(f => ({ ...f }));
+  const at = x => {
+    const A = analyze({ ...clone(v), sit: 'check', fric: true, forces: [{ ...f0, F: x }, ...rest.map(f => ({ ...f }))] });
+    if (A.N <= 0) return { f: 0, fs: 0, fd: 0, moves: true, D: A.D };
+    const fs = mus * A.N, fd = mud * A.N, ad = Math.abs(A.D), mv = ad > fs + 1e-9;
+    return { f: mv ? fd : ad, fs, fd, moves: mv, D: A.D };
+  };
+  const P = v.m * v.g;
+  let xs0 = P * 0.05, guard = 0; while (guard++ < 80 && !(at(xs0).moves && at(xs0).D > 0)) xs0 *= 1.2;
+  const found = at(xs0).moves && at(xs0).D > 0;
+  if (found) { let lo = xs0 / 1.2, hi = xs0; for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2, q = at(mid); if (q.moves && q.D > 0) hi = mid; else lo = mid; } xs0 = hi; }
+  const Xmax = found ? xs0 * 1.7 : P * 3;
+  const n = 320, X = [], Y = [];
+  for (let i = 0; i <= n; i++) { const x = Xmax * i / n; X.push(x); Y.push(at(x)); }
+  const ymax = Math.max(...Y.map(p => Math.max(p.f, p.fs))) * 1.18 || 1;
+  const Wd = 560, Hd = 270, L = 58, Rr = Wd - 14, T = 28, B = Hd - 42, px = x => L + x / Xmax * (Rr - L), py = y => B - y / ymax * (B - T);
+  let svg = `<svg viewBox="0 0 ${Wd} ${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rozamiento en función de la fuerza aplicada">`;
+  const sy = niceStep(ymax), sx = niceStep(Xmax);
+  for (let y = 0; y <= ymax; y += sy) svg += `<line x1="${L}" y1="${py(y)}" x2="${Rr}" y2="${py(y)}" stroke="${css('--line')}"/><text x="${L - 6}" y="${py(y) + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="${css('--muted')}">${fmt(y, y < 10 && sy < 1 ? 1 : 0)}</text>`;
+  for (let x = 0; x <= Xmax; x += sx) svg += `<line x1="${px(x)}" y1="${T}" x2="${px(x)}" y2="${B}" stroke="${css('--line')}" opacity=".5"/><text x="${px(x)}" y="${B + 16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="${css('--muted')}">${fmt(x, x < 10 && sx < 1 ? 1 : 0)}</text>`;
+  svg += `<text x="${Rr}" y="${Hd - 6}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="${css('--muted')}">fuerza aplicada F (N)</text><text x="${L}" y="11" font-family="JetBrains Mono, monospace" font-size="12" fill="${css('--muted')}">rozamiento f (N)</text>`;
+  const path = (arr, key) => arr.map((p, i) => `${i ? 'L' : 'M'}${px(X[i]).toFixed(1)},${py(p[key]).toFixed(1)}`).join('');
+  svg += `<path d="${path(Y, 'fs')}" fill="none" stroke="${css('--muted')}" stroke-width="1.8" stroke-dasharray="7 5"/><path d="${path(Y, 'fd')}" fill="none" stroke="${css('--muted')}" stroke-width="1.8" stroke-dasharray="2 5"/>`;
+  let seg = [], segs = [];
+  Y.forEach((p, i) => { if (seg.length && seg[0].m !== p.moves) { segs.push(seg); seg = []; } seg.push({ i, m: p.moves }); }); if (seg.length) segs.push(seg);
+  segs.forEach(sg => { const d = sg.map((q, k) => `${k ? 'L' : 'M'}${px(X[q.i]).toFixed(1)},${py(Y[q.i].f).toFixed(1)}`).join(''); svg += `<path d="${d}" fill="none" stroke="${css(sg[0].m ? '--fR' : '--fN')}" stroke-width="3.5" stroke-linejoin="round"/>`; });
+  for (let k = 1; k < segs.length; k++) { const a = segs[k - 1][segs[k - 1].length - 1].i, b = segs[k][0].i; svg += `<line x1="${px(X[a])}" y1="${py(Y[a].f)}" x2="${px(X[b])}" y2="${py(Y[b].f)}" stroke="${css('--accent')}" stroke-width="1.5" stroke-dasharray="3 3"/>`; }
+  if (hasF) { const q = at(f0.F), cxp = px(Math.min(f0.F, Xmax)), cyp = py(q.f); svg += `<circle cx="${cxp}" cy="${cyp}" r="6" fill="${css('--accent')}" stroke="${css('--panel')}" stroke-width="2"/><text x="${cxp > Rr - 200 ? cxp - 10 : cxp + 10}" y="${cyp - 10}" text-anchor="${cxp > Rr - 200 ? 'end' : 'start'}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${css('--accent')}" stroke="${css('--panel')}" stroke-width="4" paint-order="stroke">F = ${fmt(f0.F)} N · f = ${fmt(q.f)} N</text>`; }
+  svg += '</svg>';
+  $('frPlot').innerHTML = svg;
+  const st0 = found ? at(xs0) : null;
+  $('frNote').innerHTML = `Mientras el cuerpo no se mueve, el rozamiento estático <b>iguala</b> a la fuerza que lo empuja (hasta un máximo, μs·N). ${found ? `Con estos datos empieza a moverse cuando F supera ${fmt(xs0)} N: ahí el rozamiento cae de μs·N = ${fmt(st0.fs)} N a μd·N = ${fmt(mud * (st0.fs / mus))} N.` : ''} Los cálculos de arriba usan un único μ (el estático); aquí puedes ver por qué en la práctica el dinámico es algo menor, y por eso cuesta más <i>arrancar</i> un objeto que mantenerlo en movimiento.`;
+}
+
 /* =====================================================================
    Interfaz
    ===================================================================== */
 function sitOptions() {
+  if (st.sys === 'lift') return [['up', 'Movimiento del ascensor']];
+  if (st.sys === 'atwood') return [['up', 'm₂ baja y m₁ sube'], ['down', 'm₁ baja y m₂ sube'], ['check', 'Se suelta desde el reposo: ¿se mueve? ¿hacia dónde? ¿con qué aceleración?']];
   if (st.sys !== 'one') {
     const W = words2(st), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
     const o = [['up', cap(W.up)], ['down', cap(W.down)]];
@@ -910,7 +1106,9 @@ function sitOptions() {
   return o;
 }
 function unkOptions() {
+  if (st.sys === 'lift') return [['N', 'lectura de la báscula N'], ['a', 'aceleración a'], ['m', 'masa m']];
   if (st.sit === 'check') return [];
+  if (st.sys === 'atwood') return [['a', 'aceleración a'], ['m1', 'masa m₁'], ['m2', 'masa m₂']];
   if (st.sys !== 'one') {
     const o = [];
     if (!st.sit.startsWith('lim')) o.push(['a', 'aceleración a']);
@@ -969,9 +1167,14 @@ function buildStatic() {
   $('aBox').hidden = !(st.sit === 'up' || st.sit === 'down');
   $('g').value = String(st.g);
   // sistema
-  const two = st.sys !== 'one';
+  const two = st.sys !== 'one', lift = st.sys === 'lift', spec = lift || st.sys === 'atwood';
   document.querySelectorAll('[data-sys]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sys === st.sys));
-  $('mBox').hidden = two; $('m1Box').hidden = !two; $('m2Box').hidden = !two;
+  $('mBox').hidden = two && !lift; $('m1Box').hidden = !two || lift; $('m2Box').hidden = !two || lift; $('NBox').hidden = !lift;
+  $('segS').hidden = spec; $('fricCard').hidden = spec; $('thBox').hidden = !st.incl || spec; $('togs').hidden = spec; $('togNote').hidden = spec;
+  $('sits').hidden = lift; $('sitH').textContent = lift ? '3 · Movimiento del ascensor' : '3 · Situación';
+  $('aBox').hidden = lift ? false : !(st.sit === 'up' || st.sit === 'down');
+  $('aLab').textContent = lift ? 'Aceleración del ascensor a (positiva hacia arriba)' : 'Aceleración a, en el sentido del movimiento';
+  $('aNote').textContent = lift ? 'Positiva si apunta hacia arriba (sube acelerando o baja frenando) y negativa si apunta hacia abajo. En caída libre vale −g.' : 'Pon 0 si va a velocidad constante y un valor negativo si va frenando.';
   $('m1Lab').textContent = { contact: 'Masa m₁ (la empuja F)', rope: 'Masa m₁ (va detrás)', pulley: 'Masa m₁ (en la superficie)' }[st.sys] || 'Masa m₁';
   $('m2Lab').textContent = { contact: 'Masa m₂ (va delante)', rope: 'Masa m₂ (la tira F)', pulley: 'Masa m₂ (colgante)' }[st.sys] || 'Masa m₂';
   $('f1Card').hidden = two; $('fSysCard').hidden = !(st.sys === 'contact' || st.sys === 'rope');
@@ -984,7 +1187,7 @@ function syncInputs() {
   const set = (id, val, k) => { const el = $(id); if (st.unk === k && st.sit !== 'check') { el.disabled = true; el.value = ''; el.placeholder = '?'; } else { el.disabled = false; el.placeholder = ''; if (document.activeElement !== el) el.value = +val.toFixed(4); } };
   set('th', st.th, 'th'); $('thR').value = st.th; $('thR').disabled = st.unk === 'th' && st.sit !== 'check';
   set('m', st.m, 'm'); set('mu', st.mu, 'mu'); set('a', st.a, 'a');
-  set('m1', st.m1, 'm1'); set('m2', st.m2, 'm2'); set('Fs', st.Fs, 'Fs'); set('als', st.als, 'als');
+  set('m1', st.m1, 'm1'); set('m2', st.m2, 'm2'); set('Fs', st.Fs, 'Fs'); set('als', st.als, 'als'); set('Nl', st.N, 'N');
   $('forces').querySelectorAll('input[data-k]').forEach(el => {
     const i = +el.dataset.i, k = el.dataset.k, key = (k === 'F' ? 'F' : 'al') + i;
     if (st.unk === key && st.sit !== 'check') { el.disabled = true; el.value = ''; el.placeholder = '?'; }
@@ -995,7 +1198,8 @@ function syncInputs() {
 function render() {
   syncInputs();
   const res = solve();
-  if (st.sys !== 'one') return render2(res);
+  if (SPEC(st)) return render3(res);
+  if (st.sys !== 'one') { $('frCard').hidden = true; return render2(res); }
   $('diagram').innerHTML = diagram(res);
   const R = $('result'), v = res.v, A = res.A;
   let h = '<h2>Resultado</h2>';
@@ -1025,6 +1229,7 @@ function render() {
   }
   R.innerHTML = h;
   R.querySelectorAll('[data-root]').forEach(b => b.addEventListener('click', () => { st.root = +b.dataset.root; render(); }));
+  renderFr(res);
 }
 
 /* ---------- eventos ---------- */
@@ -1037,6 +1242,8 @@ $('m').addEventListener('input', e => { st.m = num(e.target); render(); });
 $('m1').addEventListener('input', e => { st.m1 = num(e.target); render(); });
 $('m2').addEventListener('input', e => { st.m2 = num(e.target); render(); });
 $('Fs').addEventListener('input', e => { st.Fs = num(e.target); render(); });
+$('Nl').addEventListener('input', e => { st.N = num(e.target); render(); });
+$('mud').addEventListener('input', e => { st.mud = Math.max(0, num(e.target)); render(); });
 $('als').addEventListener('input', e => { st.als = Math.max(-89, Math.min(89, num(e.target))); render(); });
 document.querySelectorAll('[data-sys]').forEach(b => b.addEventListener('click', () => { st.sys = b.dataset.sys; st.root = 0; buildStatic(); render(); }));
 $('mu').addEventListener('input', e => { st.mu = num(e.target); render(); });
@@ -1066,11 +1273,21 @@ const PRESETS = [
   ['Polea con plano inclinado', { sys: 'pulley', incl: true, th: 30, m1: 5, m2: 4, fric: true, mu: 0.15, sit: 'up', a: 0, unk: 'a' }],
   ['Polea: masa mínima para que suba', { sys: 'pulley', incl: true, th: 30, m1: 5, m2: 2, fric: true, mu: 0.2, sit: 'limUp', a: 0, unk: 'm2' }],
   ['Polea: ¿se mueve?', { sys: 'pulley', incl: true, th: 40, m1: 6, m2: 2, fric: true, mu: 0.3, sit: 'check', a: 0, unk: 'a' }],
+  ['Máquina de Atwood: 4 kg y 6 kg', { sys: 'atwood', incl: false, th: 0, m1: 4, m2: 6, sit: 'up', a: 0, unk: 'a' }],
+  ['Atwood: suelta desde el reposo', { sys: 'atwood', incl: false, th: 0, m1: 5, m2: 3, sit: 'check', a: 0, unk: 'a' }],
+  ['Atwood: halla la masa para a = 1 m/s²', { sys: 'atwood', incl: false, th: 0, m1: 4, m2: 6, sit: 'up', a: 1, unk: 'm2' }],
+  ['Ascensor parado o a velocidad constante', { sys: 'lift', incl: false, th: 0, m: 70, a: 0, N: 0, sit: 'up', unk: 'N' }],
+  ['Ascensor: sube acelerando (a = +4)', { sys: 'lift', incl: false, th: 0, m: 70, a: 4, N: 0, sit: 'up', unk: 'N' }],
+  ['Ascensor: baja acelerando (a = −4)', { sys: 'lift', incl: false, th: 0, m: 70, a: -4, N: 0, sit: 'up', unk: 'N' }],
+  ['Ascensor: frena al subir (a = −1,5)', { sys: 'lift', incl: false, th: 0, m: 70, a: -1.5, N: 0, sit: 'up', unk: 'N' }],
+  ['La báscula marca 800 N: halla a', { sys: 'lift', incl: false, th: 0, m: 70, a: 0, N: 800, sit: 'up', unk: 'a' }],
+  ['La báscula marca 0: halla a', { sys: 'lift', incl: false, th: 0, m: 70, a: 0, N: 0, sit: 'up', unk: 'a' }],
 ];
-$('presets').innerHTML = PRESETS.map(([t, p], i) => (i === 0 ? '<span class="grp">Un cuerpo</span>' : (p.sys && !PRESETS[i - 1][1].sys) ? '<span class="grp">Dos cuerpos</span>' : '') + `<button data-p="${i}">${t}</button>`).join('');
+const grpOf = p => (p.sys === 'atwood' || p.sys === 'lift') ? 'Atwood y ascensor' : p.sys ? 'Dos cuerpos' : 'Un cuerpo';
+$('presets').innerHTML = PRESETS.map(([t, p], i) => (i === 0 || grpOf(p) !== grpOf(PRESETS[i - 1][1]) ? `<span class="grp">${grpOf(p)}</span>` : '') + `<button data-p="${i}">${t}</button>`).join('');
 $('presets').querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
   const p = PRESETS[+b.dataset.p][1];
-  Object.assign(st, { sys: 'one' }, JSON.parse(JSON.stringify(p)), { g: st.g, root: 0 });
+  Object.assign(st, { sys: 'one' }, JSON.parse(JSON.stringify(p)), { g: st.g, root: 0, mud: null });
   buildStatic(); render();
 }));
 
