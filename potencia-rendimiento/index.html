@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Potencia y rendimiento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Trabajo, energía y potencia</div>
+    <h1>Potencia y rendimiento</h1>
+    <p>La potencia es lo rápido que se transfiere la energía: P = F·v = E/t. Elige una situación y mira cómo se reparte la potencia entre lo útil y lo que se pierde, con el diagrama de flujo (de Sankey) y su gráfica.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar"><button id="bPlay" class="play">▶ Animar</button><span class="note" id="hint" style="flex:1 1 220px"></span></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Escena"></canvas></div>
+        <div class="two">
+          <div class="cwrap"><canvas id="c1" aria-label="Diagrama de flujo de la potencia o la energía"></canvas></div>
+          <div class="cwrap"><canvas id="c2" aria-label="Gráfica"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub">Reparto</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+/* =====================================================================
+   SITUACIONES
+   ===================================================================== */
+const F = (id, lab, u, min, max) => ({ id, lab, u, min, max });
+const MD = {
+  coche: {
+    name: 'Vehículo en una cuesta (P = F·v)',
+    hint: 'Un coche que sube (θ > 0) o baja (θ < 0) una cuesta con una resistencia constante. La potencia del motor es la fuerza motriz por la velocidad.',
+    fields: [F('m', 'Masa <span class="nt">m</span>', 'kg', 1e-6), F('th', 'Pendiente <span class="nt">θ</span>', '°', -30, 30), F('f', 'Resistencia <span class="nt">f</span>', 'N', 0),
+             F('v', 'Rapidez <span class="nt">v</span>', 'm/s', 0), F('a', 'Aceleración <span class="nt">a</span>', 'm/s²', -Infinity), F('Pmax', 'Potencia máxima del motor', 'kW', 0)],
+    ex: [
+      ['Coche de 1200 kg a 20 m/s por una cuesta de 5°', { m: 1200, th: 5, f: 400, v: 20, a: 0, Pmax: 60 }],
+      ['Rapidez máxima en llano con 60 kW', { m: 1200, th: 0, f: 1500, v: 30, a: 0, Pmax: 60 }],
+      ['La misma potencia en una cuesta de 8°', { m: 1200, th: 8, f: 1500, v: 12, a: 0, Pmax: 60 }],
+      ['Acelerando en llano (a = 1,5 m/s²)', { m: 1200, th: 0, f: 1500, v: 15, a: 1.5, Pmax: 60 }],
+      ['Bajando una cuesta: el motor tiene que frenar', { m: 1200, th: -6, f: 600, v: 20, a: 0, Pmax: 60 }]
+    ]
+  },
+  esc: {
+    name: 'Subir una altura: comparar dos (persona, ascensor…)',
+    hint: 'Dos cuerpos suben la misma altura h. La potencia útil es el trabajo contra la gravedad dividido entre el tiempo: P = m·g·h / t.',
+    fields: [F('h', 'Altura <span class="nt">h</span>', 'm', 1e-6), F('eta', 'Rendimiento de A <span class="nt">η</span>', '%', 1, 100),
+             F('mA', 'Masa de A', 'kg', 1e-6), F('tA', 'Tiempo de A', 's', 1e-6), F('mB', 'Masa de B', 'kg', 1e-6), F('tB', 'Tiempo de B', 's', 1e-6)],
+    ex: [
+      ['Adulto de 70 kg y niño de 30 kg suben 3 m en el mismo tiempo', { h: 3, eta: 100, mA: 70, tA: 8, mB: 30, tB: 8 }],
+      ['Misma masa, uno sube el doble de rápido', { h: 3, eta: 100, mA: 60, tA: 10, mB: 60, tB: 5 }],
+      ['Ascensor de 800 kg que sube 20 m en 25 s con η = 80 %', { h: 20, eta: 80, mA: 800, tA: 25, mB: 400, tB: 25 }],
+      ['El niño sube más despacio: ¿tiene menos potencia?', { h: 3, eta: 100, mA: 70, tA: 6, mB: 30, tB: 12 }]
+    ]
+  },
+  plano: {
+    name: 'Plano inclinado con rozamiento (rendimiento)',
+    hint: 'Se sube un cuerpo con rapidez constante empujando a lo largo de la rampa. Lo útil es la energía potencial ganada; el rozamiento se pierde como calor.',
+    fields: [F('m', 'Masa <span class="nt">m</span>', 'kg', 1e-6), F('th', 'Ángulo <span class="nt">θ</span>', '°', 0.5, 89), F('mu', 'Coef. de rozamiento <span class="nt">μ</span>', '', 0), F('L', 'Longitud de la rampa <span class="nt">L</span>', 'm', 1e-6)],
+    ex: [
+      ['Rampa de 30° con μ = 0,23 (η ≈ 0,71)', { m: 50, th: 30, mu: 0.23, L: 4 }],
+      ['Sin rozamiento: rendimiento 1', { m: 50, th: 30, mu: 0, L: 4 }],
+      ['Rampa suave (10°): se pierde mucho', { m: 50, th: 10, mu: 0.15, L: 6 }],
+      ['Rampa empinada (60°) con el mismo μ', { m: 50, th: 60, mu: 0.15, L: 3 }]
+    ]
+  },
+  cinta: {
+    name: 'Masa variable: cinta con grava, carro con lluvia, chorro',
+    hint: 'Aquí el momento cambia porque cambia la masa: F = Δp/Δt = v·Δm/Δt. Ojo: la potencia aplicada no es la que gana la energía cinética.',
+    select: { id: 'type', lab: 'Situación', opts: [['cinta', 'Cinta transportadora con grava'], ['carro', 'Carro que se llena de lluvia'], ['chorro', 'Chorro de agua (tubo, dron)']] },
+    fields: [F('a', 'Masa por segundo <span class="nt">a</span>', 'kg/s', 0), F('v', 'Rapidez <span class="nt">v</span>', 'm/s', 0)],
+    ex: [
+      ['Ejemplo 4.1: carro con lluvia, 0,20 kg/s a 3,5 m/s (F = 0,70 N)', { type: 'carro', a: 0.2, v: 3.5 }],
+      ['Ejemplo 4.7: cinta con 20 kg/s de grava a 2 m/s', { type: 'cinta', a: 20, v: 2 }],
+      ['Comprobación 5: agua que sale a 15 m/s a 20 kg/s (F = 300 N)', { type: 'chorro', a: 20, v: 15 }],
+      ['Pregunta 22: dron que se mantiene en el aire (1,5 kg, 1,80 kg/s)', { type: 'chorro', a: 1.8, v: 8.17 }]
+    ]
+  }
+};
+const st = { sc: 'coche', g: 9.81, ph: 0.35, playing: false,
+  par: { coche: { m: 1200, th: 5, f: 400, v: 20, a: 0, Pmax: 60 }, esc: { h: 3, eta: 100, mA: 70, tA: 8, mB: 30, tB: 8 },
+         plano: { m: 50, th: 30, mu: 0.23, L: 4 }, cinta: { type: 'carro', a: 0.2, v: 3.5 } } };
+
+/* =====================================================================
+   CÁLCULO. R: { ins, outs (para el diagrama de Sankey), unit, ... }
+   ===================================================================== */
+let R = null;
+const C = { in: '--ink', Ep: '--B', Ec: '--vel', Q: '--muted', use: '--vel', A: '--A' };
+function solve() {
+  const s = st.sc, p = st.par[s], g = st.g, o = { sc: s, p, g };
+  if (s === 'coche') {
+    const sn = Math.sin(p.th * D2R), Gp = p.m * g * p.v * sn, Gk = p.m * p.a * p.v, H = p.f * p.v, P = H + Gp + Gk, Fm = p.f + p.m * g * sn + p.m * p.a, den = p.f + p.m * g * sn;
+    Object.assign(o, { sn, Gp, Gk, H, P, Fm, den, vmax: p.Pmax > 0 && den > 0 ? p.Pmax * 1000 / den : Infinity, unit: 'W' });
+    const terms = [['Motor', P, C.A], [Gp > 0 ? 'Subida (E_p)' : 'Descenso (E_p)', -Gp, C.Ep], [Gk > 0 ? 'Aceleración (E_c)' : 'Frenada (E_c)', -Gk, C.Ec], ['Calor (rozam.)', -H, C.Q]];
+    o.ins = terms.filter(t => t[1] > 1e-9).map(t => ({ n: t[0], v: t[1], c: t[2] }));
+    o.outs = terms.filter(t => t[1] < -1e-9).map(t => ({ n: t[0] === 'Motor' ? 'Motor (frena)' : t[0], v: -t[1], c: t[2] }));
+  } else if (s === 'esc') {
+    const PA = p.mA * g * p.h / p.tA, PB = p.mB * g * p.h / p.tB, eta = p.eta / 100;
+    Object.assign(o, { PA, PB, WA: p.mA * g * p.h, WB: p.mB * g * p.h, eta, PinA: PA / eta, unit: 'W' });
+    o.ins = [{ n: 'Consumo de A', v: o.PinA, c: C.in }];
+    o.outs = [{ n: 'Útil (E_p)', v: PA, c: C.Ep }]; if (eta < 0.9999) o.outs.push({ n: 'Pérdida (calor)', v: o.PinA - PA, c: C.Q });
+  } else if (s === 'plano') {
+    const sn = Math.sin(p.th * D2R), cs = Math.cos(p.th * D2R), Fp = p.m * g * (sn + p.mu * cs), Win = Fp * p.L, Wu = p.m * g * p.L * sn, Wq = p.mu * p.m * g * cs * p.L;
+    Object.assign(o, { sn, cs, Fp, Win, Wu, Wq, eta: Wu / Win, hh: p.L * sn, unit: 'J' });
+    o.ins = [{ n: 'Trabajo de F', v: Win, c: C.in }];
+    o.outs = [{ n: 'Útil (E_p ganada)', v: Wu, c: C.Ep }]; if (Wq > 1e-9) o.outs.push({ n: 'Pérdida (calor)', v: Wq, c: C.Q });
+  } else {
+    const { type, a, v } = p, Fm = a * v, Ek = 0.5 * a * v * v;
+    Object.assign(o, { type, Fm, Ek, unit: 'W' });
+    if (type === 'chorro') { o.Pin = Ek; o.Q = 0; o.ins = [{ n: 'Bomba / rotor', v: Ek, c: C.in }]; o.outs = [{ n: 'E_c del chorro', v: Ek, c: C.Ec }]; }
+    else { o.Pin = a * v * v; o.Q = Ek; o.ins = [{ n: type === 'cinta' ? 'Motor de la cinta' : 'Fuerza F', v: o.Pin, c: C.in }]; o.outs = [{ n: 'E_c ganada', v: Ek, c: C.Ec }, { n: 'Calor', v: Ek, c: C.Q }]; }
+  }
+  return (R = o);
+}
+
+/* =====================================================================
+   DIBUJO COMÚN
+   ===================================================================== */
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function legendLines(x, lines) { lines.forEach(([t, c], i) => label(x, t, 8, 16 + i * 16, c, 'left', 11)); }
+
+/* ---------- diagrama de Sankey ---------- */
+function drawSankey() {
+  const o = R, { x, w, h } = prep($('c1'), w => w < 480 ? 250 : 240);
+  const ink = tok('--ink'), mu = tok('--muted'), ins = o.ins, outs = o.outs, tin = sum(ins), tout = sum(outs);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.unit === 'W' ? 'Flujo de potencia' : 'Flujo de energía', 8, 14);
+  if (tin < 1e-12) { x.font = mono(12, 600); x.fillStyle = mu; x.textAlign = 'center'; x.fillText('No hay flujo de potencia con estos datos', w / 2, h / 2); return; }
+  const ml = clamp(w * 0.26, 90, 150), mr = clamp(w * 0.32, 112, 170), Lx = ml, Rx = w - mr, bw = 12, T = 30, B = h - 10, gap = 8;
+  const nmax = Math.max(ins.length, outs.length), k = (B - T - (nmax - 1) * gap) / Math.max(tin, tout);
+  const stack = items => { let tot = items.reduce((s, e) => s + e.v * k, 0) + (items.length - 1) * gap, y = T + (B - T - tot) / 2; return items.map(e => { const r = { y0: y, y1: y + e.v * k }; y = r.y1 + gap; return r; }); };
+  const sl = stack(ins), sr = stack(outs), curL = sl.map(r => r.y0), curR = sr.map(r => r.y0);
+  ins.forEach((a, i) => outs.forEach((b, j) => {
+    const f = a.v * b.v / tin, hh = f * k, ya = curL[i], yb = curR[j]; curL[i] += hh; curR[j] += hh; const xm = (Lx + Rx) / 2 + bw / 2;
+    x.globalAlpha = 0.38; x.fillStyle = tok(b.c); x.beginPath(); x.moveTo(Lx + bw, ya); x.bezierCurveTo(xm, ya, xm, yb, Rx, yb); x.lineTo(Rx, yb + hh); x.bezierCurveTo(xm, yb + hh, xm, ya + hh, Lx + bw, ya + hh); x.closePath(); x.fill(); x.globalAlpha = 1;
+  }));
+  const place = (items, rs, side) => {
+    let yPrev = -1e9; items.forEach((e, i) => {
+      const r = rs[i]; x.fillStyle = tok(e.c); x.fillRect(side === 'L' ? Lx : Rx, r.y0, bw, Math.max(1, r.y1 - r.y0));
+      const cy = Math.max((r.y0 + r.y1) / 2, yPrev + 30); yPrev = cy; const px = side === 'L' ? Lx - 6 : Rx + bw + 6, al = side === 'L' ? 'right' : 'left';
+      x.textAlign = al; x.font = mono(10.5, 700); x.fillStyle = tok(e.c === C.in ? '--ink' : e.c); x.fillText(e.n, px, cy - 2);
+      x.font = mono(10.5, 600); x.fillStyle = ink; x.fillText(`${fmtS(e.v)} ${o.unit}${items === outs ? ' · ' + fmtS(100 * e.v / tin) + ' %' : ''}`, px, cy + 11);
+    });
+  };
+  place(ins, sl, 'L'); place(outs, sr, 'R');
+}
+
+/* ---------- gráfica genérica ---------- */
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+function drawGraph() {
+  const o = R, p = o.p, c = $('c2');
+  if (o.sc === 'coche') {
+    const vmx = isFinite(o.vmax) ? Math.max(o.vmax * 1.25, p.v * 1.2, 10) : Math.max(p.v * 1.6, 10), Fm = o.Fm, N = 40, pts = [];
+    for (let i = 0; i <= N; i++) { const v = vmx * i / N; pts.push([v, Fm * v / 1000]); }
+    const ys = pts.map(q => q[1]), hi = Math.max(p.Pmax * 1.2, ...ys, 1), lo = Math.min(0, ...ys) * 1.15;
+    plot(c, { title: 'Potencia del motor necesaria', xl: 'v (m/s)', yl: 'P (kW)', xmax: vmx, ymax: hi * 1.05, ymin: lo, series: [{ pts, c: C.A }],
+      hl: p.Pmax > 0 ? [{ y: p.Pmax, c: '--B', t: 'P máx' }] : [], mk: [{ x: p.v, y: o.P / 1000, c: '--accent', t: `${fmtS(o.P / 1000)} kW` }], vl: isFinite(o.vmax) && p.a === 0 ? [{ x: o.vmax, c: '--vel', t: 'v máx' }] : [] });
+  } else if (o.sc === 'esc') {
+    const tmin = Math.min(p.tA, p.tB) * 0.5, tmax = Math.max(p.tA, p.tB) * 1.6, N = 40, ser = (m, c) => { const pts = []; for (let i = 0; i <= N; i++) { const t = tmin + (tmax - tmin) * i / N; pts.push([t, m * o.g * p.h / t]); } return { pts, c }; };
+    const A = ser(p.mA, '--A'), B = ser(p.mB, '--B'), hi = Math.max(A.pts[0][1], B.pts[0][1]);
+    plot(c, { title: 'Potencia útil según el tiempo', xl: 't (s)', yl: 'P (W)', xmax: tmax, ymax: hi * 1.1, series: [A, B], mk: [{ x: p.tA, y: o.PA, c: '--A', t: `A ${fmtS(o.PA)} W` }, { x: p.tB, y: o.PB, c: '--B', t: `B ${fmtS(o.PB)} W` }], leg: [['A', '--A'], ['B', '--B']] });
+  } else if (o.sc === 'plano') {
+    const pts = []; for (let d = 1; d <= 89; d += 2) { const sn = Math.sin(d * D2R), cs = Math.cos(d * D2R); pts.push([d, sn / (sn + p.mu * cs)]); }
+    plot(c, { title: 'Rendimiento según la pendiente (con tu μ)', xl: 'θ (°)', yl: 'η', xmax: 90, ymax: 1.05, series: [{ pts, c: C.A }], mk: [{ x: p.th, y: o.eta, c: '--accent', t: `η = ${fmtS(o.eta)}` }] });
+  } else {
+    const vmx = Math.max(p.v * 1.6, 1), N = 40, f1 = [], f2 = []; for (let i = 0; i <= N; i++) { const v = vmx * i / N; f1.push([v, p.a * v * v]); f2.push([v, 0.5 * p.a * v * v]); }
+    const ser = o.type === 'chorro' ? [{ pts: f2, c: '--vel' }] : [{ pts: f1, c: '--ink' }, { pts: f2, c: '--vel' }];
+    plot(c, { title: 'Potencia según la rapidez', xl: 'v (m/s)', yl: 'P (W)', xmax: vmx, ymax: Math.max(p.a * vmx * vmx * (o.type === 'chorro' ? 0.5 : 1), 1e-9) * 1.1, series: ser,
+      mk: [{ x: p.v, y: o.Pin, c: '--accent', t: `${fmtS(o.Pin)} W` }], leg: o.type === 'chorro' ? [['½·a·v²', '--vel']] : [['a·v² aplicada', '--ink'], ['½·a·v² E_c', '--vel']] });
+  }
+}
+
+/* ---------- escenas ---------- */
+const ph = () => st.ph;
+function drawCoche() {
+  const o = R, p = o.p, { x, w, h } = prep($('c0'), w => clamp(w * 0.5, 210, 270)), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cg = tok('--ground'), ln = tok('--line');
+  const vis = clamp(p.th * D2R, -0.5, 0.5); x.save(); x.translate(w / 2, h * 0.64); x.rotate(-vis);
+  x.fillStyle = cg; x.fillRect(-w, 0, 2 * w, h); x.strokeStyle = ln; x.lineWidth = 2; x.beginPath(); x.moveTo(-w, 0); x.lineTo(w, 0); x.stroke();
+  x.strokeStyle = mu; x.lineWidth = 3; x.setLineDash([16, 18]); x.lineDashOffset = -(ph() * 34 * 6) % 34; x.beginPath(); x.moveTo(-w, 16); x.lineTo(w, 16); x.stroke(); x.setLineDash([]); x.lineDashOffset = 0;
+  x.fillStyle = ink; x.globalAlpha = 0.14; x.fillRect(-48, -36, 96, 26); x.fillRect(-22, -54, 44, 20); x.globalAlpha = 1;
+  x.strokeStyle = ink; x.lineWidth = 2.4; x.strokeRect(-48, -36, 96, 26); x.strokeRect(-22, -54, 44, 20);
+  [-30, 30].forEach(cx => { x.fillStyle = tok('--paper'); x.beginPath(); x.arc(cx, -9, 9, 0, 7); x.fill(); x.stroke(); });
+  const sc = 70 / Math.max(Math.abs(o.Fm), p.f, Math.abs(p.m * o.g * o.sn), 1e-9);
+  const dirs = [[o.Fm, cA, -78], [-p.f, mu, -94], [-p.m * o.g * o.sn, cB, -110]];
+  dirs.forEach(([F, col, y]) => { if (Math.abs(F) * sc > 3) arrow(x, 0, y, F * sc, y, col, 3); });
+  x.restore();
+  legendLines(x, [[`F motriz = ${fmtS(o.Fm)} N`, cA], [`resistencia f = ${fmtS(p.f)} N`, mu], [`m·g·sen θ = ${fmtS(p.m * o.g * o.sn)} N`, cB]]);
+}
+function drawEsc() {
+  const o = R, p = o.p, { x, w, h } = prep($('c0'), w => clamp(w * 0.5, 210, 270)), ink = tok('--ink'), mu = tok('--muted'), cg = tok('--ground'), ln = tok('--line');
+  const tmax = Math.max(p.tA, p.tB), tau = Math.min(1, ph() / 0.85) * tmax;
+  [[0, p.tA, p.mA, '--A', 'A', o.PA], [1, p.tB, p.mB, '--B', 'B', o.PB]].forEach(([i, t, m, col, nm, P]) => {
+    const c = tok(col), x0 = 18 + i * (w / 2), x1 = x0 + w / 2 - 70, yb = h - 34, yt = 40, n = 8, f = Math.min(1, tau / t);
+    x.fillStyle = cg; x.strokeStyle = ln; x.lineWidth = 1.5; x.beginPath(); x.moveTo(x0, yb);
+    for (let k = 0; k < n; k++) { const sx = x0 + (x1 - x0) * k / n, sy = yb - (yb - yt) * k / n; x.lineTo(sx, sy); x.lineTo(sx, sy - (yb - yt) / n); x.lineTo(sx + (x1 - x0) / n, sy - (yb - yt) / n); }
+    x.lineTo(x1, yb); x.closePath(); x.fill(); x.stroke();
+    const px = x0 + (x1 - x0) * f - 6, py = yb - (yb - yt) * f - 4;
+    x.strokeStyle = c; x.fillStyle = c; x.lineWidth = 2.6; x.beginPath(); x.arc(px, py - 22, 5.5, 0, 7); x.fill(); x.beginPath(); x.moveTo(px, py - 16); x.lineTo(px, py - 5); x.stroke();
+    x.beginPath(); x.moveTo(px, py - 5); x.lineTo(px - 4, py); x.moveTo(px, py - 5); x.lineTo(px + 4, py); x.stroke();
+    x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(x1 + 12, yb); x.lineTo(x1 + 12, yt); x.stroke(); label(x, `h = ${fmtS(p.h)} m`, x1 + 16, (yb + yt) / 2, mu, 'left', 10);
+    label(x, `${nm}: ${fmtS(m)} kg, ${fmtS(t)} s`, x0 + 2, 15, c, 'left', 11); label(x, `P = ${fmtS(P)} W`, x0 + 2, 29, c, 'left', 11);
+  });
+}
+function drawPlano() {
+  const o = R, p = o.p, { x, w, h } = prep($('c0'), w => clamp(w * 0.5, 220, 280)), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cg = tok('--ground'), ln = tok('--line');
+  const th = p.th * D2R, Lpx = Math.min((w - 70) / Math.cos(th), (h - 70) / Math.sin(th)), x0 = 26, yb = h - 20, x1 = x0 + Lpx * Math.cos(th), yt = yb - Lpx * Math.sin(th);
+  x.fillStyle = cg; x.strokeStyle = ln; x.lineWidth = 2; x.beginPath(); x.moveTo(x0, yb); x.lineTo(x1, yb); x.lineTo(x1, yt); x.closePath(); x.fill(); x.stroke();
+  const s = 0.14 + 0.72 * ph(), bx = x0 + (x1 - x0) * s, by = yb - (yb - yt) * s; x.save(); x.translate(bx, by); x.rotate(-th);
+  x.fillStyle = ink; x.globalAlpha = 0.16; x.fillRect(-18, -26, 36, 26); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2.4; x.strokeRect(-18, -26, 36, 26);
+  const sc = 60 / Math.max(o.Fp, 1e-9), ay = -13;
+  arrow(x, 22, ay, 22 + o.Fp * sc, ay, cA, 3); if (p.mu > 0) arrow(x, -22, ay, -22 - p.mu * p.m * o.g * o.cs * sc, ay, mu, 3); x.restore();
+  x.strokeStyle = mu; x.lineWidth = 1; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(x1 + 8, yb); x.lineTo(x1 + 8, yt); x.stroke(); x.setLineDash([]); label(x, `h = ${fmtS(o.hh)} m`, x1 - 6, (yb + yt) / 2 + 4, mu, 'right', 11);
+  label(x, `L = ${fmtS(p.L)} m`, (x0 + x1) / 2, yb + 14, mu, 'center', 11);
+  x.strokeStyle = mu; x.beginPath(); x.arc(x0, yb, 26, -th, 0); x.stroke(); label(x, `θ = ${fmtS(p.th)}°`, x0 + 32, yb - 6, mu, 'left', 11);
+  legendLines(x, [[`F = ${fmtS(o.Fp)} N (a lo largo de la rampa)`, cA], [`rozamiento = ${fmtS(p.mu * p.m * o.g * o.cs)} N`, mu]]);
+}
+function drawCinta() {
+  const o = R, p = o.p, { x, w, h } = prep($('c0'), w => clamp(w * 0.5, 210, 260)), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cV = tok('--vel'), cg = tok('--ground'), ln = tok('--line'), t = ph();
+  if (o.type === 'cinta') {
+    const by = h * 0.68, x0 = w * 0.16, x1 = w * 0.84, r = 18, hx = w * 0.34;
+    x.strokeStyle = ink; x.lineWidth = 2.4; x.fillStyle = cg; x.beginPath(); x.arc(x0, by, r, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.arc(x1, by, r, 0, 7); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(x0, by - r); x.lineTo(x1, by - r); x.moveTo(x0, by + r); x.lineTo(x1, by + r); x.stroke();
+    x.strokeStyle = mu; x.lineWidth = 3; x.setLineDash([10, 14]); x.lineDashOffset = -(t * 24 * 8) % 24; x.beginPath(); x.moveTo(x0, by - r + 5); x.lineTo(x1, by - r + 5); x.stroke(); x.setLineDash([]); x.lineDashOffset = 0;
+    x.fillStyle = cg; x.strokeStyle = ink; x.lineWidth = 2.4; x.beginPath(); x.moveTo(hx - 30, 10); x.lineTo(hx + 30, 10); x.lineTo(hx + 8, 46); x.lineTo(hx - 8, 46); x.closePath(); x.fill(); x.stroke();
+    for (let k = 0; k < 6; k++) { const u = (t + k / 6) % 1; let px, py; if (u < 0.3) { px = hx + (k % 3 - 1) * 3; py = 52 + (by - r - 8 - 52) * (u / 0.3) ** 2; } else { px = hx + (x1 - 20 - hx) * ((u - 0.3) / 0.7); py = by - r - 6; } x.fillStyle = cA; x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fill(); }
+    arrow(x, x0 - r - 4, by + r + 16, x0 - r - 4 + 58, by + r + 16, cB, 3); label(x, `F = a·v = ${fmtS(o.Fm)} N`, x0 - r + 4, by + r + 32, cB, 'left', 11);
+    arrow(x, x1 - 40, by - r - 22, x1 + 4, by - r - 22, cV, 3); label(x, `v = ${fmtS(p.v)} m/s`, x1 - 40, by - r - 28, cV, 'left', 11);
+  } else if (o.type === 'carro') {
+    const gy = h * 0.74, cx = w / 2, cw = 124, ch = 44;
+    x.fillStyle = cg; x.fillRect(0, gy, w, 3); x.strokeStyle = ink; x.lineWidth = 2.4; x.strokeRect(cx - cw / 2, gy - 14 - ch, cw, ch);
+    const lv = (0.12 + 0.75 * t) * (ch - 6); x.fillStyle = cB; x.globalAlpha = 0.4; x.fillRect(cx - cw / 2 + 2, gy - 14 - lv - 2, cw - 4, lv); x.globalAlpha = 1;
+    [-1, 1].forEach(s => { x.fillStyle = tok('--paper'); x.strokeStyle = ink; x.beginPath(); x.arc(cx + s * 38, gy - 7, 8, 0, 7); x.fill(); x.stroke(); });
+    x.strokeStyle = cB; x.lineWidth = 1.8; for (let k = 0; k < 14; k++) { const u = (t * 2 + k * 0.37) % 1, px = cx - cw / 2 - 10 + ((k * 53) % (cw + 20)), py = 14 + u * (gy - 14 - ch - 14); x.beginPath(); x.moveTo(px, py); x.lineTo(px - 2, py + 8); x.stroke(); }
+    arrow(x, cx - cw / 2 - 52, gy - 36, cx - cw / 2 - 2, gy - 36, cA, 3); label(x, `F = a·v = ${fmtS(o.Fm)} N`, cx - cw / 2 - 56, gy - 44, cA, 'left', 11);
+    arrow(x, cx + cw / 2 + 6, gy - 36, cx + cw / 2 + 50, gy - 36, cV, 3); label(x, `v = ${fmtS(p.v)} m/s`, cx + cw / 2 + 6, gy - 44, cV, 'left', 11);
+  } else {
+    const cy = h * 0.5, px0 = 18, px1 = w * 0.34;
+    x.fillStyle = cg; x.strokeStyle = ink; x.lineWidth = 2.4; x.fillRect(px0, cy - 16, px1 - px0, 32); x.strokeRect(px0, cy - 16, px1 - px0, 32);
+    x.fillStyle = cB; for (let k = 0; k < 16; k++) { const u = (t + k / 16) % 1, jx = px1 + u * (w - px1 - 16), spread = u * 18; x.globalAlpha = 0.85 - u * 0.5; x.beginPath(); x.arc(jx, cy + ((k * 7) % 5 - 2) * spread / 3, 3.6, 0, 7); x.fill(); } x.globalAlpha = 1;
+    arrow(x, px1 + 8, cy - 34, px1 + 62, cy - 34, cV, 3); label(x, `v = ${fmtS(p.v)} m/s`, px1 + 8, cy - 42, cV, 'left', 11);
+    arrow(x, px0 + 40, cy + 38, px1 - 4, cy + 38, cA, 3); label(x, `F = a·v = ${fmtS(o.Fm)} N`, px0, cy + 56, cA, 'left', 11); label(x, '(fuerza que sujeta el tubo)', px0, cy + 70, mu, 'left', 10);
+  }
+}
+function drawScene() { ({ coche: drawCoche, esc: drawEsc, plano: drawPlano, cinta: drawCinta })[st.sc](); }
+
+/* =====================================================================
+   RESULTADOS Y TEXTO
+   ===================================================================== */
+function results() {
+  const o = R, p = o.p, g = o.g, f = fmtS, rows = [], rows2 = [], means = []; let status = '', cls = '';
+  if (o.sc === 'coche') {
+    rows.push(row('Fuerza motriz <span class="nt">F</span>', f(o.Fm), 'N'), row('Potencia del motor <span class="nt">P = F·v</span>', f(o.P / 1000), 'kW', true), row('Rapidez', f(p.v * 3.6), 'km/h'));
+    rows2.push(row('Para subir (E_p)', f(o.Gp), 'W'), row('Para acelerar (E_c)', f(o.Gk), 'W'), row('Se pierde (calor)', f(o.H), 'W'));
+    if (p.Pmax > 0) { rows.push(row('P máx del motor', f(p.Pmax), 'kW')); rows2.push(row('Uso del motor', f(100 * o.P / 1000 / p.Pmax), '%')); }
+    if (p.a === 0) rows2.push(row('Rapidez máxima', isFinite(o.vmax) ? f(o.vmax * 3.6) : 'sin límite', isFinite(o.vmax) ? 'km/h' : '', true));
+    if (o.P < 0) { status = 'La potencia es negativa: el coche se mueve más deprisa de lo que lo haría solo, y el motor (o los frenos) tiene que absorber energía.'; cls = 'warn'; }
+    else if (p.Pmax > 0 && o.P > p.Pmax * 1000 + 1e-6) { status = `El motor no llega: necesita ${f(o.P / 1000)} kW y solo tiene ${f(p.Pmax)} kW. Baja la rapidez o la aceleración.`; cls = 'warn'; }
+    else if (p.Pmax > 0) { status = 'El motor puede con esta situación.'; cls = 'ok'; }
+    means.push(`<p><b>1 · Fuerza que tiene que hacer el motor:</b> F = f + m·g·sen θ + m·a = ${f(p.f)} + ${f(p.m * g * o.sn)} + ${f(p.m * p.a)} = ${f(o.Fm)} N.</p>`,
+      `<p><b>2 · Potencia:</b> P = F·v = ${f(o.Fm)} · ${f(p.v)} = ${f(o.P)} W = ${f(o.P / 1000)} kW.</p>`,
+      `<p><b>3 · A dónde va:</b> a subir ${f(o.Gp)} W, a acelerar ${f(o.Gk)} W y al calor del rozamiento ${f(o.H)} W. La suma es P.</p>`,
+      `<p><b>4 · Rapidez máxima</b> (a = 0): v = P_máx / (f + m·g·sen θ)${isFinite(o.vmax) ? ` = ${f(o.vmax)} m/s` : ''}.</p>`);
+  } else if (o.sc === 'esc') {
+    rows.push(row('Potencia útil de A', f(o.PA), 'W', true), row('Potencia útil de B', f(o.PB), 'W', true), row('P_A / P_B', f(o.PA / o.PB), ''));
+    rows2.push(row('Trabajo de A (E_p)', f(o.WA), 'J'), row('Trabajo de B (E_p)', f(o.WB), 'J'), row('A consume', f(o.PinA), 'W'));
+    status = Math.abs(o.PA - o.PB) < 1e-9 * o.PA ? 'Las dos potencias son iguales.' : `${o.PA > o.PB ? 'A' : 'B'} desarrolla más potencia. Un trabajo mayor no implica más potencia si el tiempo también es mayor.`;
+    means.push(`<p><b>1 · Trabajo contra la gravedad:</b> W = m·g·h. A: ${f(p.mA)}·${f(g)}·${f(p.h)} = ${f(o.WA)} J. B: ${f(o.WB)} J.</p>`,
+      `<p><b>2 · Potencia útil:</b> P = W / t. A: ${f(o.WA)} / ${f(p.tA)} = ${f(o.PA)} W. B: ${f(o.WB)} / ${f(p.tB)} = ${f(o.PB)} W.</p>`,
+      `<p><b>3 · Con rendimiento:</b> η = P_útil / P_consumida. Con η = ${f(p.eta)} %, A consume ${f(o.PinA)} W y pierde ${f(o.PinA - o.PA)} W como calor.</p>`);
+  } else if (o.sc === 'plano') {
+    rows.push(row('Fuerza <span class="nt">F</span>', f(o.Fp), 'N'), row('Trabajo de F', f(o.Win), 'J'), row('Rendimiento <span class="nt">η</span>', f(o.eta), '', true));
+    rows2.push(row('Útil (E_p ganada)', f(o.Wu), 'J'), row('Perdida (calor)', f(o.Wq), 'J'), row('Altura <span class="nt">h</span>', f(o.hh), 'm'), row('Rendimiento en %', f(100 * o.eta), '%'));
+    status = o.eta > 0.9999 ? 'Sin rozamiento todo el trabajo se convierte en energía potencial: η = 1.' : `Se aprovecha el ${f(100 * o.eta)} % del trabajo; el resto se pierde por el rozamiento.`; cls = o.eta > 0.9999 ? 'ok' : '';
+    means.push(`<p><b>1 · Fuerza para subir con rapidez constante:</b> F = m·g·(sen θ + μ·cos θ) = ${f(o.Fp)} N.</p>`,
+      `<p><b>2 · Trabajo aplicado:</b> W = F·L = ${f(o.Fp)}·${f(p.L)} = ${f(o.Win)} J.</p>`,
+      `<p><b>3 · Trabajo útil:</b> m·g·h = ${f(o.Wu)} J. Lo perdido es el trabajo del rozamiento: μ·m·g·cos θ·L = ${f(o.Wq)} J.</p>`,
+      `<p><b>4 · Rendimiento:</b> η = útil / aplicado = sen θ / (sen θ + μ·cos θ) = ${f(o.eta)}. Cuanto más empinada, más rendimiento (pero más fuerza).</p>`);
+  } else {
+    const nm = o.type === 'cinta' ? 'cinta' : o.type === 'carro' ? 'carro' : 'chorro';
+    rows.push(row('Fuerza <span class="nt">F = a·v</span>', f(o.Fm), 'N', true), row('Variación de p', f(o.Fm), 'N·s/s'));
+    if (o.type === 'chorro') { rows2.push(row('Potencia necesaria', f(o.Ek), 'W', true), row('E_c por segundo', f(o.Ek), 'W'), row('Rendimiento', '100', '%')); status = 'Toda la potencia se convierte en energía cinética del chorro.'; }
+    else { rows2.push(row('Potencia aplicada <span class="nt">F·v</span>', f(o.Pin), 'W', true), row('E_c por segundo', f(o.Ek), 'W'), row('Calor por segundo', f(o.Q), 'W'), row('Rendimiento', '50', '%')); status = 'Solo la mitad de la potencia aplicada aumenta la energía cinética; la otra mitad se pierde como calor.'; cls = 'warn'; }
+    means.push(`<p><b>1 · Fuerza:</b> F = Δp/Δt = Δ(m·v)/Δt = v·(Δm/Δt) = ${f(p.v)}·${f(p.a)} = ${f(o.Fm)} N. Con masa variable no sirve F = m·a: aunque a = 0, hace falta fuerza.</p>`);
+    if (o.type === 'chorro') means.push(`<p><b>2 · Potencia:</b> en cada segundo salen a kg con energía cinética ½·a·v² = ${f(o.Ek)} J, así que P = ½·a·v² = ${f(o.Ek)} W (sin pérdidas).</p>`, `<p><b>3 · Un dron en el aire</b> empuja el aire hacia abajo con F = a·v. Si se mantiene quieto, F = m·g.</p>`);
+    else means.push(`<p><b>2 · Potencia aplicada:</b> P = F·v = a·v² = ${f(o.Pin)} W.</p>`, `<p><b>3 · Energía cinética:</b> cada segundo llegan a kg que pasan de 0 a v: ΔE_c/Δt = ½·a·v² = ${f(o.Ek)} W.</p>`, `<p><b>4 · La otra mitad:</b> como ${nm === 'cinta' ? 'la grava resbala sobre la cinta' : 'el agua choca de forma inelástica'} hasta igualar la rapidez, ½·a·v² = ${f(o.Q)} W se disipa en calor.</p>`);
+  }
+  return { rows, rows2, means, status, cls };
+}
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc]; let html = '';
+  if (md.select) html += `<div class="field full"><label for="f_${md.select.id}"><span>${md.select.lab}</span></label><select id="f_${md.select.id}">${md.select.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+  for (const fd of md.fields) html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  html += `<div class="field full"><label for="f_g"><span>Gravedad <span class="nt">g</span></span></label><select id="f_g"><option value="9.81">9,81 m/s²</option><option value="10">10 m/s²</option></select></div>`;
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id);
+    el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } st.par[st.sc][fd.id] = v; update(el); };
+  }
+  if (md.select) $('f_' + md.select.id).onchange = e => { st.par[st.sc][md.select.id] = e.target.value; update(); };
+  $('f_g').onchange = e => { st.g = +e.target.value; update(); };
+  $('hint').textContent = md.hint;
+}
+function syncFields(skip) {
+  const md = MD[st.sc], p = st.par[st.sc];
+  for (const fd of md.fields) { const el = $('f_' + fd.id); if (el && el !== skip) el.value = plain(p[fd.id]); }
+  if (md.select) $('f_' + md.select.id).value = p[md.select.id];
+  $('f_g').value = String(st.g);
+}
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results();
+  $('res').innerHTML = o.rows.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('res2').innerHTML = o.rows2.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+function redraw() { drawScene(); drawSankey(); drawGraph(); }
+
+let raf = 0, last = 0;
+function frame(ts) {
+  raf = 0; const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+  if (st.playing) { st.ph = (st.ph + dt / 5) % 1; drawScene(); raf = requestAnimationFrame(frame); }
+}
+function setPlaying(b) { st.playing = b; $('bPlay').textContent = b ? '❚❚ Pausa' : '▶ Animar'; last = 0; if (b && !raf) raf = requestAnimationFrame(frame); }
+$('bPlay').onclick = () => setPlaying(!st.playing);
+
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.ph = 0.35; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; Object.assign(st.par[st.sc], JSON.parse(JSON.stringify(MD[st.sc].ex[+i][1]))); update(); e.target.value = ''; };
+
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+
+buildFields(); update();
+</script>
+</body>
+</html>
