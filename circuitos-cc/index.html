@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Circuitos de corriente continua</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Corriente y circuitos</div>
+    <h1>Circuitos de corriente continua</h1>
+    <p>Resistencia de un hilo y curvas I–V, circuitos con resistores en serie y en paralelo con una pila real, el divisor de potencial y los medidores no ideales.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   CONSTANTES Y FÍSICA
+   ===================================================================== */
+const QE = 1.6e-19, SB = '₁₂₃₄';
+const F = (id, lab, u, min, max, vis, ro) => ({ id, lab, u, min, max, vis, ro });
+const SEL = (id, lab, opts, vis, on) => ({ id, lab, sel: opts, vis, on });
+const MAT = { cu: ['Cobre (1,68·10⁻⁸)', 1.68e-8], al: ['Aluminio (2,65·10⁻⁸)', 2.65e-8], ag: ['Plata (1,59·10⁻⁸)', 1.59e-8], fe: ['Hierro (9,7·10⁻⁸)', 9.7e-8], ni: ['Nicrom (1,1·10⁻⁶)', 1.1e-6], w: ['Filamento de lámpara (3,6·10⁻⁷)', 3.6e-7], otro: ['Otro: escribe ρ', null] };
+
+/* ---------- Hilo: resistividad ---------- */
+function wire(p) {
+  const r = p.r / 1000, A = Math.PI * r * r, R = p.rho * p.L / A;
+  if (!(isFinite(R) && R > 0)) return { err: 'Revisa los datos: L, el radio y ρ deben ser positivos.' };
+  const I = p.dat === 'V' ? p.val / R : p.val, V = p.dat === 'V' ? p.val : p.val * R, vd = I / (p.n * A * QE), R2 = R * p.fL / (p.fr * p.fr);
+  return { A, R, I, V, P: I * V, vd, rate: I / QE, R2, ratio: R2 / R };
+}
+/* ---------- Características I-V ---------- */
+function charI(p, V) {
+  if (p.comp === 'oh') return V / p.Rc;
+  if (p.comp === 'ntc') return V / (p.R25 * Math.exp(p.B * (1 / (p.Tc + 273.15) - 1 / 298.15)));
+  if (p.comp === 'ldr') return V / (p.R10 * Math.pow(10 / p.E, 0.8));
+  let lo = 0, hi = V / p.R0; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (p.R0 * m * (1 + p.cl * m * m) < V) lo = m; else hi = m; } return (lo + hi) / 2;
+}
+const charName = { oh: 'Resistor óhmico', lam: 'Lámpara de filamento', ntc: 'Termistor NTC', ldr: 'LDR' };
+
+/* ---------- Circuito ---------- */
+const RW = 74, RH = 26, GAP = 16, SPV = 30;
+const Rn = i => ['R', i];
+const TOP = {
+  one: { name: 'Un solo resistor', n: 1, t: Rn(0), f: 'R = R₁' },
+  ser2: { name: 'Dos en serie', n: 2, t: ['S', Rn(0), Rn(1)], f: 'R = R₁ + R₂' },
+  par2: { name: 'Dos en paralelo', n: 2, t: ['P', Rn(0), Rn(1)], f: '1/R = 1/R₁ + 1/R₂' },
+  ser3: { name: 'Tres en serie', n: 3, t: ['S', Rn(0), Rn(1), Rn(2)], f: 'R = R₁ + R₂ + R₃' },
+  par3: { name: 'Tres en paralelo', n: 3, t: ['P', Rn(0), Rn(1), Rn(2)], f: '1/R = 1/R₁ + 1/R₂ + 1/R₃' },
+  m1: { name: 'R₁ en serie con (R₂ en paralelo con R₃)', n: 3, t: ['S', Rn(0), ['P', Rn(1), Rn(2)]], f: 'R = R₁ + R₂₃, con 1/R₂₃ = 1/R₂ + 1/R₃' },
+  m2: { name: '(R₁ + R₂) en paralelo con R₃', n: 3, t: ['P', ['S', Rn(0), Rn(1)], Rn(2)], f: '1/R = 1/(R₁ + R₂) + 1/R₃' },
+  m3: { name: '[(R₁ + R₂) en paralelo con R₃] en serie con R₄', n: 4, t: ['S', ['P', ['S', Rn(0), Rn(1)], Rn(2)], Rn(3)], f: 'R = R₁₂₃ + R₄, con 1/R₁₂₃ = 1/(R₁ + R₂) + 1/R₃' }
+};
+function req(n, rv) {
+  if (n[0] === 'R') return rv[n[1]];
+  const ch = n.slice(1).map(c => req(c, rv));
+  if (n[0] === 'S') return ch.reduce((a, b) => a + b, 0);
+  if (ch.some(v => v === 0)) return 0;
+  const g = ch.reduce((a, v) => a + (isFinite(v) ? 1 / v : 0), 0); return g === 0 ? Infinity : 1 / g;
+}
+function down(n, I, V, rv, out) {
+  if (n[0] === 'R') { out[n[1]] = { I, V }; return; }
+  const kids = n.slice(1), q = kids.map(c => req(c, rv));
+  if (n[0] === 'S') {
+    let used = false;
+    kids.forEach((c, i) => { if (isFinite(q[i])) down(c, I, I * q[i], rv, out); else { const Vc = used ? 0 : V - I * q.filter(isFinite).reduce((a, b) => a + b, 0); used = true; down(c, 0, Vc, rv, out); } });
+  } else {
+    let sum = 0, firstShort = -1; const Ic = q.map((v, i) => { if (v === 0) { if (firstShort < 0) firstShort = i; return 0; } if (!isFinite(v)) return 0; sum += V / v; return V / v; });
+    if (firstShort >= 0) Ic[firstShort] = I - sum;
+    kids.forEach((c, i) => down(c, Ic[i], V, rv, out));
+  }
+}
+function circuit(p) {
+  const T = TOP[p.topo], rv = [0, 1, 2, 3].map(i => { const s = p['e' + i]; return s === 'o' ? Infinity : s === 'c' ? 0 : p['R' + (i + 1)]; });
+  const Rext = req(T.t, rv), r = p.r;
+  if (Rext === 0 && r === 0) return { err: 'Cortocircuito sin resistencia interna: la corriente sería infinita. Añade una r > 0 o quita el cortocircuito.' };
+  const I = isFinite(Rext) ? p.eps / (Rext + r) : 0, Vt = p.eps - I * r, out = []; down(T.t, I, Vt, rv, out);
+  const res = []; for (let i = 0; i < T.n; i++) res.push({ I: out[i].I, V: out[i].V, P: out[i].I * out[i].V, val: rv[i], st: p['e' + i] });
+  return { T, Rext, I, Vt, res, Pe: p.eps * I, Pr: I * I * r, Px: I * Vt, rv };
+}
+/* ---------- Divisor y medidores ---------- */
+function divider(p, s, Rc) {
+  const Rsec = s * p.Rw, sec = Rc > 0 ? (Rsec > 0 ? Rsec * Rc / (Rsec + Rc) : 0) : Rsec, tot = p.r + p.Rf + (1 - s) * p.Rw + sec, I = p.eps / tot;
+  return { I, Vout: I * sec, tot, Rsec, sec };
+}
+function meter(p) {
+  if (p.con === 'p') { const Rp = p.Rm * p.Rv / (p.Rm + p.Rv), tot = p.Ra + Rp, I = p.eps / tot, V = I * Rp; return { I, V, Rapp: V / I, Rp, tot }; }
+  const tot = p.Ra + p.Rm + p.Rv, I = p.eps / tot, V = p.eps - I * (p.Ra + p.Rm); return { I, V, Rapp: V / I, tot };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = {
+  ohm: { sub: 'hilo', mat: 'cu', rho: 1.68e-8, L: 100, r: 1, dat: 'V', val: 12, n: 1e28, fL: 2, fr: 2, comp: 'oh', Rc: 750, R0: 200, cl: 4e5, R25: 10000, B: 3900, Tc: 25, R10: 10000, E: 10, V: 1.2, Vmax: 2 },
+  circ: { topo: 'm1', eps: 6, r: 0, R1: 1.8, R2: 2, R3: 3, R4: 60, e0: 'n', e1: 'n', e2: 'n', e3: 'n', gr: 'P' },
+  div: { sub: 'div', eps: 18, r: 0, Rw: 6, Rf: 3, Rc: 0, s: 1, Rm: 500000, Rv: 500000, Ra: 0, con: 'p' }
+};
+const ST = [['n', 'normal'], ['o', 'fundida (abierta)'], ['c', 'en cortocircuito']];
+const usedR = (p, i) => i < TOP[p.topo].n;
+const MD = {
+  ohm: {
+    name: 'Ley de Ohm, resistividad y componentes',
+    fields: [SEL('sub', 'Qué quieres ver', [['hilo', 'Resistencia de un hilo: R = ρL/A'], ['carac', 'Gráfica I–V de un componente']]),
+      SEL('mat', 'Material', Object.keys(MAT).map(k => [k, MAT[k][0]]), p => p.sub === 'hilo', (p, v) => { if (MAT[v][1]) p.rho = MAT[v][1]; }),
+      F('rho', 'Resistividad <span class="nt">ρ</span>', 'Ω·m', 1e-30, null, p => p.sub === 'hilo'), F('L', 'Longitud <span class="nt">L</span>', 'm', 1e-12, null, p => p.sub === 'hilo'), F('r', 'Radio <span class="nt">r</span>', 'mm', 1e-9, null, p => p.sub === 'hilo'),
+      SEL('dat', 'Dato eléctrico', [['V', 'Conozco la tensión V (V)'], ['I', 'Conozco la corriente I (A)']], p => p.sub === 'hilo'), F('val', 'Valor', '', 0, null, p => p.sub === 'hilo'),
+      F('n', 'Electrones libres por m³ <span class="nt">n</span>', 'm⁻³', 1e-3, null, p => p.sub === 'hilo'),
+      F('fL', 'Segundo hilo: longitud ×', '', 1e-6, null, p => p.sub === 'hilo'), F('fr', 'Segundo hilo: radio ×', '', 1e-6, null, p => p.sub === 'hilo'),
+      SEL('comp', 'Componente', [['oh', 'Resistor óhmico'], ['lam', 'Lámpara de filamento'], ['ntc', 'Termistor NTC'], ['ldr', 'LDR (resistencia dependiente de la luz)']], p => p.sub === 'carac'),
+      F('Rc', 'Resistencia R', 'Ω', 1e-9, null, p => p.sub === 'carac' && p.comp === 'oh'),
+      F('R0', 'Resistencia en frío <span class="nt">R₀</span>', 'Ω', 1e-9, null, p => p.sub === 'carac' && p.comp === 'lam'), F('cl', 'Calentamiento: R = R₀(1 + c·I²), c =', 'A⁻²', 0, null, p => p.sub === 'carac' && p.comp === 'lam'),
+      F('R25', 'Resistencia a 25 °C', 'Ω', 1e-9, null, p => p.sub === 'carac' && p.comp === 'ntc'), F('B', 'Constante B', 'K', 1, null, p => p.sub === 'carac' && p.comp === 'ntc'), F('Tc', 'Temperatura', '°C', -50, 300, p => p.sub === 'carac' && p.comp === 'ntc'),
+      F('R10', 'Resistencia con 10 lux', 'Ω', 1e-9, null, p => p.sub === 'carac' && p.comp === 'ldr'), F('E', 'Iluminación', 'lux', 0.01, 1e6, p => p.sub === 'carac' && p.comp === 'ldr'),
+      F('V', 'Tensión aplicada <span class="nt">V</span>', 'V', 0, null, p => p.sub === 'carac'), F('Vmax', 'Tensión máxima de la gráfica', 'V', 1e-6, null, p => p.sub === 'carac')],
+    ex: [
+      ['Ej. 11.5: cobre de 4,00 mm de diámetro con 5,00 Ω', { sub: 'hilo', mat: 'cu', rho: 1.68e-8, L: 3739, r: 2, dat: 'V', val: 10, fL: 1, fr: 1 }],
+      ['P15: ρ = 2,5·10⁻⁸ Ω·m, radio 0,25 mm y 2,2 m', { sub: 'hilo', mat: 'otro', rho: 2.5e-8, L: 2.2, r: 0.25, dat: 'V', val: 1, fL: 1, fr: 1 }],
+      ['P17: ¿qué longitud da 5,0 Ω? (ρ = 1,7·10⁻⁸ Ω·m, radio 0,30 mm)', { sub: 'hilo', mat: 'otro', rho: 1.7e-8, L: 83.1, r: 0.3, dat: 'V', val: 5, fL: 1, fr: 1 }],
+      ['P16: longitud y radio × 3 → resistencia ÷ 3', { sub: 'hilo', mat: 'cu', rho: 1.68e-8, L: 10, r: 1, dat: 'V', val: 1, fL: 3, fr: 3 }],
+      ['P7: velocidad de arrastre con 1 A (radio 2 mm, n = 10²⁸)', { sub: 'hilo', mat: 'cu', rho: 1.68e-8, L: 1, r: 2, dat: 'I', val: 1, n: 1e28, fL: 1, fr: 1 }],
+      ['P20: 150 km de cobre (radio 4,0 mm) con 7,5 A', { sub: 'hilo', mat: 'otro', rho: 1.7e-8, L: 150000, r: 4, dat: 'I', val: 7.5, fL: 1, fr: 1 }],
+      ['P22: lámpara de 60 W a 120 V (filamento de radio 0,042 mm)', { sub: 'hilo', mat: 'w', rho: 3.6e-7, L: 3.7, r: 0.042, dat: 'V', val: 120, fL: 1, fr: 1 }],
+      ['Resistor óhmico de 750 Ω: con 1,2 V pasan 1,6 mA', { sub: 'carac', comp: 'oh', Rc: 750, V: 1.2, Vmax: 2 }],
+      ['Lámpara de filamento: su R crece con la corriente', { sub: 'carac', comp: 'lam', R0: 200, cl: 4e5, V: 0.3, Vmax: 0.4 }],
+      ['Termistor NTC: baja su R al subir la temperatura', { sub: 'carac', comp: 'ntc', R25: 10000, B: 3900, Tc: 25, V: 5, Vmax: 10 }],
+      ['LDR: baja su R al aumentar la luz', { sub: 'carac', comp: 'ldr', R10: 10000, E: 10, V: 5, Vmax: 10 }]
+    ]
+  },
+  circ: {
+    name: 'Circuito con resistencias y pila real',
+    fields: [SEL('topo', 'Circuito', Object.keys(TOP).map(k => [k, TOP[k].name])), F('eps', 'Fuerza electromotriz <span class="nt">ε</span>', 'V', 1e-9), F('r', 'Resistencia interna de la pila <span class="nt">r</span>', 'Ω', 0),
+      ...[0, 1, 2, 3].flatMap(i => [F('R' + (i + 1), 'Resistor <span class="nt">R' + SB[i] + '</span>', 'Ω', 1e-9, null, p => usedR(p, i)), SEL('e' + i, 'Estado de R' + SB[i], ST, p => usedR(p, i))]),
+      SEL('gr', 'Gráfica', [['P', 'Potencia en el circuito externo frente a R'], ['VI', 'Tensión en bornes frente a la corriente']])],
+    ex: [
+      ['Ej. 11.8: 12 V sobre R y 3R en serie', { topo: 'ser2', eps: 12, r: 0, R1: 1, R2: 3 }],
+      ['Ej. 11.10: 6,0 Ω en paralelo con 12 Ω y 3,0 A (12 V)', { topo: 'par2', eps: 12, r: 0, R1: 6, R2: 12 }],
+      ['Ej. 11.11: 1,8 Ω en serie con (2,0 Ω ∥ 3,0 Ω)', { topo: 'm1', eps: 6, r: 0, R1: 1.8, R2: 2, R3: 3 }],
+      ['Ej. 11.12: tres lámparas iguales, interruptor abierto (C desconectada)', { topo: 'm1', eps: 6, r: 0, R1: 10, R2: 10, R3: 10, e2: 'o' }],
+      ['Ej. 11.12: interruptor cerrado (A más brillante, B más débil)', { topo: 'm1', eps: 6, r: 0, R1: 10, R2: 10, R3: 10 }],
+      ['Ej. 11.13: interruptor abierto (12 V y 2,0 Ω en serie con 4,0 ∥ 4,0)', { topo: 'm1', eps: 12, r: 0, R1: 2, R2: 4, R3: 4 }],
+      ['Ej. 11.13: interruptor cerrado (R₁ en cortocircuito)', { topo: 'm1', eps: 12, r: 0, R1: 2, R2: 4, R3: 4, e0: 'c' }],
+      ['Ej. 11.14: cuatro lámparas de 60 Ω con 30 V', { topo: 'm3', eps: 30, r: 0, R1: 60, R2: 60, R3: 60, R4: 60 }],
+      ['Ej. 11.14 b: la lámpara A se funde', { topo: 'm3', eps: 30, r: 0, R1: 60, R2: 60, R3: 60, R4: 60, e0: 'o' }],
+      ['Comprueba 7: ε = 6,0 V, r = 0,50 Ω y R = 2,5 Ω', { topo: 'one', eps: 6, r: 0.5, R1: 2.5, gr: 'VI' }],
+      ['P48: ε = 6,0 V, R = 5,0 Ω y 1,0 A → r = 1,0 Ω', { topo: 'one', eps: 6, r: 1, R1: 5, gr: 'VI' }],
+      ['P50: potencia máxima con ε = 6,0 V y r = 2,0 Ω', { topo: 'one', eps: 6, r: 2, R1: 2, gr: 'P' }]
+    ]
+  },
+  div: {
+    name: 'Divisor de potencial y medidores reales',
+    fields: [SEL('sub', 'Qué quieres ver', [['div', 'Divisor de potencial (potenciómetro)'], ['med', 'Voltímetro y amperímetro no ideales']]),
+      F('eps', 'Fuerza electromotriz <span class="nt">ε</span>', 'V', 1e-9), F('r', 'Resistencia interna <span class="nt">r</span>', 'Ω', 0, null, p => p.sub === 'div'),
+      F('Rw', 'Resistencia del hilo XY <span class="nt">R<sub>w</sub></span>', 'Ω', 1e-9, null, p => p.sub === 'div'), F('Rf', 'Resistor fijo en serie <span class="nt">(0 = no hay)</span>', 'Ω', 0, null, p => p.sub === 'div'),
+      F('Rc', 'Resistencia de la carga <span class="nt">(0 = sin carga)</span>', 'Ω', 0, null, p => p.sub === 'div'), F('s', 'Posición del cursor <span class="nt">(0 = X, 1 = Y)</span>', '', 0, 1, p => p.sub === 'div'),
+      F('Rm', 'Resistor que se mide <span class="nt">R</span>', 'Ω', 1e-9, null, p => p.sub === 'med'), F('Rv', 'Resistencia del voltímetro', 'Ω', 1e-9, null, p => p.sub === 'med'), F('Ra', 'Resistencia del amperímetro', 'Ω', 0, null, p => p.sub === 'med'),
+      SEL('con', 'Voltímetro', [['p', 'En paralelo con R (correcto)'], ['s', 'En serie con R (error)']], p => p.sub === 'med')],
+    ex: [
+      ['Ej. 11.20: 18 V, hilo de 6,0 Ω y 3,0 Ω fijos → de 0 a 12 V', { sub: 'div', eps: 18, r: 0, Rw: 6, Rf: 3, Rc: 0, s: 1 }],
+      ['P52: 12 V sin carga, cursor en el centro', { sub: 'div', eps: 12, r: 0, Rw: 10, Rf: 0, Rc: 0, s: 0.5 }],
+      ['El mismo divisor con una carga de 10 Ω (ya no es lineal)', { sub: 'div', eps: 12, r: 0, Rw: 10, Rf: 0, Rc: 10, s: 0.5 }],
+      ['Ej. 11.15 a y b: R = 500 kΩ y voltímetro de 500 kΩ', { sub: 'med', eps: 9, Rm: 500000, Rv: 500000, Ra: 0, con: 'p' }],
+      ['Ej. 11.15 c: con R = 50 Ω el voltímetro sí se comporta como ideal', { sub: 'med', eps: 9, Rm: 50, Rv: 500000, Ra: 0, con: 'p' }],
+      ['Ej. 11.16: voltímetro puesto en serie (12 V)', { sub: 'med', eps: 12, Rm: 50, Rv: 1e12, Ra: 0, con: 's' }]
+    ]
+  }
+};
+const st = { sc: 'ohm', par: {} };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...(MD[k].ex[0][1]) };
+let R = null;
+const par = () => st.par[st.sc];
+
+function solve() {
+  const p = par();
+  if (st.sc === 'ohm') R = p.sub === 'hilo' ? wire(p) : { I: charI(p, p.V) };
+  else if (st.sc === 'circ') R = circuit(p);
+  else R = p.sub === 'div' ? { ...divider(p, p.s, p.Rc), free: divider(p, p.s, 0) } : meter(p);
+  return R;
+}
+const hint = () => {
+  const p = par();
+  if (st.sc === 'ohm') return p.sub === 'hilo' ? 'La resistencia de un hilo crece con su longitud y su resistividad y baja al aumentar su sección. El segundo hilo sirve para ver cuánto cambia R al multiplicar L o el radio.' : 'Cada componente tiene su propia curva I–V. Solo el resistor óhmico da una recta por el origen; en los otros la resistencia cambia con la corriente, la temperatura o la luz.';
+  if (st.sc === 'circ') return 'Elige la forma del circuito y los valores. Con «Estado» puedes fundir una lámpara (rama abierta) o cortocircuitar un resistor, como hace un interruptor. Con r > 0 la pila es real.';
+  return p.sub === 'div' ? 'Un potenciómetro reparte la tensión de la pila. Sin carga el reparto es lineal; con una carga conectada al cursor, la tensión de salida baja.' : 'Un voltímetro real tiene resistencia finita: en paralelo con R deja pasar algo de corriente y falsea la medida si R no es mucho menor que la suya.';
+};
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'ohm' && p.sub === 'hilo') {
+    o.rows.push(row('Resistencia R = ρL/A', fmtS(r.R), 'Ω', true), row('Corriente I', fmtS(r.I), 'A', true), row('Tensión V', fmtS(r.V), 'V'), row('Potencia P = IV', fmtS(r.P), 'W'));
+    o.rows2.push(row('Sección A = πr²', fmtS(r.A), 'm²'), row('Velocidad de arrastre v = I/(nAe)', fmtS(r.vd), 'm/s', true), row('Electrones por segundo', fmtS(r.rate), 's⁻¹'), row(`Segundo hilo: R′`, fmtS(r.R2), 'Ω', true), row('R′ / R', fmtS(r.ratio), ''));
+    o.means.push(`<p>A = π·r² = π·(${fmtS(p.r / 1000)})² = ${fmtS(r.A)} m². R = ρL/A = ${fmtS(p.rho)}·${fmtS(p.L)} / ${fmtS(r.A)} = <b>${fmtS(r.R)} Ω</b>.</p>`);
+    o.means.push(`<p>${p.dat === 'V' ? `I = V/R = ${fmtS(p.val)} / ${fmtS(r.R)} = ${fmtS(r.I)} A` : `V = I·R = ${fmtS(p.val)}·${fmtS(r.R)} = ${fmtS(r.V)} V`}; P = I·V = I²R = V²/R = ${fmtS(r.P)} W.</p>`);
+    o.means.push(`<p>Con L × ${fmtS(p.fL)} y radio × ${fmtS(p.fr)}: la longitud multiplica R y el radio la divide <b>al cuadrado</b>, así que R′/R = ${fmtS(p.fL)}/${fmtS(p.fr)}² = ${fmtS(r.ratio)}.</p>`);
+    o.means.push(`<p class="note">I = n·A·v·e despeja la velocidad de arrastre: es muy pequeña (mm/s o menos), mucho menor que la velocidad aleatoria de los electrones (~10⁵ m/s).</p>`);
+  } else if (st.sc === 'ohm') {
+    const I = r.I; o.rows.push(row('Corriente I', fmtS(I), 'A', true), row('Resistencia V/I', I > 0 ? fmtS(p.V / I) : '—', 'Ω', true), row('Potencia P = IV', fmtS(p.V * I), 'W'));
+    const txt = { oh: 'La resistencia no depende de V: la gráfica es una recta por el origen (ley de Ohm).', lam: 'Al pasar más corriente el filamento se calienta y su resistencia aumenta: la gráfica se curva hacia abajo y no cumple la ley de Ohm.', ntc: 'En un termistor NTC la resistencia baja al subir la temperatura, así que sube la corriente para el mismo V.', ldr: 'En un LDR la resistencia baja al aumentar la luz: más iluminación, más corriente para el mismo V.' }[p.comp];
+    o.means.push(`<p>${charName[p.comp]}: R = V/I = ${fmtS(p.V)} / ${fmtS(I)} = ${fmtS(I > 0 ? p.V / I : Infinity)} Ω.</p>`, `<p>${txt}</p>`);
+    if (p.comp === 'lam' || p.comp === 'ntc' || p.comp === 'ldr') o.means.push('<p class="note">Cuando R depende de las condiciones no hay una única R del componente: hay una R distinta en cada punto de la curva.</p>');
+  } else if (st.sc === 'circ') {
+    const T = r.T, P = p;
+    o.rows.push(row('Resistencia externa R', isFinite(r.Rext) ? fmtS(r.Rext) : 'infinita', isFinite(r.Rext) ? 'Ω' : '', true), row('Corriente de la pila I', fmtS(r.I), 'A', true), row('Tensión en bornes V = ε − Ir', fmtS(r.Vt), 'V', true));
+    r.res.forEach((q, i) => o.rows2.push(row(`R${SB[i]} (${q.st === 'o' ? 'fundida' : q.st === 'c' ? 'cortocircuito' : fmtS(q.val) + ' Ω'})`, `${fmtS(q.I)} A · ${fmtS(q.V)} V · ${fmtS(q.P)} W`, '', false)));
+    o.rows2.push(row('Potencia total ε·I', fmtS(r.Pe), 'W', true), row('En la resistencia interna I²r', fmtS(r.Pr), 'W'), row('En los resistores', fmtS(r.Px), 'W'));
+    o.means.push(`<p><b>Resistencia equivalente:</b> ${T.f} ⇒ R = ${isFinite(r.Rext) ? fmtS(r.Rext) + ' Ω' : 'infinita (rama abierta)'}.</p>`);
+    o.means.push(`<p><b>Corriente:</b> I = ε/(R + r) = ${fmtS(P.eps)} / (${isFinite(r.Rext) ? fmtS(r.Rext) : '∞'} + ${fmtS(P.r)}) = ${fmtS(r.I)} A. <b>Terminales:</b> V = ε − I·r = ${fmtS(r.Vt)} V.</p>`);
+    o.means.push('<p>En serie pasa la <b>misma corriente</b> y las tensiones se suman. En paralelo hay la <b>misma tensión</b> y las corrientes se suman. Una rama fundida no deja pasar corriente; un resistor en cortocircuito tiene V = 0.</p>');
+    o.means.push(`<p class="note">Balance de energía: ε·I = I²r + ΣP de los resistores: ${fmtS(r.Pe)} = ${fmtS(r.Pr)} + ${fmtS(r.Px)} W.</p>`);
+    if (r.I === 0) { o.status = 'Circuito abierto: no pasa corriente, así que el voltímetro en bornes marca la fem.'; o.cls = 'warn'; }
+  } else if (p.sub === 'div') {
+    const f = r.free, Vm = divider(p, 1, p.Rc).Vout, Vmf = divider(p, 1, 0).Vout;
+    o.rows.push(row('Tensión de salida V_out', fmtS(r.Vout), 'V', true), row('Sin carga, misma posición', fmtS(f.Vout), 'V'), row('Corriente de la pila', fmtS(r.I), 'A'));
+    o.rows2.push(row('Máximo (cursor en Y)', fmtS(Vm), 'V', true), row('Mínimo (cursor en X)', '0', 'V'), row('Máximo sin carga', fmtS(Vmf), 'V'));
+    o.means.push(`<p>Sin carga: V_out = ε·s·R<sub>w</sub> / (r + R<sub>f</sub> + R<sub>w</sub>) = ${fmtS(f.Vout)} V, <b>lineal</b> en la posición del cursor.</p>`);
+    if (p.Rc > 0) o.means.push(`<p>Con una carga de ${fmtS(p.Rc)} Ω entre el cursor y X, esa parte del hilo (${fmtS(r.Rsec)} Ω) queda en paralelo con la carga (${fmtS(r.sec)} Ω en total) y V_out baja a ${fmtS(r.Vout)} V.</p>`);
+    o.means.push('<p class="note">El potenciómetro permite variar la tensión desde 0 V, algo que un simple resistor en serie no consigue.</p>');
+  } else {
+    const t = r, p0 = p; o.rows.push(row('Lectura del amperímetro', fmtS(t.I), 'A', true), row('Lectura del voltímetro', fmtS(t.V), 'V', true), row('R calculada V/I', isFinite(t.Rapp) ? fmtS(t.Rapp) : '—', 'Ω', true));
+    if (p0.con === 'p') { const e = Math.abs(t.Rapp - p0.Rm) / p0.Rm * 100; o.rows2.push(row('R real', fmtS(p0.Rm), 'Ω'), row('Error de la medida', e < 1e-3 ? '< 0,001' : fmtS(e), '%', true));
+      o.means.push(`<p>La corriente se reparte entre R y el voltímetro: R · R<sub>v</sub>/(R + R<sub>v</sub>) = ${fmtS(t.Rp)} Ω. El amperímetro marca ε/(R<sub>a</sub> + ${fmtS(t.Rp)}) = ${fmtS(t.I)} A, y V/I da ${fmtS(t.Rapp)} Ω, no los ${fmtS(p0.Rm)} Ω reales.</p>`);
+      o.means.push('<p class="note">El voltímetro se comporta como ideal cuando su resistencia es mucho mayor que la de R.</p>'); }
+    else { o.means.push(`<p>Al poner el voltímetro en serie, la resistencia total es casi infinita: la corriente es ${fmtS(t.I)} A, casi cero, y apenas hay caída en R y en el amperímetro.</p>`, `<p>Por eso el voltímetro marca casi toda la fem: ${fmtS(t.V)} V.</p>`); }
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function measure(n) {
+  if (n[0] === 'R') return { w: RW, h: RH, o: RH / 2 };
+  const ch = n.slice(1).map(measure);
+  if (n[0] === 'S') { const o = Math.max(...ch.map(q => q.o)), below = Math.max(...ch.map(q => q.h - q.o)); return { w: ch.reduce((a, q) => a + q.w, 0) + GAP * (ch.length - 1), h: o + below, o, ch }; }
+  let t = 0; const tops = ch.map(q => { const v = t; t += q.h + SPV; return v; }); t -= SPV;
+  const l0 = tops[0] + ch[0].o, l1 = tops[ch.length - 1] + ch[ch.length - 1].o, mw = Math.max(...ch.map(q => q.w));
+  return { w: mw + 2 * GAP, h: t, o: (l0 + l1) / 2, ch, tops, mw };
+}
+function renderNode(x, n, X, Y, res) {
+  const ink = tok('--ink'), mu = tok('--muted'), m = measure(n), yl = Y + m.o;
+  if (n[0] === 'R') {
+    const q = res[n[1]], op = q.st === 'o', sh = q.st === 'c';
+    x.fillStyle = tok('--A'); x.globalAlpha = op ? 0 : 0.16; x.fillRect(X, Y, RW, RH); x.globalAlpha = 1;
+    x.strokeStyle = op ? mu : ink; x.lineWidth = 2; x.setLineDash(op ? [4, 3] : []); x.strokeRect(X, Y, RW, RH); x.setLineDash([]);
+    x.font = mono(10, 700); x.textAlign = 'center'; x.fillStyle = op ? mu : ink; x.fillText(`R${SB[n[1]]} ${op ? 'fundida' : sh ? '(corto)' : fmtS(q.val) + ' Ω'}`, X + RW / 2, Y + 16);
+    if (sh) line(x, X - 2, yl, X + RW + 2, yl, tok('--A'), 3.5);
+    x.font = mono(9); x.fillStyle = mu; x.fillText(`${fmtS(q.I)} A · ${fmtS(q.V)} V`, X + RW / 2, Y + RH + 11); return;
+  }
+  const kids = n.slice(1);
+  if (n[0] === 'S') { let cx = X; kids.forEach((c, i) => { const q = m.ch[i]; renderNode(x, c, cx, Y + m.o - q.o, res); cx += q.w; if (i < kids.length - 1) { line(x, cx, yl, cx + GAP, yl, ink, 2); cx += GAP; } }); return; }
+  const x1 = X + m.w, last = kids.length - 1;
+  kids.forEach((c, i) => { const q = m.ch[i], qx = X + GAP + (m.mw - q.w) / 2, qy = Y + m.tops[i], yc = qy + q.o; renderNode(x, c, qx, qy, res); line(x, X, yc, qx, yc, ink, 2); line(x, qx + q.w, yc, x1, yc, ink, 2); });
+  const ya = Y + m.tops[0] + m.ch[0].o, yb = Y + m.tops[last] + m.ch[last].o; line(x, X, ya, X, yb, ink, 2); line(x, x1, ya, x1, yb, ink, 2);
+}
+function cell(x, cx, cy, ink) { line(x, cx - 14, cy - 6, cx + 14, cy - 6, ink, 3); line(x, cx - 8, cy + 6, cx + 8, cy + 6, ink, 3); x.font = mono(11, 700); x.textAlign = 'left'; x.fillStyle = tok('--A'); x.fillText('+', cx + 18, cy - 4); }
+function circle(x, cx, cy, t, col) { x.fillStyle = tok('--panel'); x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 13, 0, 7); x.fill(); x.stroke(); x.font = mono(12, 700); x.fillStyle = col; x.textAlign = 'center'; x.fillText(t, cx, cy + 4); }
+function drawCirc() {
+  const c = $('c0'), p = par(), T = TOP[p.topo], m = measure(T.t), xN = 112, wTot = xN + m.w + 46, top = 30, yM = top + m.o, yB = yM + (m.h - m.o) + 50, need = yB + 22;
+  const { x, w } = prep(c, w => Math.ceil(need * Math.min(1, (w - 8) / wTot))), s = Math.min(1, (w - 8) / wTot), ink = tok('--ink'), mu = tok('--muted'), xL = 26, xR = xN + m.w + 28;
+  x.save(); x.scale(s, s);
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Circuito (la corriente va del + al −; azul = tensión y corriente de cada resistor)', 8, 14);
+  line(x, xL, yM, xN, yM, ink); renderNode(x, T.t, xN, yM - m.o, R.res); line(x, xN + m.w, yM, xR, yM, ink);
+  line(x, xR, yM, xR, yB, ink); line(x, xR, yB, xL, yB, ink); const yc = (yM + yB) / 2; line(x, xL, yB, xL, yc + 6, ink); line(x, xL, yc - 6, xL, yM, ink); cell(x, xL, yc, ink);
+  x.font = mono(10, 700); x.fillStyle = tok('--A'); x.textAlign = 'left'; x.fillText(`ε = ${fmtS(p.eps)} V`, xL + 36, yc - 2); x.fillStyle = mu; x.font = mono(10); x.fillText(`r = ${fmtS(p.r)} Ω`, xL + 36, yc + 11);
+  if (R.I > 0) arrow(x, xL + 10, yM, xL + 40, yM, tok('--A'), 2.2); x.font = mono(10, 700); x.fillStyle = tok('--A'); x.textAlign = 'left'; x.fillText(`I = ${fmtS(R.I)} A`, xL + 6, yM - 8);
+  x.restore();
+}
+function drawWire() {
+  const c = $('c0'), p = par(), { x, w } = prep(c, () => 190), ink = tok('--ink'), mu = tok('--muted'), mx = w - 90, base = Math.max(1, p.fL, 1), len1 = Math.min(mx * 0.5, 200), lenS = len1 * Math.min(p.fL, 5) / 1, th = r => 6 + Math.min(r, 6) * 8;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Hilo 1 (arriba) y segundo hilo (abajo); el dibujo no está a escala', 8, 14);
+  const drw = (X, Y, L, t, col, text) => { const g = x.createLinearGradient(X, 0, X + L, 0); g.addColorStop(0, tok('--A')); g.addColorStop(1, tok('--B')); x.fillStyle = g; x.globalAlpha = 0.25; x.fillRect(X, Y - t / 2, L, t); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(X, Y - t / 2, L, t); label(x, text, X, Y + t / 2 + 16, col, 'left', 11); };
+  drw(20, 52, len1, th(1), tok('--A'), `L = ${fmtS(p.L)} m · r = ${fmtS(p.r)} mm · R = ${fmtS(R.R)} Ω`);
+  drw(20, 126, Math.min(lenS, mx - 20), th(p.fr), tok('--B'), `L′ = ${fmtS(p.L * p.fL)} m · r′ = ${fmtS(p.r * p.fr)} mm · R′ = ${fmtS(R.R2)} Ω`);
+}
+function drawDiv() {
+  const c = $('c0'), p = par();
+  if (p.sub === 'div') {
+    const { x, w } = prep(c, () => 205), ink = tok('--ink'), mu = tok('--muted'), xl = 40, xr = w - 40, yT = 92, yB = 165, xs = xl + (xr - xl) * p.s;
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Divisor de potencial: la tensión baja a lo largo del hilo XY', 8, 14);
+    const g = x.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, tok('--B')); g.addColorStop(1, tok('--A')); x.fillStyle = g; x.globalAlpha = 0.3; x.fillRect(xl, yB - 14, xr - xl, 28); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(xl, yB - 14, xr - xl, 28);
+    label(x, 'X (0 V)', xl, yB + 30, mu, 'left', 10); label(x, 'Y', xr, yB + 30, mu, 'right', 10);
+    x.beginPath(); x.moveTo(xs, yB - 14); x.lineTo(xs - 7, yB - 28); x.lineTo(xs + 7, yB - 28); x.closePath(); x.fillStyle = ink; x.fill();
+    line(x, xs, yB - 28, xs, 58, ink, 2);
+    if (p.Rc > 0) { x.fillStyle = tok('--panel'); x.fillRect(xs - 30, yT - 11, 60, 24); x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(xs - 30, yT - 11, 60, 24); x.font = mono(10, 700); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(`${fmtS(p.Rc)} Ω`, xs, yT + 5); }
+    circle(x, xs, 44, 'V', tok('--vel')); label(x, `V_out = ${fmtS(R.Vout)} V`, xs + (xs > w * 0.6 ? -22 : 22), 48, tok('--vel'), xs > w * 0.6 ? 'right' : 'left', 12);
+    label(x, `ε = ${fmtS(p.eps)} V · cursor al ${fmtS(p.s * 100)} %`, w - 8, yB + 30, mu, 'right', 10);
+  } else {
+    const { x, w } = prep(c, () => 190), ink = tok('--ink'), mu = tok('--muted'), xl = 30, xr = w - 30, yT = 50, yB = 150, par_ = p.con === 'p';
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Circuito de medida con instrumentos reales', 8, 14);
+    line(x, xl, yT, xl + 40, yT, ink); line(x, xl, yT, xl, yB, ink); line(x, xl, yB, xr, yB, ink); line(x, xr, yB, xr, yT, ink); cell(x, xl, (yT + yB) / 2, ink);
+    const xa = xl + 70, xr1 = w / 2 + 10; circle(x, xa, yT, 'A', tok('--B')); line(x, xl + 40, yT, xa - 13, yT, ink);
+    if (!par_) { circle(x, xa + 70, yT, 'V', tok('--vel')); line(x, xa + 13, yT, xa + 57, yT, ink); line(x, xa + 83, yT, xr1, yT, ink); } else line(x, xa + 13, yT, xr1, yT, ink);
+    x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(xr1, yT - 13, 70, 26); x.font = mono(10, 700); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(`${fmtS(p.Rm)} Ω`, xr1 + 35, yT + 4); line(x, xr1 + 70, yT, xr, yT, ink);
+    if (par_) { const yv = yT + 52; line(x, xr1, yT, xr1, yv - 13, ink); line(x, xr1 + 70, yT, xr1 + 70, yv - 13, ink); circle(x, xr1 + 35, yv, 'V', tok('--vel')); line(x, xr1, yv - 13, xr1, yv, ink); line(x, xr1, yv, xr1 + 22, yv, ink); line(x, xr1 + 48, yv, xr1 + 70, yv, ink); line(x, xr1 + 70, yv, xr1 + 70, yT, ink); }
+    label(x, `ε = ${fmtS(p.eps)} V`, xl + 18, (yT + yB) / 2 + 4, tok('--A'), 'left', 11); label(x, `Rv = ${fmtS(p.Rv)} Ω`, xr - 6, yB - 8, tok('--vel'), 'right', 10);
+    label(x, `A: ${fmtS(R.I)} A`, xa, yT + 30, tok('--B'), 'center', 10); label(x, `V: ${fmtS(R.V)} V`, par_ ? xr1 + 35 : xa + 70, par_ ? yT + 90 : yT + 30, tok('--vel'), 'center', 10);
+  }
+}
+function drawScene() {
+  const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; }
+  if (st.sc === 'circ') return drawCirc();
+  const p = par();
+  if (st.sc === 'ohm') { if (p.sub === 'hilo') return drawWire(); const { x } = prep(c, () => 8); return; }
+  drawDiv();
+}
+function drawPlot() {
+  const c = $('c1'), p = par(); if (!R || R.err) { c.parentElement.hidden = true; return; }
+  if (st.sc === 'ohm') {
+    if (p.sub === 'hilo') { c.parentElement.hidden = true; return; }
+    c.parentElement.hidden = false; const N = 80, Vm = p.Vmax, ser = [], mk = (q, col) => { const a = []; for (let i = 0; i <= N; i++) { const V = Vm * i / N; a.push([V, charI(q, V)]); } return { c: col, pts: a }; };
+    const main = mk(p, '--ink'), ghosts = []; let leg = [[charName[p.comp], '--ink']];
+    if (p.comp === 'ntc') { ghosts.push(mk({ ...p, Tc: p.Tc - 20 }, '--B'), mk({ ...p, Tc: p.Tc + 20 }, '--A')); leg = [[`${fmtS(p.Tc - 20)} °C`, '--B'], [`${fmtS(p.Tc)} °C`, '--ink'], [`${fmtS(p.Tc + 20)} °C`, '--A']]; }
+    if (p.comp === 'ldr') { ghosts.push(mk({ ...p, E: p.E / 5 }, '--B'), mk({ ...p, E: p.E * 5 }, '--A')); leg = [[`${fmtS(p.E / 5)} lux`, '--B'], [`${fmtS(p.E)} lux`, '--ink'], [`${fmtS(p.E * 5)} lux`, '--A']]; }
+    const all = [...ghosts, main], Imax = Math.max(...all.map(q => q.pts[N][1])), k = Imax < 1e-3 ? 1e6 : Imax < 1 ? 1e3 : 1, u = k === 1e6 ? 'µA' : k === 1e3 ? 'mA' : 'A';
+    all.forEach(q => q.pts = q.pts.map(a => [a[0], a[1] * k]));
+    plot(c, { title: 'Corriente frente a tensión', xl: 'V (V)', yl: `I (${u})`, xmax: Vm, ymin: 0, ymax: Imax * k * 1.12, series: all, leg, mk: [{ x: Math.min(p.V, Vm), y: charI(p, Math.min(p.V, Vm)) * k, c: '--vel', t: 'V' }] });
+  } else if (st.sc === 'circ') {
+    c.parentElement.hidden = false; const q = R, e = p.eps, r = p.r;
+    if (p.gr === 'P') {
+      const xmax = Math.max(r * 4, isFinite(q.Rext) ? q.Rext * 2 : 0, r === 0 ? 10 : 1e-9), N = 200, pts = [], ys = []; for (let i = 1; i <= N; i++) { const Rr = xmax * i / N, P = e * e * Rr / ((Rr + r) ** 2); pts.push([Rr, P]); ys.push(P); }
+      const ymax = r > 0 ? e * e / (4 * r) * 1.2 : Math.max(...ys.slice(Math.floor(N * 0.05))) * 1.2;
+      plot(c, { title: 'Potencia en el circuito externo', xl: 'R externa (Ω)', yl: 'P (W)', xmax, ymin: 0, ymax, series: [{ c: '--B', pts }], mk: isFinite(q.Rext) && q.Rext > 0 && q.Rext <= xmax ? [{ x: q.Rext, y: q.Px, c: '--A', t: 'aquí' }] : [], vl: r > 0 ? [{ x: r, c: '--meet' }] : [] });
+    } else {
+      const Imax = r > 0 ? e / r : Math.max(q.I * 2, 1e-3), ymax = e * 1.12;
+      plot(c, { title: 'Tensión en bornes: V = ε − I·r', xl: 'I (A)', yl: 'V (V)', xmax: Imax, ymin: 0, ymax, series: [{ c: '--B', pts: [[0, e], [Imax, e - Imax * r]] }], mk: [{ x: q.I, y: q.Vt, c: '--A', t: 'aquí' }] });
+    }
+  } else {
+    if (p.sub !== 'div') { c.parentElement.hidden = true; return; }
+    c.parentElement.hidden = false; const N = 60, a = [], b = []; let ymax = 0; for (let i = 0; i <= N; i++) { const s = i / N, f = divider(p, s, 0).Vout, l = divider(p, s, p.Rc).Vout; a.push([s, f]); b.push([s, l]); ymax = Math.max(ymax, f); }
+    const ser = [{ c: '--B', pts: a }]; if (p.Rc > 0) ser.push({ c: '--A', pts: b });
+    plot(c, { title: 'Tensión de salida frente a la posición del cursor', xl: 'posición (0 = X, 1 = Y)', yl: 'V_out (V)', xmax: 1, ymin: 0, ymax: ymax * 1.15, series: ser, leg: p.Rc > 0 ? [['sin carga', '--B'], ['con carga', '--A']] : [['sin carga', '--B']], mk: [{ x: p.s, y: R.Vout, c: '--vel', t: 'aquí' }] });
+  }
+}
+function redraw() { drawScene(); drawPlot(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; if (fd.on) fd.on(p, e.target.value); buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; if (fd.id === 'rho') p.mat = 'otro'; update(el); };
+  }
+  $('hint').textContent = hint();
+}
+function syncFields(skip) {
+  const md = MD[st.sc], p = par();
+  for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); }
+}
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length;
+  $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
