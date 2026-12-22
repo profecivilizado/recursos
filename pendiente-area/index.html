@@ -252,6 +252,16 @@ const CTX = [
       { n: 'Pulso rectangular', d: [0, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 0] },
       { n: 'Golpe corto y fuerte', d: [0, 0, 0, 1000, 2000, 1500, 500, 0, 0, 0, 0] }] },
 
+  { id: 'ft2', g: 'Momento lineal', name: 'Fuerza – tiempo, fuerzas de varios segundos (F–t)',
+    x: { sym: 't', unit: 's', min: 0, max: 10 }, y: { sym: 'F', unit: 'N', min: -15, max: 15, step: 0.5 },
+    area: { sym: 'Δp', unit: 'kg·m/s', what: 'impulso', mean: 'fuerza media',
+      txt: 'El área bajo la gráfica F–t es el impulso J = F·Δt = Δp. Lo que queda bajo el eje cuenta como impulso negativo: la fuerza va en sentido contrario. Con la masa m y partiendo del reposo, la rapidez en cada instante es v = Δp/m.' },
+    slope: null, def: 0, pre: [
+      { n: 'Ejemplo 4.3: 12 N que decaen a cero y cambian de sentido', d: [12, 9, 6, 3, 0, -3, -6, 0, 0, 0, 0] },
+      { n: 'Fuerza constante: 6 N', d: Z(11, 6) },
+      { n: 'Empujón triangular de 8 s (pico 10 N)', d: [0, 2.5, 5, 7.5, 10, 7.5, 5, 2.5, 0, 0, 0] },
+      { n: 'Empuja y frena con la misma fuerza (impulso total nulo)', d: [5, 5, 5, 5, 5, -5, -5, -5, -5, -5, 0] }] },
+
   { id: 'it', g: 'Electricidad', name: 'Intensidad – tiempo (I–t)',
     x: { sym: 't', unit: 's', min: 0, max: 10 }, y: { sym: 'I', unit: 'A', min: 0, max: 5, step: 0.25 },
     area: { sym: 'Q', unit: 'C', what: 'carga eléctrica', mean: 'intensidad media',
