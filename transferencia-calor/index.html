@@ -103,7 +103,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Energía térmica</div>
     <h1>Transferencia de calor y radiación</h1>
-    <p>Tres formas de que la energía térmica viaje de un sitio a otro. Aquí: la conducción a través de paredes, la radiación del cuerpo negro (Stefan–Boltzmann y Wien) y su aplicación a las estrellas (luminosidad y brillo aparente).</p>
+    <p>Tres formas de que la energía térmica viaje de un sitio a otro. Aquí: la conducción a través de paredes, la radiación del cuerpo negro y de los cuerpos reales (Stefan–Boltzmann, Wien, emisividad) y su aplicación a las estrellas (luminosidad y brillo aparente).</p>
   </header>
 
   <div class="main">
@@ -267,6 +267,20 @@ function blackbody(p) {
   return { T, lm, I, Pw };
 }
 
+/* ---------- Cuerpo real ---------- */
+function realBody(p) {
+  const T = p.T + 273.15, Te = p.Te + 273.15, Pem = p.e * SIG * p.A * Math.pow(T, 4), Pab = p.e * SIG * p.A * Math.pow(Te, 4), Pn = Pem - Pab, E = Pn * p.t * 60;
+  return { T, Te, Pem, Pab, Pn, E, dT: E / (p.m * 4200), I: p.e * SIG * Math.pow(T, 4), In: Pn / p.A };
+}
+function resultsReal(p, r, o) {
+  o.rows.push(row('Potencia emitida', fmtS(r.Pem), 'W'), row('Potencia absorbida', fmtS(r.Pab), 'W'), row('Potencia neta', fmtS(r.Pn), 'W', true));
+  o.rows2.push(row('Intensidad emitida', fmtS(r.I), 'W/m²'), row('Intensidad neta', fmtS(r.In), 'W/m²', true), row('Albedo (a = 1 − e)', fmtS(1 - p.e), ''), row(`Energía neta en ${fmtS(p.t)} min`, fmtS(r.E), 'J'), row('Cambio de T si fuese agua', fmtS(-r.dT), 'K'));
+  o.means.push(`<p><b>Emitida:</b> P = e·σ·A·T⁴ = ${fmtS(p.e)} · 5,67·10⁻⁸ · ${fmtS(p.A)} · ${fmtS(r.T)}⁴ = <b>${fmtS(r.Pem)} W</b>.</p>`);
+  o.means.push(`<p><b>Absorbida:</b> el entorno (cuerpo negro a ${fmtS(r.Te)} K) emite σTₑ⁴ y el cuerpo absorbe la fracción 1 − a = e: ${fmtS(r.Pab)} W.</p>`);
+  o.means.push(`<p><b>Neta:</b> P = e·σ·A·(T⁴ − Tₑ⁴) = <b>${fmtS(r.Pn)} W</b>. Si T = Tₑ la potencia neta es 0: equilibrio.</p>`);
+  o.means.push('<p class="note">Se supone que el cuerpo solo absorbe o refleja (no transmite): e + a = 1. Siempre en kelvin dentro de las potencias.</p>');
+  return o;
+}
 /* ---------- Estrellas ---------- */
 const STM = { RTd: ['R, T y d', ['R', 'T', 'd']], LTd: ['L, T y d', ['L', 'T', 'd']], Ld: ['L y d', ['L', 'd']], bd: ['b y d', ['b', 'd']], bL: ['b y L', ['b', 'L']] };
 function stars(p) {
@@ -318,6 +332,20 @@ const MD = {
       ['Pregunta 39: se duplican a la vez el área y la T', { tu: 'K', T1: 300, T2: 600, A1: 1, A2: 2, rep: 'real', lq: 0 }]
     ]
   },
+  real: {
+    name: 'Cuerpo real y entorno: emisividad y potencia neta',
+    hint: 'Un cuerpo real emite P = e·σ·A·T⁴ (e entre 0 y 1) y absorbe la radiación del entorno, que se toma como un cuerpo negro. Su potencia neta es P = e·σ·A·(T⁴ − Tₑ⁴).',
+    fields: [SEL('surf', 'Superficie (tabla 8.1)', [['custom', 'Otra: escribe e'], ['bb', 'Cuerpo negro (e = 1)'], ['agua', 'Agua del océano (0,8)'], ['hielo', 'Hielo (0,1)'], ['seca', 'Tierra seca (0,7)'], ['veg', 'Tierra con vegetación (0,6)'], ['humano', 'Cuerpo humano desnudo (0,9)']]),
+      F('e', 'Emisividad <span class="nt">e</span>', '', 0, 1), F('A', 'Área <span class="nt">A</span>', 'm²', 1e-12), F('T', 'Temperatura del cuerpo', '°C', -273.15), F('Te', 'Temperatura del entorno', '°C', -273.15),
+      F('t', 'Tiempo', 'min', 0), F('m', 'Masa, si fuese agua <span class="nt">(c = 4200)</span>', 'kg', 1e-9)],
+    ex: [
+      ['Ej. 8.1: cuerpo humano desnudo a 37 °C con el entorno a 0 °C, 30 min', { surf: 'humano', e: 0.9, A: 1.6, T: 37, Te: 0, t: 30, m: 60 }],
+      ['Pregunta 3: esfera de radio 0,50 m a 27 °C en un entorno a 57 °C', { surf: 'custom', e: 0.8, A: 3.1416, T: 27, Te: 57, t: 1, m: 1 }],
+      ['Pregunta 4: esfera de e = 0,70 y r = 0,60 m a 300 K, entorno a 0 K', { surf: 'custom', e: 0.7, A: 4.5239, T: 26.85, Te: -273.15, t: 1, m: 1 }],
+      ['Pregunta 5: cuerpo desnudo a 37 °C con un entorno a −15 °C', { surf: 'humano', e: 0.9, A: 1.6, T: 37, Te: -15, t: 1, m: 60 }],
+      ['Hielo frente a océano, a 0 °C y con el entorno a −20 °C', { surf: 'hielo', e: 0.1, A: 1, T: 0, Te: -20, t: 60, m: 1 }]
+    ]
+  },
   star: {
     name: 'Estrellas: luminosidad y brillo aparente',
     hint: 'L = σ·4πR²·T⁴ es la potencia total que emite la estrella. El brillo aparente b = L / 4πd² es la que llega a cada m² de nuestro detector. Elige qué datos tienes de cada una.',
@@ -332,6 +360,7 @@ const MD = {
     ]
   }
 };
+const EM = { bb: 1, agua: 0.8, hielo: 0.1, seca: 0.7, veg: 0.6, humano: 0.9 };
 const st = { sc: 'cond', par: {} };
 for (const k in MD) st.par[k] = JSON.parse(JSON.stringify(MD[k].ex[0][1]));
 let R = null;
@@ -344,12 +373,13 @@ const rowsFor = (s, n) => { const o = [];
   o.push(row(`${n} · luminosidad L`, fmtS(s.L), 'W', true), row(`${n} · brillo b`, fmtS(s.b), 'W/m²', true), row(`${n} · distancia`, fmtS(s.d), 'm'), row('', fmtS(s.d / LY), 'años luz')); return o; };
 function solve() {
   const p = st.par[st.sc];
-  R = st.sc === 'cond' ? conduction(p) : st.sc === 'bb' ? blackbody(p) : stars(p);
+  R = st.sc === 'cond' ? conduction(p) : st.sc === 'bb' ? blackbody(p) : st.sc === 'real' ? realBody(p) : stars(p);
   return R;
 }
 function results() {
   const p = st.par[st.sc], r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
   if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'real') return resultsReal(p, r, o);
   if (st.sc === 'cond') {
     o.rows.push(row('Potencia transferida', fmtS(Math.abs(r.P)), 'W', true), row('Resistencia térmica total', fmtS(r.Rt), 'K/W'), row(`Tiempo para pasar Q = ${fmtS(p.Q)} J`, fmtS(r.t), 's'));
     for (let i = 0; i < r.n; i++) o.rows2.push(row(`Capa ${i + 1}: caída de T`, fmtS(r.T[i] - r.T[i + 1]), '°C'), row(`Capa ${i + 1}: gradiente`, fmtS((r.T[i] - r.T[i + 1]) / (r.L[i] * 100)), '°C/cm'));
@@ -386,6 +416,7 @@ function results() {
    ===================================================================== */
 function drawTop() {
   const r = R, c = $('c0'); if (!r || r.err) { prep(c, () => 20); return; }
+  if (st.sc === 'real') return drawReal0();
   if (st.sc === 'cond') {
     const p = st.par.cond, { x, w, h } = prep(c, () => 176), mu = tok('--muted'), ink = tok('--ink'), Lx = 14, Rx = w - 14, y0 = 44, hh = 78, tot = r.L.reduce((s, e) => s + e, 0);
     const Th = Math.max(p.Th, p.Tc), Tl = Math.min(p.Th, p.Tc), mixc = T => { const f = (T - Tl) / (Th - Tl || 1); return `rgb(${Math.round(60 + 175 * f)},${Math.round(110 + 10 * (1 - Math.abs(2 * f - 1)))},${Math.round(215 - 170 * f)})`; };
@@ -425,11 +456,28 @@ function drawBB1() {
 }
 function drawMain() {
   const r = R, c = $('c1'), p = st.par[st.sc]; if (!r || r.err) { prep(c, () => 20); return; }
+  if (st.sc === 'real') return drawReal1();
   if (st.sc === 'cond') {
     const xs = [0]; r.L.forEach(l => xs.push(xs[xs.length - 1] + l * 100)); const tot = xs[xs.length - 1], lo = Math.min(p.Th, p.Tc), hi = Math.max(p.Th, p.Tc), sp = hi - lo;
     plot(c, { title: 'Temperatura dentro de la pared', xl: 'posición x (cm)', yl: 'T (°C)', xmax: tot, ymin: lo - sp * 0.08, ymax: hi + sp * 0.1,
       series: [{ c: '--A', pts: xs.map((xx, i) => [xx, r.T[i]]) }], mk: xs.map((xx, i) => ({ x: xx, y: r.T[i], c: '--ink', t: fmtS(r.T[i]) })), vl: xs.slice(1, -1).map(xx => ({ x: xx, c: '--muted' })) });
   } else if (st.sc === 'bb') drawSpec(); else drawRatios();
+}
+function drawReal0() {
+  const r = R, c = $('c0'), p = st.par.real, { x, w, h } = prep(c, () => 150), mu = tok('--muted'), ink = tok('--ink'), cx = w / 2, cy = 82, rad = 26, mx = Math.max(r.Pem, r.Pab, 1e-12), len = v => 18 + 70 * v / mx;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('El cuerpo emite (naranja) y absorbe (azul) a la vez', 8, 14);
+  x.fillStyle = tempColor(r.T); x.beginPath(); x.arc(cx, cy, rad, 0, 7); x.fill(); x.strokeStyle = ink; x.lineWidth = 1.5; x.stroke();
+  x.font = mono(11, 700); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('e = ' + fmtS(p.e), cx, cy + 4);
+  const Lout = len(r.Pem), Lin = len(r.Pab);
+  arrow(x, cx + rad + 6, cy - 12, cx + rad + 6 + Lout, cy - 12, tok('--A'), 3); label(x, 'emite ' + fmtS(r.Pem) + ' W', cx + rad + 8, cy - 20, tok('--A'), 'left', 11);
+  arrow(x, cx - rad - 6 - Lin, cy + 14, cx - rad - 6, cy + 14, tok('--B'), 3); label(x, 'absorbe ' + fmtS(r.Pab) + ' W', cx - rad - 8, cy + 34, tok('--B'), 'right', 11);
+  label(x, 'neta: ' + (r.Pn >= 0 ? 'pierde ' : 'gana ') + fmtS(Math.abs(r.Pn)) + ' W', cx, h - 8, r.Pn >= 0 ? tok('--A') : tok('--B'), 'center', 12);
+}
+function drawReal1() {
+  const r = R, c = $('c1'), { x, w, h } = prep(c, () => 130), mu = tok('--muted'), it = [['Emitida', r.Pem, '--A'], ['Absorbida', r.Pab, '--B'], ['Neta', r.Pn, r.Pn >= 0 ? '--meet' : '--vel']];
+  const mx = Math.max(...it.map(i => Math.abs(i[1])), 1e-12), L = 92, W = w - L - 90;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Potencias', 8, 14);
+  it.forEach((q, i) => { const y = 28 + i * 32, ww = Math.abs(q[1]) / mx * W; x.fillStyle = tok(q[2]); x.fillRect(L, y, Math.max(1.5, ww), 20); label(x, q[0], 8, y + 14, tok('--ink'), 'left', 11); label(x, fmtS(q[1]) + ' W', L + ww + 6, y + 14, tok(q[2]), 'left', 11); });
 }
 function drawSpec() {
   const r = R, c = $('c1'), p = st.par.bb, norm = p.rep === 'norm', lmax = Math.max(r.lm[0], r.lm[1]), xmax = lmax * 4, um = lmax >= 1e-6, k = um ? 1e6 : 1e9;
@@ -474,11 +522,12 @@ function buildFields() {
     const el = $('f_' + fd.id); if (!el) continue;
     if (fd.sel) el.onchange = e => {
       const old = p[fd.id], nv = e.target.value; p[fd.id] = nv;
+      if (fd.id === 'surf' && nv !== 'custom') p.e = EM[nv];
       if (fd.id === 'tu' && old !== nv) for (const k of ['T1', 'T2']) p[k] = +(nv === 'C' ? p[k] - 273.15 : p[k] + 273.15).toFixed(4);
       if (fd.id === 'du' && old !== nv) for (const k of ['dA', 'dB']) p[k] = nv === 'al' ? p[k] / LY : p[k] * LY;
       buildFields(); update();
     };
-    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; let mn = fd.min; if ((fd.id === 'T1' || fd.id === 'T2') && p.tu === 'K') mn = 1e-9; if (!(v >= mn) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; let mn = fd.min; if ((fd.id === 'T1' || fd.id === 'T2') && p.tu === 'K') mn = 1e-9; if (!(v >= mn) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } if (fd.id === 'e' && st.sc === 'real') p.surf = 'custom'; p[fd.id] = v; update(el); };
   }
   $('hint').textContent = md.hint;
 }
