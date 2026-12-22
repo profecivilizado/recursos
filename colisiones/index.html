@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Colisiones y explosiones</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar input[type=range]{flex:1 1 180px;min-width:0}
+.tval{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+input[type=range]{accent-color:var(--ink);width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.ebtn{display:flex;flex-wrap:wrap;gap:8px}
+.ebtn button{padding:5px 9px;font-size:13px}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 12px var(--f-mono);color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Momento lineal</div>
+    <h1>Colisiones y explosiones</h1>
+    <p>Lanza el choque y mira cómo cambian las velocidades. El momento lineal total se conserva siempre; la energía cinética, solo si el choque es elástico. Prueba choques en una y en dos dimensiones y explosiones.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar">
+          <button id="bPlay" class="play">▶ Lanzar</button>
+          <input type="range" id="tm" min="-1000" max="1000" value="-600" aria-label="Tiempo: antes y después del choque">
+        </div>
+        <div class="cwrap"><canvas id="c0" aria-label="Escena del choque"></canvas></div>
+        <p class="note" id="hint"></p>
+        <div class="cwrap"><canvas id="c1" aria-label="Momento lineal y energía cinética antes y después"></canvas></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Tipo de situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub">Balance de momento y energía</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const wOf = m => Math.min(2.6, 0.6 + 0.5 * Math.cbrt(m));   /* ancho de un bloque (m) */
+const rOf = m => 0.3 + 0.22 * Math.cbrt(m);                  /* radio de una bola (m) */
+
+/* =====================================================================
+   SITUACIONES
+   ===================================================================== */
+const F = (id, lab, u, min, max, extra) => Object.assign({ id, lab, u, min, max }, extra || {});
+const MD = {
+  c1: {
+    name: 'Choque en una dimensión',
+    hint: 'Dos bloques sobre una pista sin rozamiento. Cambia las masas, las velocidades (negativas = hacia la izquierda) y el coeficiente de restitución e.',
+    fields: [F('m1', 'Masa <span class="nt">m₁</span> (izquierda)', 'kg', 1e-6), F('v1', 'Velocidad <span class="nt">v₁</span>', 'm/s', -Infinity),
+             F('m2', 'Masa <span class="nt">m₂</span> (derecha)', 'kg', 1e-6), F('v2', 'Velocidad <span class="nt">v₂</span>', 'm/s', -Infinity)],
+    e: true, frame: true,
+    ex: [
+      ['4 kg a 6 m/s contra 8 kg en reposo, se pegan (libro, p. 91)', { m1: 4, v1: 6, m2: 8, v2: 0, e: 0 }],
+      ['El mismo choque, pero elástico (el azul rebota)', { m1: 4, v1: 6, m2: 8, v2: 0, e: 1 }],
+      ['Ejemplo 4.5: m contra 2m en reposo, se pegan', { m1: 1, v1: 3, m2: 2, v2: 0, e: 0 }],
+      ['Pregunta 17: 6 kg a 4 m/s contra 8 kg, se pegan', { m1: 6, v1: 4, m2: 8, v2: 0, e: 0 }],
+      ['Pregunta 18: 6 kg a 14 m/s rebota a 2 m/s (¿elástico?)', { m1: 6, v1: 14, m2: 8, v2: 0, e: 1 }],
+      ['Masas iguales, elástico: se intercambian las velocidades', { m1: 2, v1: 5, m2: 2, v2: 0, e: 1 }],
+      ['Dos carros que se acercan, choque inelástico', { m1: 2, v1: 3, m2: 1, v2: -4, e: 0.5 }],
+      ['Una masa pequeña alcanza a otra más lenta', { m1: 1, v1: 6, m2: 3, v2: 2, e: 0.8 }]
+    ]
+  },
+  ex: {
+    name: 'Explosión (un cuerpo se rompe en dos)',
+    hint: 'Un cuerpo formado por dos piezas con un muelle comprimido entre ellas. Al soltarse, las piezas salen en sentidos opuestos (respecto al centro de masas).',
+    fields: [F('m1', 'Masa <span class="nt">m₁</span> (izquierda)', 'kg', 1e-6), F('m2', 'Masa <span class="nt">m₂</span> (derecha)', 'kg', 1e-6),
+             F('E', 'Energía liberada <span class="nt">E</span>', 'J', 0),
+             F('u1', 'o rapidez de <span class="nt">m₁</span> (si parte del reposo)', 'm/s', 0, null, {
+               get: p => Math.sqrt(2 * p.E * p.m2 / (p.m1 * (p.m1 + p.m2))),
+               set: (p, v) => { p.E = 0.5 * p.m1 * v * v * (1 + p.m1 / p.m2); } }),
+             F('V0', 'Velocidad antes de la explosión <span class="nt">V₀</span>', 'm/s', -Infinity)],
+    frame: true,
+    ex: [
+      ['Pregunta 13: 2 kg y 4 kg, la de 2 kg sale a 3 m/s', { m1: 2, m2: 4, E: 13.5, V0: 0 }],
+      ['Ejemplo 4.6 y pregunta 19: M se rompe en M/4 y 3M/4', { m1: 1, m2: 3, E: 100, V0: 0 }],
+      ['Dos piezas iguales', { m1: 3, m2: 3, E: 54, V0: 0 }],
+      ['La misma explosión, con el cuerpo ya moviéndose a 2 m/s', { m1: 2, m2: 4, E: 13.5, V0: 2 }]
+    ]
+  },
+  c2: {
+    name: 'Choque en dos dimensiones (bola contra bola en reposo)',
+    hint: 'La bola 1 golpea a la bola 2, que está en reposo. El ángulo φ define cuánto se descentra el choque: φ = 0° es un choque frontal; mientras más grande, más rasante.',
+    fields: [F('m1', 'Masa <span class="nt">m₁</span> (la que llega)', 'kg', 1e-6), F('m2', 'Masa <span class="nt">m₂</span> (en reposo)', 'kg', 1e-6),
+             F('v1', 'Rapidez inicial <span class="nt">v₁</span>', 'm/s', 0), F('phi', 'Ángulo de choque <span class="nt">φ</span>', '°', 0, 89)],
+    e: true,
+    ex: [
+      ['Ejemplo 4.9: masas iguales, elástico (la roja sale a 60°)', { m1: 2, m2: 2, v1: 8, phi: 30, e: 1 }],
+      ['Ejemplo 4.8 (b): 3 kg y 5 kg, resultado del libro', { m1: 3, m2: 5, v1: 14.4, phi: 20, e: 0.5 }],
+      ['Pregunta 25: masas iguales, elástico, trayectorias a 90°', { m1: 1, m2: 1, v1: 10, phi: 40, e: 1 }],
+      ['Bola pesada contra ligera, elástico', { m1: 4, m2: 1, v1: 6, phi: 30, e: 1 }],
+      ['Bola ligera contra pesada, elástico (rebota)', { m1: 1, m2: 4, v1: 6, phi: 20, e: 1 }],
+      ['Choque inelástico con e = 0 (las bolas no se pegan)', { m1: 2, m2: 2, v1: 6, phi: 45, e: 0 }]
+    ]
+  }
+};
+const st = { mode: 'c1', frame: 'lab', tn: -0.6, playing: false,
+  par: { c1: { m1: 4, v1: 6, m2: 8, v2: 0, e: 0 }, ex: { m1: 2, m2: 4, E: 13.5, V0: 0 }, c2: { m1: 2, m2: 2, v1: 8, phi: 30, e: 1 } } };
+
+/* =====================================================================
+   CÁLCULO
+   ===================================================================== */
+let R = null;
+function solve() {
+  const s = st.mode, p = st.par[s];
+  if (s === 'c2') return (R = solve2(p));
+  const m1 = p.m1, m2 = p.m2, M = m1 + m2;
+  let v1, v2, v1p, v2p, gap = 0, hit = true;
+  if (s === 'c1') {
+    v1 = p.v1; v2 = p.v2; hit = v1 > v2 + 1e-12;
+    const d = v1 - v2, P = m1 * v1 + m2 * v2;
+    if (hit) { v1p = (P - m2 * p.e * d) / M; v2p = (P + m1 * p.e * d) / M; } else { v1p = v1; v2p = v2; gap = 1; }
+  } else {
+    const u1 = -Math.sqrt(2 * p.E * m2 / (m1 * M)), u2 = Math.sqrt(2 * p.E * m1 / (m2 * M));
+    v1 = v2 = p.V0; v1p = p.V0 + u1; v2p = p.V0 + u2; gap = 0.5;
+  }
+  const vcm = (m1 * v1 + m2 * v2) / M;
+  if (st.frame === 'cm') { v1 -= vcm; v2 -= vcm; v1p -= vcm; v2p -= vcm; }
+  const vmax = Math.max(Math.abs(v1), Math.abs(v2), Math.abs(v1p), Math.abs(v2p));
+  const o = { mode: s, p, m1, m2, M, v1, v2, v1p, v2p, vcm, hit, gap, w1: wOf(m1), w2: wOf(m2), e: s === 'c1' ? p.e : null,
+    pB: m1 * v1 + m2 * v2, pA: m1 * v1p + m2 * v2p,
+    Ek1B: 0.5 * m1 * v1 * v1, Ek2B: 0.5 * m2 * v2 * v2, Ek1A: 0.5 * m1 * v1p * v1p, Ek2A: 0.5 * m2 * v2p * v2p,
+    vmax, T: vmax > 1e-9 ? 4 / vmax : 1 };
+  o.EkB = o.Ek1B + o.Ek2B; o.EkA = o.Ek1A + o.Ek2A; o.dE = o.EkB - o.EkA;
+  return (R = o);
+}
+function solve2(p) {
+  const { m1, m2, v1, phi, e } = p, M = m1 + m2, ph = phi * D2R, c = Math.cos(ph), s = Math.sin(ph);
+  const n = [c, -s], t = [s, c], un = v1 * c, ut = v1 * s;
+  const v1n = (m1 - e * m2) / M * un, v2n = m1 * (1 + e) / M * un;
+  const a = [v1n * n[0] + ut * t[0], v1n * n[1] + ut * t[1]], b = [v2n * n[0], v2n * n[1]];
+  const sp = v => Math.hypot(v[0], v[1]), ang = v => Math.atan2(v[1], v[0]) / D2R;
+  const vmax = Math.max(v1, sp(a), sp(b));
+  const o = { mode: 'c2', p, m1, m2, M, v1, phi, e, n, un, ut, v1n, v2n, a, b, s1: sp(a), s2: sp(b), th1: ang(a), th2: ang(b),
+    r1: rOf(m1), r2: rOf(m2), hit: v1 > 1e-12,
+    pB: m1 * v1, pAx: m1 * a[0] + m2 * b[0], pAy: m1 * a[1] + m2 * b[1],
+    EkB: 0.5 * m1 * v1 * v1, Ek1A: 0.5 * m1 * sp(a) ** 2, Ek2A: 0.5 * m2 * sp(b) ** 2, Ek1B: 0.5 * m1 * v1 * v1, Ek2B: 0,
+    vmax, T: vmax > 1e-9 ? 2.6 / vmax : 1 };
+  o.EkA = o.Ek1A + o.Ek2A; o.dE = o.EkB - o.EkA;
+  return o;
+}
+/* posiciones de los bloques (1D) en el instante normalizado tn; devuelve [l1, r1, l2, r2] */
+function pos1(o, tn) {
+  const tt = tn * o.T, s1 = (tt < 0 ? o.v1 : o.v1p) * tt, s2 = (tt < 0 ? o.v2 : o.v2p) * tt;
+  const l1 = -o.w1 - o.gap / 2 + s1, l2 = o.gap / 2 + s2;
+  return [l1, l1 + o.w1, l2, l2 + o.w2];
+}
+/* centros de las bolas (2D), y = hacia arriba */
+function pos2(o, tn) {
+  const tt = tn * o.T, d = o.r1 + o.r2, c10 = [-d * o.n[0], -d * o.n[1]];
+  const v = tt < 0 ? [o.v1, 0] : o.a, w = tt < 0 ? [0, 0] : o.b;
+  return [[c10[0] + v[0] * tt, c10[1] + v[1] * tt], [w[0] * tt, w[1] * tt]];
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+const tLabel = () => `t = ${fmtS(st.tn * R.T)} s  (${st.tn < 0 ? 'antes' : 'después'})`;
+
+function drawScene1() {
+  const o = R, { x, w, h } = prep($('c0'), () => 200);
+  const ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line'), cA = tok('--A'), cB = tok('--B'), cV = tok('--vel'), cM = tok('--meet');
+  let lo = 1e9, hi = -1e9; for (const tn of [-1, 0, 1]) { const q = pos1(o, tn); lo = Math.min(lo, q[0]); hi = Math.max(hi, q[3]); }
+  lo -= 0.5; hi += 0.5; const sc = (w - 30) / (hi - lo), mx = X => 15 + (X - lo) * sc, gy = h - 44;
+  x.fillStyle = tok('--ground'); x.fillRect(0, gy, w, 3); x.strokeStyle = ln; x.lineWidth = 1; x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke();
+  const q = pos1(o, st.tn), bh = [clamp(o.w1 * sc * 0.8, 38, 100), clamp(o.w2 * sc * 0.8, 38, 100)];
+  const vb = st.tn < 0 ? [o.v1, o.v2] : [o.v1p, o.v2p], ka = o.vmax > 1e-9 ? 90 / o.vmax : 0;
+  [[q[0], q[1], bh[0], cA, o.m1, vb[0], '₁'], [q[2], q[3], bh[1], cB, o.m2, vb[1], '₂']].forEach(([l, r, hb, c, m, v, sub]) => {
+    const X0 = mx(l), X1 = mx(r), top = gy - hb;
+    x.globalAlpha = 0.22; x.fillStyle = c; x.fillRect(X0, top, X1 - X0, hb); x.globalAlpha = 1;
+    x.strokeStyle = c; x.lineWidth = 2.4; x.strokeRect(X0, top, X1 - X0, hb);
+    label(x, `${fmtS(m)} kg`, (X0 + X1) / 2, top + hb / 2 + 4, ink, 'center', 12);
+    const cx = (X0 + X1) / 2, ay = top - 16;
+    if (Math.abs(v) * ka > 2) { const L = v * ka; arrow(x, cx, ay, cx + L, ay, cV, 2.6); label(x, `v${sub} = ${fmtS(v)} m/s`, cx + L / 2, ay - 8, cV, 'center', 12); }
+    else label(x, `v${sub} = 0`, cx, ay - 4, mu, 'center', 12);
+  });
+  if (o.gap > 0 && o.mode === 'ex' && st.tn < 0) {
+    const a = mx(q[1]), b = mx(q[2]), my = gy - Math.min(bh[0], bh[1]) / 2; x.strokeStyle = cM; x.lineWidth = 2; x.beginPath(); x.moveTo(a, my);
+    const nz = 6; for (let i = 1; i <= nz; i++) x.lineTo(a + (b - a) * i / (nz + 1), my + (i % 2 ? -9 : 9)); x.lineTo(b, my); x.stroke();
+  }
+  const cm = (o.m1 * (q[0] + q[1]) / 2 + o.m2 * (q[2] + q[3]) / 2) / o.M;
+  x.fillStyle = cM; x.beginPath(); x.arc(mx(cm), gy + 12, 4.5, 0, 7); x.fill(); label(x, 'CM', mx(cm), gy + 30, cM, 'center', 11);
+  x.font = mono(11, 600); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(tLabel(), 6, h - 6);
+}
+
+function drawScene2() {
+  const o = R, { x, w, h } = prep($('c0'), w => clamp(w * 0.62, 240, 340));
+  const ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cV = tok('--vel'), cM = tok('--meet');
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const tn of [-1, 0, 1]) { const [c1, c2] = pos2(o, tn); [[c1, o.r1], [c2, o.r2]].forEach(([c, r]) => { x0 = Math.min(x0, c[0] - r); x1 = Math.max(x1, c[0] + r); y0 = Math.min(y0, c[1] - r); y1 = Math.max(y1, c[1] + r); }); }
+  const sc = Math.min((w - 24) / (x1 - x0), (h - 52) / (y1 - y0)), ox = (w - (x1 - x0) * sc) / 2, oy = 14 + (h - 52 - (y1 - y0) * sc) / 2;
+  const mx = X => ox + (X - x0) * sc, my = Y => oy + (y1 - Y) * sc;
+  const [c1, c2] = pos2(o, st.tn), [k1, k2] = pos2(o, 0), s0 = pos2(o, -1)[0], e2 = pos2(o, 1);
+  /* línea de choque (normal) */
+  const nx = o.n[0], ny = o.n[1], ext = 1.0; x.strokeStyle = cM; x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath();
+  x.moveTo(mx(k1[0] - nx * ext * o.r1), my(k1[1] - ny * ext * o.r1)); x.lineTo(mx(k2[0] + nx * ext * o.r2), my(k2[1] + ny * ext * o.r2)); x.stroke(); x.setLineDash([]);
+  label(x, 'línea de choque', mx(k2[0] + nx * 1.1 * o.r2), my(k2[1] + ny * 1.1 * o.r2) + 14, cM, nx > 0.8 ? 'right' : 'left', 11);
+  /* trayectorias */
+  x.lineWidth = 1.4; x.setLineDash([3, 4]);
+  x.strokeStyle = cA; x.beginPath(); x.moveTo(mx(s0[0]), my(s0[1])); x.lineTo(mx(k1[0]), my(k1[1])); x.lineTo(mx(e2[0][0]), my(e2[0][1])); x.stroke();
+  x.strokeStyle = cB; x.beginPath(); x.moveTo(mx(k2[0]), my(k2[1])); x.lineTo(mx(e2[1][0]), my(e2[1][1])); x.stroke(); x.setLineDash([]);
+  /* posiciones en el contacto (fantasma) */
+  x.strokeStyle = mu; x.lineWidth = 1; x.setLineDash([2, 3]); [[k1, o.r1], [k2, o.r2]].forEach(([c, r]) => { x.beginPath(); x.arc(mx(c[0]), my(c[1]), r * sc, 0, 7); x.stroke(); }); x.setLineDash([]);
+  /* bolas y velocidades */
+  const vb = st.tn < 0 ? [[o.v1, 0], [0, 0]] : [o.a, o.b], ka = o.vmax > 1e-9 ? 80 / o.vmax : 0;
+  [[c1, o.r1, cA, o.m1, vb[0], '₁'], [c2, o.r2, cB, o.m2, vb[1], '₂']].forEach(([c, r, col, m, v, sub]) => {
+    const px = mx(c[0]), py = my(c[1]);
+    x.globalAlpha = 0.25; x.fillStyle = col; x.beginPath(); x.arc(px, py, r * sc, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.strokeStyle = col; x.lineWidth = 2.4; x.beginPath(); x.arc(px, py, r * sc, 0, 7); x.stroke();
+    label(x, `${fmtS(m)} kg`, px, py + r * sc + 14, ink, 'center', 11);
+    const L = Math.hypot(v[0], v[1]) * ka;
+    if (L > 2) { const tx = px + v[0] * ka, ty = py - v[1] * ka; arrow(x, px, py, tx, ty, cV, 2.6); label(x, `v${sub} = ${fmtS(Math.hypot(v[0], v[1]))} m/s`, tx + (v[0] >= 0 ? 6 : -6), ty + (v[1] > 0.3 * Math.hypot(v[0], v[1]) ? -6 : v[1] < -0.3 * Math.hypot(v[0], v[1]) ? 14 : 4), cV, v[0] >= 0 ? 'left' : 'right', 12); }
+  });
+  x.font = mono(11, 600); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(tLabel(), 6, h - 6);
+}
+function drawScene() { st.mode === 'c2' ? drawScene2() : drawScene1(); }
+
+/* ---------- paneles de barras ---------- */
+function panelTitle(x, t, ox, oy) { x.font = mono(11, 700); x.fillStyle = tok('--muted'); x.textAlign = 'left'; x.fillText(t, ox + 8, oy + 14); }
+function momPanel(x, ox, oy, pw, ph) {
+  const o = R, ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line'), cA = tok('--A'), cB = tok('--B');
+  const L = ox + 8, Rr = ox + pw - 8, T = oy + 30, B = oy + ph - 34;
+  const g = [['antes', o.m1 * o.v1, o.m2 * o.v2], ['después', o.m1 * o.v1p, o.m2 * o.v2p]];
+  let mxv = 0; g.forEach(a => { mxv = Math.max(mxv, Math.abs(a[1]), Math.abs(a[2]), Math.abs(a[1] + a[2])); }); if (mxv < 1e-12) mxv = 1; mxv *= 1.25;
+  const y0 = (T + B) / 2, k = (B - T) / 2 / mxv, gw = (Rr - L) / 2;
+  panelTitle(x, 'Momento lineal p (kg·m/s)', ox, oy);
+  x.strokeStyle = ln; x.lineWidth = 1; x.beginPath(); x.moveTo(L, y0); x.lineTo(Rr, y0); x.stroke();
+  g.forEach((a, gi) => {
+    [[a[1], cA, 'p₁'], [a[2], cB, 'p₂'], [a[1] + a[2], ink, 'Σp']].forEach(([v, c, nm], i) => {
+      const bw = gw / 3, bx = L + gi * gw + i * bw + bw * 0.15, ww = bw * 0.7, yy = y0 - v * k, top = Math.min(yy, y0), hh = Math.abs(yy - y0);
+      x.globalAlpha = i === 2 ? 0.2 : 0.9; x.fillStyle = c; x.fillRect(bx, top, ww, hh); x.globalAlpha = 1;
+      if (i === 2) { x.strokeStyle = ink; x.lineWidth = 1.5; x.setLineDash([4, 3]); x.strokeRect(bx, top, ww, hh); x.setLineDash([]); }
+      x.font = mono(10, 600); x.textAlign = 'center'; x.fillStyle = ink; x.fillText(fmtS(v), bx + ww / 2, v >= 0 ? yy - 4 : yy + 11);
+      x.font = mono(10, 700); x.fillStyle = mu; x.fillText(nm, bx + ww / 2, B + 12);
+    });
+    x.font = mono(11, 700); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(a[0], L + gi * gw + gw / 2, B + 27);
+  });
+}
+function enPanel(x, ox, oy, pw, ph) {
+  const o = R, ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line'), cA = tok('--A'), cB = tok('--B');
+  const L = ox + 8, Rr = ox + pw - 8, T = oy + 30, B = oy + ph - 34;
+  const mxv = Math.max(o.EkB, o.EkA, 1e-12) * 1.2, k = (B - T) / mxv, gw = (Rr - L) / 2;
+  panelTitle(x, 'Energía cinética E_c (J)', ox, oy);
+  x.strokeStyle = ln; x.lineWidth = 1; x.beginPath(); x.moveTo(L, B); x.lineTo(Rr, B); x.stroke();
+  [['antes', o.Ek1B, o.Ek2B], ['después', o.Ek1A, o.Ek2A]].forEach((a, gi) => {
+    const bw = gw * 0.42, bx = L + gi * gw + gw / 2 - bw / 2, h1 = a[1] * k, h2 = a[2] * k;
+    x.fillStyle = cA; x.globalAlpha = 0.9; x.fillRect(bx, B - h1, bw, h1); x.fillStyle = cB; x.fillRect(bx, B - h1 - h2, bw, h2); x.globalAlpha = 1;
+    const tot = a[1] + a[2], lossH = gi === 1 && o.dE > 1e-9 * Math.max(1, o.EkB) ? o.dE * k : 0;
+    x.font = mono(10, 600); x.textAlign = 'center'; x.fillStyle = ink; x.fillText(fmtS(tot) + ' J', bx + bw / 2, B - h1 - h2 - lossH - 5);
+    if (lossH) {
+      x.strokeStyle = mu; x.lineWidth = 1.4; x.setLineDash([4, 3]); x.strokeRect(bx, B - h1 - h2 - lossH, bw, lossH); x.setLineDash([]);
+      x.font = mono(10, 700); x.fillStyle = mu; x.textAlign = 'center'; if (lossH > 14) x.fillText('perdida ' + fmtS(o.dE) + ' J', bx + bw / 2, B - h1 - h2 - lossH / 2 + 3);
+    }
+    if (gi === 1 && o.dE < -1e-9 * Math.max(1, o.EkA)) { x.font = mono(10, 700); x.fillStyle = tok('--vel'); x.textAlign = 'left'; x.fillText('ganada', bx + bw + 5, B - (h1 + h2) / 2 + 3); }
+    x.font = mono(11, 700); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(a[0], L + gi * gw + gw / 2, B + 16);
+  });
+}
+function vecPanel(x, ox, oy, pw, ph) {
+  const o = R, ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B');
+  const pA = [o.m1 * o.a[0], o.m1 * o.a[1]], Tt = [o.pB, 0];
+  const xs = [0, pA[0], Tt[0]], bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(0, pA[1]), by1 = Math.max(0, pA[1]);
+  const L = ox + 24, Rr = ox + pw - 24, T = oy + 34, B = oy + ph - 30, ww = Math.max(bx1 - bx0, 1e-9), hh = Math.max(by1 - by0, ww * 0.25);
+  const sc = Math.min((Rr - L) / ww, (B - T) / hh), cx = (L + Rr) / 2 - (bx0 + bx1) / 2 * sc, cy = (T + B) / 2 + (by0 + by1) / 2 * sc;
+  const X = v => cx + v * sc, Y = v => cy - v * sc;
+  panelTitle(x, 'Momento lineal: p₁′ + p₂′ = p antes', ox, oy);
+  arrow(x, X(0), Y(0), X(Tt[0]), Y(0), ink, 2, [6, 4]);
+  arrow(x, X(0), Y(0), X(pA[0]), Y(pA[1]), cA, 2.8); arrow(x, X(pA[0]), Y(pA[1]), X(Tt[0]), Y(0), cB, 2.8);
+  label(x, `p antes = ${fmtS(o.pB)}`, X(Tt[0] / 2), Y(0) + 15, ink, 'center', 11);
+  label(x, `p₁′ = ${fmtS(Math.hypot(pA[0], pA[1]))}`, X(pA[0] / 2) + 8, Y(pA[1] / 2) + 6, cA, 'left', 11);
+  label(x, `p₂′ = ${fmtS(Math.hypot(Tt[0] - pA[0], pA[1]))}`, X((pA[0] + Tt[0]) / 2) + 6, Y(pA[1] / 2) - 6, cB, 'left', 11);
+}
+function drawBars() {
+  const o = R, { x, w, h } = prep($('c1'), w => w < 480 ? 340 : 200), stack = w < 480;
+  const pw = stack ? w : w / 2, ph = stack ? h / 2 : h;
+  o.mode === 'c2' ? vecPanel(x, 0, 0, pw, ph) : momPanel(x, 0, 0, pw, ph);
+  enPanel(x, stack ? 0 : w / 2, stack ? h / 2 : 0, pw, ph);
+  $('legend').innerHTML = '<span><i style="background:var(--A)"></i>cuerpo 1</span><span><i style="background:var(--B)"></i>cuerpo 2</span><span><i style="background:var(--vel)"></i>velocidad</span><span><i style="background:var(--meet)"></i>' + (o.mode === 'c2' ? 'línea de choque' : 'centro de masas (CM)') + '</span>';
+}
+
+/* =====================================================================
+   RESULTADOS Y TEXTO
+   ===================================================================== */
+const angRow = (k, t, hl) => row(k, fmtS(Math.abs(t)) + '°', Math.abs(t) < 1e-9 ? 'sobre el eje x' : t > 0 ? 'sobre el eje x' : 'bajo el eje x', hl);
+function results() {
+  const o = R, rows = [], rows2 = [], means = []; let status = '', cls = '';
+  const f = fmtS, lostPct = o.EkB > 1e-12 ? 100 * o.dE / o.EkB : 0;
+  if (o.mode === 'c1' || o.mode === 'ex') {
+    const fr = st.frame === 'cm' ? ' (en el CM)' : '';
+    rows.push(row('v₁ antes', f(o.v1), 'm/s'), row('v₂ antes', f(o.v2), 'm/s'), row('v_CM', f(st.frame === 'cm' ? 0 : o.vcm), 'm/s'));
+    rows.push(row('v₁ después', f(o.v1p), 'm/s', true), row('v₂ después', f(o.v2p), 'm/s', true));
+    rows2.push(row('p antes', f(o.pB), 'N·s'), row('p después', f(o.pA), 'N·s'), row('E_c antes', f(o.EkB), 'J'), row('E_c después', f(o.EkA), 'J'));
+    if (o.mode === 'c1') {
+      if (!o.hit) { status = 'No hay choque: el bloque de la izquierda no es más rápido que el de la derecha, así que nunca lo alcanza.'; cls = 'warn'; means.push('<p>Para que choquen hace falta que v₁ &gt; v₂. Aquí no ocurre y las velocidades no cambian.</p>'); }
+      else {
+        const e = o.e; rows2.push(row('E_c perdida', f(o.dE), 'J', true), row('Fracción perdida', f(lostPct), '%'));
+        status = e === 0 ? 'Choque totalmente inelástico: quedan pegados y se mueven juntos.' : e === 1 ? 'Choque elástico: se conserva la energía cinética.' : `Choque inelástico (e = ${f(e)}): se pierde el ${f(lostPct)} % de la energía cinética.`;
+        cls = e === 1 ? 'ok' : '';
+        means.push(`<p><b>1 · Momento (siempre se conserva):</b> m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′ → ${f(o.m1)}·${f(o.v1)} + ${f(o.m2)}·${f(o.v2)} = ${f(o.pB)} N·s${fr}.</p>`,
+          `<p><b>2 · Restitución:</b> v₂′ − v₁′ = e·(v₁ − v₂), con e = ${f(e)}. Si e = 0 quedan pegados y si e = 1 el choque es elástico.</p>`,
+          `<p><b>3 · Resolviendo las dos ecuaciones:</b> v₁′ = ${f(o.v1p)} m/s y v₂′ = ${f(o.v2p)} m/s.</p>`,
+          `<p><b>4 · Energía:</b> E_c antes = ${f(o.EkB)} J y después = ${f(o.EkA)} J; la diferencia, ${f(o.dE)} J, se transforma en calor, deformación y sonido.</p>`);
+      }
+    } else {
+      const E = o.p.E, M = o.M, b0 = st.frame === 'cm' ? 0 : o.p.V0, u1 = o.v1p - b0, u2 = o.v2p - b0;
+      rows2.push(row('E_c ganada', f(-o.dE), 'J', true), row('E_c₁ / E_c₂', f(o.Ek2A > 0 ? o.Ek1A / o.Ek2A : NaN), ''));
+      const lighter = o.m1 <= o.m2 ? 1 : 2;
+      status = o.m1 === o.m2 ? 'Piezas iguales: se reparten la energía por igual.' : `La pieza más ligera (m${lighter === 1 ? '₁' : '₂'}) sale más rápida y se lleva el ${f(100 * Math.max(o.m1, o.m2) / M)} % de la energía liberada.`;
+      means.push(`<p><b>1 · Momento:</b> antes (m₁+m₂)·V₀ = ${f(M * b0)} N·s${fr}. Después m₁v₁′ + m₂v₂′ debe valer lo mismo.</p>`,
+        `<p><b>2 · Respecto al CM</b> las piezas llevan momentos opuestos: m₁u₁ = −m₂u₂. Con E = ½m₁u₁² + ½m₂u₂² = ${f(E)} J sale u₁ = ${f(Math.abs(u1))} m/s (hacia la izquierda) y u₂ = ${f(Math.abs(u2))} m/s (hacia la derecha).</p>`,
+        `<p><b>3 · Velocidades:</b> v₁′ = V₀ − |u₁| = ${f(o.v1p)} m/s y v₂′ = V₀ + |u₂| = ${f(o.v2p)} m/s${fr}.</p>`,
+        `<p><b>4 · Reparto de la energía:</b> como E_c = p²/2m y los dos p son iguales, E_c₁ : E_c₂ = m₂ : m₁. La pieza ligera se lleva más energía. En una explosión la energía cinética aumenta: viene de la energía química o elástica.</p>`);
+      cls = '';
+    }
+  } else {
+    rows.push(row('v₁ antes', f(o.v1), 'm/s'), row('v₂ antes', '0', 'm/s'), row('φ', f(o.phi), '°'));
+    rows.push(row('v₁ después', f(o.s1), 'm/s', true), angRow('Ángulo bola 1', o.th1), row('v₂ después', f(o.s2), 'm/s', true), angRow('Ángulo bola 2', o.th2));
+    rows2.push(row('p antes', f(o.pB), 'N·s'), row('p después', f(Math.hypot(o.pAx, o.pAy)), 'N·s'), row('E_c antes', f(o.EkB), 'J'), row('E_c después', f(o.EkA), 'J'), row('E_c perdida', f(o.dE), 'J', true), row('Fracción perdida', f(lostPct), '%'));
+    const gamma = Math.abs(o.th1 - o.th2);
+    rows2.push(row('Ángulo entre trayectorias', f(gamma), '°'));
+    if (Math.abs(o.m1 - o.m2) < 1e-9 && o.e === 1 && o.phi > 0.01 && o.phi < 88.99) { status = 'Masas iguales y choque elástico: las dos bolas salen formando 90° entre sí. Esto solo ocurre en este caso.'; cls = 'ok'; }
+    else if (o.e === 1) { status = 'Choque elástico: se conserva la energía cinética.'; cls = 'ok'; }
+    else { status = `Choque inelástico (e = ${f(o.e)}): se pierde el ${f(lostPct)} % de la energía cinética.`; cls = ''; }
+    means.push(`<p><b>1 · Línea de choque:</b> la fuerza entre las bolas lisas va siempre según la línea que une los centros, que forma φ = ${f(o.phi)}° con el eje x. La bola 2 sale por esa línea.</p>`,
+      `<p><b>2 · Momento en x:</b> m₁v₁ = m₁v₁ₓ′ + m₂v₂ₓ′ → ${f(o.pB)} = ${f(o.m1 * o.a[0])} + ${f(o.m2 * o.b[0])} N·s.</p>`,
+      `<p><b>3 · Momento en y:</b> 0 = m₁v₁ᵧ′ + m₂v₂ᵧ′ → 0 = ${f(o.m1 * o.a[1])} + (${f(o.m2 * o.b[1])}) N·s.</p>`,
+      `<p><b>4 · Cómo salen:</b> la componente de v₁ perpendicular a la línea de choque no cambia. A lo largo de la línea, se aplica el momento y la restitución e = ${f(o.e)}: la bola 2 sale a ${f(o.s2)} m/s en el ángulo ${f(Math.abs(o.th2))}° por debajo del eje x, y la bola 1 a ${f(o.s1)} m/s.</p>`);
+  }
+  return { rows, rows2, means, status, cls };
+}
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.mode]; let html = '';
+  for (const fd of md.fields) html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  if (md.e) html += `<div class="field full"><label for="f_e"><span>Coeficiente de restitución <span class="nt">e</span></span><span class="u" id="eval"></span></label><input type="range" id="f_e" min="0" max="100" step="1"><div class="ebtn"><button id="b_e0">e = 0 · se pegan</button><button id="b_e1">e = 1 · elástico</button></div></div>`;
+  if (md.frame) html += `<div class="field full"><label for="f_frame"><span>Referencial</span></label><select id="f_frame"><option value="lab">Laboratorio</option><option value="cm">Centro de masas</option></select></div>`;
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id);
+    el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } const p = st.par[st.mode]; fd.set ? fd.set(p, v) : (p[fd.id] = v); update(el); };
+  }
+  if (md.e) { $('f_e').oninput = e => { st.par[st.mode].e = +e.target.value / 100; update(); }; $('b_e0').onclick = () => { st.par[st.mode].e = 0; update(); }; $('b_e1').onclick = () => { st.par[st.mode].e = 1; update(); }; }
+  if (md.frame) $('f_frame').onchange = e => { st.frame = e.target.value; update(); };
+  $('hint').textContent = md.hint;
+}
+function syncFields(skip) {
+  const md = MD[st.mode], p = st.par[st.mode];
+  for (const fd of md.fields) { const el = $('f_' + fd.id); if (el && el !== skip) el.value = plain(fd.get ? fd.get(p) : p[fd.id]); }
+  if (md.e) { $('f_e').value = Math.round(p.e * 100); $('eval').textContent = fmtS(p.e); }
+  if (md.frame) $('f_frame').value = st.frame;
+}
+function setTime() { $('tm').value = Math.round(st.tn * 1000); }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results();
+  $('res').innerHTML = o.rows.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('res2').innerHTML = o.rows2.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  setTime(); redraw();
+}
+function redraw() { drawScene(); drawBars(); }
+
+/* animación */
+let raf = 0, last = 0;
+function frame(ts) {
+  raf = 0; const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+  if (st.playing) {
+    st.tn = Math.min(1, st.tn + dt * 0.5); setTime(); drawScene();
+    if (st.tn >= 1) setPlaying(false); else raf = requestAnimationFrame(frame);
+  }
+}
+function setPlaying(b) { st.playing = b; $('bPlay').textContent = b ? '❚❚ Pausa' : '▶ Lanzar'; last = 0; if (b) { if (st.tn >= 1 - 1e-6) st.tn = -1; if (!raf) raf = requestAnimationFrame(frame); } }
+$('bPlay').onclick = () => setPlaying(!st.playing);
+$('tm').oninput = e => { setPlaying(false); st.tn = +e.target.value / 1000; setTime(); drawScene(); };
+
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { setPlaying(false); st.mode = e.target.value; st.tn = -0.6; if (!MD[st.mode].frame) st.frame = 'lab'; buildFields(); update(); };
+$('exS').onchange = e => {
+  const i = e.target.value; if (i === '') return; setPlaying(false);
+  Object.assign(st.par[st.mode], JSON.parse(JSON.stringify(MD[st.mode].ex[+i][1]))); st.tn = -0.6; update(); e.target.value = '';
+};
+
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+
+buildFields(); update();
+</script>
+</body>
+</html>
