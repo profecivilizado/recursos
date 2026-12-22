@@ -231,6 +231,17 @@ const CTX = [
       { n: 'Se endurece (F ∝ x²)', d: I(11, i => r2(500 * (0.02 * i) ** 2)), smooth: true },
       { n: 'Se ablanda (F ∝ √x)', d: I(11, i => r2(20 * Math.sqrt(i / 10))), smooth: true }] },
 
+  { id: 'fs', g: 'Trabajo y energía', name: 'Fuerza – distancia recorrida (F–s)',
+    x: { sym: 's', unit: 'm', min: 0, max: 10 }, y: { sym: 'F', unit: 'N', min: -10, max: 20, step: 0.5 },
+    area: { sym: 'W', unit: 'J', what: 'trabajo', mean: 'fuerza media',
+      txt: 'El área bajo la gráfica F–s es el trabajo W de la fuerza (componente de F en la dirección del movimiento). Lo que queda bajo el eje cuenta como trabajo negativo: la fuerza frena. Si es la fuerza neta, W = ΔE_c: partiendo del reposo con masa m, v = √(2W/m).' },
+    slope: null, def: 0, pre: [
+      { n: 'Fuerza constante: F = 10 N', d: Z(11, 10) },
+      { n: 'Fuerza creciente: F = 2s', d: I(11, i => 2 * i) },
+      { n: 'Aumenta y se mantiene (como la Fig. 3.3)', d: [2, 4, 6, 8, 10, 10, 10, 10, 10, 10, 10] },
+      { n: 'Empuja y luego frena', d: [10, 10, 10, 10, 10, 0, -5, -5, -5, -5, -5] },
+      { n: 'Fuerza que decae: F = 20/(1 + s)', d: I(11, i => r2(20 / (1 + i))), smooth: true }] },
+
   { id: 'ft', g: 'Momento lineal', name: 'Fuerza – tiempo en un choque (F–t)',
     x: { sym: 't', unit: 's', min: 0, max: 0.1 }, y: { sym: 'F', unit: 'N', min: 0, max: 2000, step: 50 },
     area: { sym: 'Δp', unit: 'kg·m/s', what: 'impulso', mean: 'fuerza media',
