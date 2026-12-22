@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Calorimetría y cambios de estado</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Energía térmica</div>
+    <h1>Calorimetría y cambios de estado</h1>
+    <p>Calentar una sustancia (Q = m·c·ΔT), cambiarla de estado (Q = m·L), mezclar cuerpos a distinta temperatura hasta el equilibrio y ver cómo se enfría algo en un ambiente más frío.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica principal"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA DE LA ENERGÍA TÉRMICA
+   ===================================================================== */
+const CI = 2100, CW = 4200, CG = 2000, LF = 334e3, LV = 2.26e6;   // hielo, agua, vapor (J/kg·K); fusión y vaporización del agua (J/kg)
+const F = (id, lab, u, min, max) => ({ id, lab, u, min, max });
+const MAT = {
+  hielo: { n: 'Hielo', w: 's' }, agua: { n: 'Agua líquida', w: 'l' }, vapor: { n: 'Vapor de agua', w: 'g' },
+  fe: { n: 'Hierro', c: 440 }, cu: { n: 'Cobre', c: 385 }, al: { n: 'Aluminio', c: 900 }, pb: { n: 'Plomo', c: 128 },
+  ag: { n: 'Plata', c: 240 }, mar: { n: 'Mármol', c: 880 }, et: { n: 'Etanol (líquido)', c: 2430 }, otro: { n: 'Otro (pon su c)', c: null }, no: { n: '— nada —' }
+};
+const hW = (m, T, ph) => ph === 's' ? m * (-LF + CI * T) : ph === 'l' ? m * CW * T : m * (CW * 100 + LV + CG * (T - 100));
+const phOf = T => T < 0 ? 's' : T <= 100 ? 'l' : 'g';
+
+/* ---------- Modo 1: curva de calentamiento con potencia constante ---------- */
+function heating(p) {
+  if (!(p.Tm < p.Tb)) return { err: 'La temperatura de fusión debe ser menor que la de ebullición.' };
+  if (!(p.T0 < p.Te)) return { err: 'La temperatura final debe ser mayor que la inicial.' };
+  const m = p.m / 1000, C = p.C, seg = []; let t = 0, T = p.T0;
+  const heat = (k, name, c, to, col) => { if (to > T) { const Q = (m * c + C) * (to - T), dt = Q / p.P; seg.push({ k, name, col, t0: t, t1: t + dt, Ta: T, Tb: to, Q, c }); t += dt; T = to; } };
+  const trans = (k, name, L, col, Tp) => { const Q = m * L * 1e3, dt = Q / p.P; seg.push({ k, name, col, t0: t, t1: t + dt, Ta: Tp, Tb: Tp, Q, L }); t += dt; };
+  let ph = T <= p.Tm ? 0 : T <= p.Tb ? 1 : 2;
+  if (ph === 0) { heat('sol', 'sólido', p.cs, Math.min(p.Te, p.Tm), '--B'); if (p.Te > p.Tm) { if (p.Lf > 0) trans('fus', 'fusión', p.Lf, '--meet', p.Tm); T = p.Tm; ph = 1; } }
+  if (ph === 1 && p.Te > p.Tm) { heat('liq', 'líquido', p.cl, Math.min(p.Te, p.Tb), '--vel'); if (p.Te > p.Tb) { if (p.Lv > 0) trans('ebu', 'ebullición', p.Lv, '--A', p.Tb); T = p.Tb; ph = 2; } }
+  if (ph === 2 && p.Te > p.Tb) heat('gas', 'gas', p.cg, p.Te, '--muted');
+  const tot = t, Qt = seg.reduce((s, e) => s + e.Q, 0);
+  const Tat = ts => { for (const e of seg) if (ts <= e.t1 + 1e-9) return e.Ta + (e.Tb - e.Ta) * (e.t1 > e.t0 ? clamp((ts - e.t0) / (e.t1 - e.t0), 0, 1) : 1); return p.Te; };
+  return { seg, tot, Qt, Tat, tq: clamp(p.tq, 0, tot) };
+}
+
+/* ---------- Modo 2: mezclas (equilibrio térmico con cambios de fase) ---------- */
+function mixing(p) {
+  const B = [];
+  for (let i = 1; i <= 4; i++) {
+    const id = p['mat' + i]; if (id === 'no') continue; const md = MAT[id], m = p['m' + i] / 1000; if (!(m > 0)) continue;
+    const c = md.w ? null : (id === 'otro' ? p['c' + i] : md.c);
+    B.push({ i, id, name: md.n, m, T0: p['T' + i], w: md.w || null, c });
+  }
+  if (B.length < 2) return { err: 'Añade al menos dos cuerpos con masa.' };
+  const H0 = b => b.w ? hW(b.m, b.T0, b.w) : b.m * b.c * b.T0;
+  const Htot = B.reduce((s, b) => s + H0(b), 0), Mw = B.filter(b => b.w).reduce((s, b) => s + b.m, 0), Snw = B.filter(b => !b.w).reduce((s, b) => s + b.m * b.c, 0);
+  const Hc = T => B.reduce((s, b) => s + (b.w ? hW(b.m, T, phOf(T)) : b.m * b.c * T), 0);
+  let T, kind = 'free', f = 0, ep = 1e-7 * (Math.abs(Htot) + 1);
+  if (Mw > 0 && Htot >= -Mw * LF - ep && Htot <= ep) { T = 0; kind = 'p0'; f = clamp(-Htot / (Mw * LF), 0, 1); }                  // f = fracción de hielo
+  else if (Mw > 0 && Htot >= (Snw + Mw * CW) * 100 - ep && Htot <= (Snw + Mw * CW) * 100 + Mw * LV + ep) { T = 100; kind = 'p100'; f = clamp((Htot - (Snw + Mw * CW) * 100) / (Mw * LV), 0, 1); }  // f = fracción de vapor
+  else { let lo = -300, hi = 3000; for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; if (Hc(mid) < Htot) lo = mid; else hi = mid; } T = (lo + hi) / 2; }
+  for (const b of B) {
+    const Hf = b.w ? (kind === 'p0' ? -f * b.m * LF : kind === 'p100' ? b.m * CW * 100 + f * b.m * LV : hW(b.m, T, phOf(T))) : b.m * b.c * T;
+    b.Q = Hf - H0(b);
+  }
+  let status;
+  if (kind === 'p0') status = f > 0.999 ? 'Equilibrio a 0 °C: todo el agua queda como hielo.' : f < 0.001 ? 'Equilibrio a 0 °C: el agua está justo líquida, sin hielo.' : `Equilibrio a 0 °C con hielo y agua a la vez: quedan ${fmtS(f * Mw * 1000)} g de hielo y ${fmtS((1 - f) * Mw * 1000)} g de agua líquida.`;
+  else if (kind === 'p100') status = f > 0.999 ? 'Equilibrio a 100 °C: todo el agua queda como vapor.' : f < 0.001 ? 'Equilibrio a 100 °C: el agua está justo líquida, sin vapor.' : `Equilibrio a 100 °C con agua y vapor a la vez: quedan ${fmtS(f * Mw * 1000)} g de vapor y ${fmtS((1 - f) * Mw * 1000)} g de agua líquida.`;
+  else status = '';
+  return { B, T, kind, f, status, Mw };
+}
+
+/* ---------- Modo 3: ley de enfriamiento de Newton ---------- */
+const cooling = (p, k, t) => p.Ts + (p.T0 - p.Ts) * Math.exp(-k * t);
+
+/* =====================================================================
+   DEFINICIÓN DE MODOS
+   ===================================================================== */
+const MATOPTS = Object.keys(MAT).map(k => [k, MAT[k].n]);
+const mixFields = () => { const a = []; for (let i = 1; i <= 4; i++) a.push({ sel: 'mat' + i, lab: `Cuerpo ${i}`, opts: MATOPTS }, F('m' + i, 'Masa', 'g', 0), F('T' + i, 'Temperatura inicial', '°C', -273), { c: i }); return a; };
+const MD = {
+  cal: {
+    name: 'Curva de calentamiento (potencia constante)',
+    hint: 'Una sustancia recibe energía a ritmo constante P. Mientras cambia de estado la temperatura no sube: la energía se usa en separar las moléculas (Q = m·L).',
+    fields: [F('m', 'Masa <span class="nt">m</span>', 'g', 1e-9), F('P', 'Potencia <span class="nt">P</span>', 'W', 1e-9), F('T0', 'Temperatura inicial', '°C', -273), F('Te', 'Temperatura final', '°C', -273),
+      F('cs', 'c del sólido', 'J/(kg·K)', 1e-9), F('cl', 'c del líquido', 'J/(kg·K)', 1e-9), F('cg', 'c del gas', 'J/(kg·K)', 1e-9), F('C', 'Recipiente <span class="nt">m·c</span>', 'J/K', 0),
+      F('Tm', 'Temp. de fusión', '°C', -273), F('Tb', 'Temp. de ebullición', '°C', -273), F('Lf', 'L de fusión', 'kJ/kg', 0), F('Lv', 'L de vaporización', 'kJ/kg', 0), F('tq', 'Consultar la temperatura en <span class="nt">t</span>', 's', 0)],
+    ex: [
+      ['Agua: de hielo a −20 °C a vapor a 120 °C (1 kW)', { m: 100, P: 1000, T0: -20, Te: 120, cs: 2100, cl: 4200, cg: 2000, C: 0, Tm: 0, Tb: 100, Lf: 334, Lv: 2260, tq: 150 }],
+      ['Solo hielo y fusión: 100 g a −10 °C con 500 W', { m: 100, P: 500, T0: -10, Te: 20, cs: 2100, cl: 4200, cg: 2000, C: 0, Tm: 0, Tb: 100, Lf: 334, Lv: 2260, tq: 60 }],
+      ['Pregunta 10: calentador de 20 W y calorímetro (c ≈ 2,8·10³)', { m: 310, P: 20, T0: 15, Te: 19, cs: 2000, cl: 2781, cg: 2000, C: 37.8, Tm: -50, Tb: 300, Lf: 0, Lv: 0, tq: 90 }],
+      ['Pregunta 11: calentador de 40 W, 4,0 min, +15,8 °C (c ≈ 4,2·10³)', { m: 140, P: 40, T0: 20, Te: 35.8, cs: 2000, cl: 4156, cg: 2000, C: 25, Tm: -50, Tb: 300, Lf: 0, Lv: 0, tq: 120 }]
+    ]
+  },
+  mix: {
+    name: 'Mezclas y calorímetro (equilibrio térmico)',
+    hint: 'La energía que pierden los cuerpos calientes es la que ganan los fríos. Si hay hielo o vapor, el programa mira si se funde o se condensa del todo antes de repartir la energía.',
+    fields: mixFields(),
+    ex: [
+      ['Ej. 7.3: hierro de 200 g a 300 °C en 1,00 kg de agua a 20 °C', { mat1: 'fe', m1: 200, T1: 300, mat2: 'agua', m2: 1000, T2: 20, mat3: 'no', m3: 0, T3: 20, mat4: 'no', m4: 0, T4: 20 }],
+      ['Ej. 7.4: hielo de 25 g a −10 °C en 300 g de agua a 20 °C', { mat1: 'hielo', m1: 25, T1: -10, mat2: 'agua', m2: 300, T2: 20, mat3: 'no', m3: 0, T3: 20, mat4: 'no', m4: 0, T4: 20 }],
+      ['Pregunta 14: ¿cuánto hielo a −10 °C baja el agua a 10 °C? (vaso de aluminio)', { mat1: 'hielo', m1: 35.1, T1: -10, mat2: 'agua', m2: 300, T2: 20, mat3: 'al', m3: 150, T3: 20, mat4: 'no', m4: 0, T4: 20 }],
+      ['Pregunta 18: hielo a 0 °C en 1,0 kg de agua a 20 °C (final 10 °C)', { mat1: 'hielo', m1: 111.7, T1: 0, mat2: 'agua', m2: 1000, T2: 20, mat3: 'no', m3: 0, T3: 20, mat4: 'no', m4: 0, T4: 20 }],
+      ['Pregunta 19: 100 g de hielo y 50 g de vapor en 150 g de agua a 30 °C', { mat1: 'hielo', m1: 100, T1: 0, mat2: 'vapor', m2: 50, T2: 100, mat3: 'agua', m3: 150, T3: 30, mat4: 'no', m4: 0, T4: 20 }],
+      ['Pregunta 20: vapor sobre 200 g de hielo para tener agua a 50 °C', { mat1: 'vapor', m1: 44.05, T1: 100, mat2: 'hielo', m2: 200, T2: 0, mat3: 'no', m3: 0, T3: 20, mat4: 'no', m4: 0, T4: 20 }],
+      ['Hielo de sobra: no se funde todo (equilibrio a 0 °C)', { mat1: 'hielo', m1: 300, T1: -10, mat2: 'agua', m2: 200, T2: 20, mat3: 'no', m3: 0, T3: 20, mat4: 'no', m4: 0, T4: 20 }]
+    ]
+  },
+  cool: {
+    name: 'Enfriamiento (ley de Newton)',
+    hint: 'La rapidez con que baja la temperatura es proporcional a la diferencia con el ambiente: dT/dt = −k·(T − Tₛ). Resulta una exponencial; k es mayor si la superficie es mayor.',
+    fields: [F('T0', 'Temperatura inicial', '°C', -273), F('Ts', 'Temperatura del ambiente <span class="nt">Tₛ</span>', '°C', -273), F('k1', 'k de la curva 1 (roja)', '1/min', 1e-9), F('k2', 'k de la curva 2 (azul)', '1/min', 1e-9), F('tmax', 'Tiempo mostrado', 'min', 1e-9), F('tq', 'Consultar en <span class="nt">t</span>', 'min', 0)],
+    ex: [
+      ['Como la Fig. 7.8: líquido de 40 °C en un ambiente de 10 °C', { T0: 40, Ts: 10, k1: 0.25, k2: 0.1, tmax: 20, tq: 5 }],
+      ['Una taza de té: de 90 °C a un ambiente de 20 °C', { T0: 90, Ts: 20, k1: 0.06, k2: 0.03, tmax: 60, tq: 20 }],
+      ['Mismo líquido tapado (k menor) y destapado', { T0: 80, Ts: 20, k1: 0.12, k2: 0.04, tmax: 40, tq: 10 }]
+    ]
+  }
+};
+const st = { sc: 'cal', par: {} };
+for (const k in MD) st.par[k] = JSON.parse(JSON.stringify(MD[k].ex[0][1]));
+let R = null;
+
+/* =====================================================================
+   CÁLCULO Y RESULTADOS
+   ===================================================================== */
+const fT = s => s >= 120 ? U(fmtS(s / 60), 'min') : U(fmtS(s), 's');
+function solve() {
+  const p = st.par[st.sc];
+  R = st.sc === 'cal' ? heating(p) : st.sc === 'mix' ? mixing(p) : { Tq: cooling(p, p.k1, p.tq), Tq2: cooling(p, p.k2, p.tq) };
+  return R;
+}
+function results() {
+  const p = st.par[st.sc], r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'cal') {
+    o.rows.push(row('Energía total', fmtS(r.Qt / 1000), 'kJ', true), row('Tiempo total', fmtS(r.tot) , 's'), row(`T en t = ${fmtS(r.tq)} s`, fmtS(r.Tat(r.tq)), '°C', true));
+    for (const e of r.seg) {
+      const isT = e.k === 'fus' || e.k === 'ebu';
+      o.rows2.push(row(isT ? `Cambio de estado: ${e.name}` : `Calentar el ${e.name}`, fmtS(e.Q / 1000), 'kJ'), row('Duración', fmtS(e.t1 - e.t0), 's'));
+      o.means.push(isT ? `<p><b>${e.name[0].toUpperCase() + e.name.slice(1)}:</b> Q = m·L = ${fmtS(p.m / 1000)} · ${fmtS(e.L / 1000)}·10³ = <b>${fmtS(e.Q)} J</b> → t = Q/P = ${fmtS(e.t1 - e.t0)} s (la temperatura no cambia)</p>`
+        : `<p><b>Calentar el ${e.name}:</b> Q = (m·c${p.C ? ' + m·c recipiente' : ''})·ΔT = (${fmtS(p.m / 1000)}·${fmtS(e.c)}${p.C ? ' + ' + fmtS(p.C) : ''})·${fmtS(e.Tb - e.Ta)} = <b>${fmtS(e.Q)} J</b> → t = ${fmtS(e.t1 - e.t0)} s</p>`);
+    }
+    o.means.push(`<p class="note">Con potencia constante, la energía recibida es Q = P·t: por eso el eje del tiempo es también el de la energía. Las mesetas son largas cuando L es grande.</p>`);
+  } else if (st.sc === 'mix') {
+    o.rows.push(row('Temperatura final', fmtS(r.T), '°C', true), row('Σ Q (balance)', Math.abs(r.B.reduce((s, b) => s + b.Q, 0)) < 1e-6 * Math.max(...r.B.map(b => Math.abs(b.Q)), 1) ? '0' : fmtS(r.B.reduce((s, b) => s + b.Q, 0)), 'J'));
+    o.rows2 = r.B.map(b => row(`${b.name} ${fmtS(b.m * 1000)} g`, (b.Q >= 0 ? '+' : '') + fmtS(b.Q), 'J', false));
+    o.status = r.status; o.cls = r.status ? 'ok' : '';
+    o.means.push('<p>La energía total no cambia: <b>Σ Q = 0</b> (lo que pierden unos lo ganan otros).</p>');
+    o.means.push('<p>Cada tramo de agua cuenta: hielo → 0 °C (m·c·ΔT), fusión (m·L<sub>f</sub> = ' + fmtS(LF / 1000) + ' kJ/kg), agua → 100 °C, vaporización (m·L<sub>v</sub> = ' + fmtS(LV / 1000) + ' kJ/kg) y vapor.</p>');
+    o.means.push('<p class="note">Datos de agua: c(hielo) = 2100, c(agua) = 4200 y c(vapor) = 2000 J/(kg·K). Sin pérdidas al ambiente: en la realidad el equilibrio queda algo más frío y el c que se obtiene es algo mayor.</p>');
+  } else {
+    const t12 = k => Math.LN2 / k;
+    o.rows.push(row('Temperatura en t, curva 1', fmtS(r.Tq), '°C', true), row('Temperatura en t, curva 2', fmtS(r.Tq2), '°C'));
+    o.rows2.push(row('Tiempo para perder la mitad de (T − Tₛ), curva 1', fmtS(t12(p.k1)), 'min'), row('El mismo, curva 2', fmtS(t12(p.k2)), 'min'), row('Ritmo inicial, curva 1', fmtS(-p.k1 * (p.T0 - p.Ts)), '°C/min'), row('Ritmo inicial, curva 2', fmtS(-p.k2 * (p.T0 - p.Ts)), '°C/min'));
+    o.means.push(`<p>T(t) = Tₛ + (T₀ − Tₛ)·e<sup>−k·t</sup>. Cada <b>t½ = ln 2 / k</b> la diferencia con el ambiente se reduce a la mitad.</p>`);
+    o.means.push(`<p>En la gráfica de arriba se ve que el ritmo dT/dt es una recta en función de T − Tₛ: su pendiente es −k.</p>`);
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+const fmtAx = v => fmtS(v);
+function drawTop() {
+  const r = R, c = $('c0');
+  if (!r || r.err) { prep(c, () => 20); return; }
+  if (st.sc === 'cal') {
+    const { x, w, h } = prep(c, () => 104), mu = tok('--muted'), ink = tok('--ink'), L = 10, Rr = w - 10, y = 34, bh = 26;
+    label(x, 'Reparto de la energía recibida (el ancho es proporcional a Q o al tiempo)', 8, 14, mu, 'left', 10);
+    for (const e of r.seg) {
+      const x0 = L + (e.t0 / r.tot) * (Rr - L), x1 = L + (e.t1 / r.tot) * (Rr - L);
+      x.fillStyle = tok(e.col); x.globalAlpha = 0.9; x.fillRect(x0, y, Math.max(1, x1 - x0 - 1.5), bh); x.globalAlpha = 1;
+      const nm = e.name, tw = (x.font = mono(10, 700), x.measureText(nm).width), val = fmtS(e.Q / 1000) + ' kJ', tv = x.measureText(val).width;
+      if (x1 - x0 > tw + 6) { x.font = mono(10, 700); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(nm, (x0 + x1) / 2, y + bh / 2 + 4); }
+      if (x1 - x0 > tv + 6) label(x, val, (x0 + x1) / 2, y + bh + 16, tok(e.col), 'center', 10);
+    }
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Si un tramo es muy estrecho, su valor está en «Resultados».', 8, h - 4);
+  } else if (st.sc === 'cool') {
+    const p = st.par.cool, X = Math.max(1e-9, p.T0 - p.Ts), rate = k => -k * X, ym = Math.max(p.k1, p.k2) * X * 1.1;
+    plot(c, { title: 'Ritmo de enfriamiento según la diferencia con el ambiente', xl: 'T − Tₛ (°C)', yl: 'dT/dt (°C/min)', xmax: X * 1.05, ymin: -ym, ymax: ym * 0.22, leg: [['curva 1', '--A'], ['curva 2', '--B']],
+      series: [{ c: '--A', pts: [[0, 0], [X, rate(p.k1)]] }, { c: '--B', pts: [[0, 0], [X, rate(p.k2)]] }] });
+  } else drawMix1();
+}
+function drawMix1() {
+  const r = R, c = $('c0'); if (r.err) { prep(c, () => 20); return; }
+  const rows = r.B.length, rh = 34, { x, w, h } = prep(c, () => 46 + rows * rh), mu = tok('--muted'), ln = tok('--line'), ink = tok('--ink'), Lx = 120, Rx = w - 14;
+  const all = r.B.map(b => b.T0).concat(r.T); let lo = Math.min(...all), hi = Math.max(...all); const pad = Math.max(8, (hi - lo) * 0.12); lo -= pad; hi += pad;
+  const px = v => Lx + (v - lo) / (hi - lo) * (Rx - Lx), top = 30;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Temperatura inicial → final', 8, 14);
+  const sv = nice(hi - lo); x.textAlign = 'center';
+  for (let v = Math.ceil(lo / sv) * sv; v <= hi; v += sv) { x.strokeStyle = ln; x.lineWidth = 1; x.beginPath(); x.moveTo(px(v), top); x.lineTo(px(v), h - 16); x.stroke(); x.fillStyle = mu; x.fillText(fmtS(v), px(v), h - 4); }
+  x.strokeStyle = tok('--meet'); x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(px(r.T), top); x.lineTo(px(r.T), h - 16); x.stroke(); x.setLineDash([]);
+  r.B.forEach((b, i) => {
+    const y = top + 16 + i * rh, col = b.Q >= 0 ? tok('--B') : tok('--A'), nm = `${b.name.replace(' líquida', '').replace(' de agua', '')} ${fmtS(b.m * 1000)} g`;
+    x.font = mono(11, 600); x.fillStyle = ink; x.textAlign = 'left'; let t = nm; while (x.measureText(t).width > Lx - 12 && t.length > 4) t = t.slice(0, -2); x.fillText(t === nm ? t : t + '…', 8, y + 4);
+    arrow(x, px(b.T0), y, px(r.T) + (px(r.T) > px(b.T0) ? -2 : 2), y, col, 3);
+    x.fillStyle = col; x.beginPath(); x.arc(px(b.T0), y, 5, 0, 7); x.fill(); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.stroke();
+    label(x, fmtS(b.T0), px(b.T0), y - 9, col, 'center', 10);
+  });
+  label(x, 'T final = ' + fmtS(r.T) + ' °C', px(r.T), top - 4, tok('--meet'), 'center', 11);
+}
+function drawMain() {
+  const r = R, c = $('c1'), p = st.par[st.sc];
+  if (!r || r.err) { prep(c, () => 20); return; }
+  if (st.sc === 'cal') {
+    const unit = r.tot >= 300 ? 60 : 1, T0 = p.T0, Te = p.Te, span = Te - T0, mk = r.tq ? [{ x: r.tq / unit, y: r.Tat(r.tq), c: '--ink', t: fmtS(r.Tat(r.tq)) + ' °C' }] : [];
+    const hl = [];
+    plot(c, { title: 'Temperatura frente al tiempo', xl: unit === 60 ? 't (min)' : 't (s)', yl: 'T (°C)', xmax: r.tot / unit, ymin: Math.min(T0, Te) - span * 0.05, ymax: Math.max(T0, Te) + span * 0.08,
+      series: r.seg.map(e => ({ c: e.col, pts: [[e.t0 / unit, e.Ta], [e.t1 / unit, e.Tb]] })), mk, hl });
+  } else if (st.sc === 'cool') {
+    const ts = [], A = [], B = []; const N = 60; for (let i = 0; i <= N; i++) { const t = p.tmax * i / N; A.push([t, cooling(p, p.k1, t)]); B.push([t, cooling(p, p.k2, t)]); }
+    const lo = Math.min(p.T0, p.Ts), hi = Math.max(p.T0, p.Ts), sp = hi - lo;
+    plot(c, { title: 'Temperatura frente al tiempo', xl: 't (min)', yl: 'T (°C)', xmax: p.tmax, ymin: lo - sp * 0.05, ymax: hi + sp * 0.08, leg: [['curva 1', '--A'], ['curva 2', '--B']],
+      series: [{ c: '--A', pts: A }, { c: '--B', pts: B }], hl: [{ y: p.Ts, c: '--muted', t: 'ambiente Tₛ' }], mk: p.tq <= p.tmax ? [{ x: p.tq, y: cooling(p, p.k1, p.tq), c: '--A', t: fmtS(cooling(p, p.k1, p.tq)) }, { x: p.tq, y: cooling(p, p.k2, p.tq), c: '--B', t: fmtS(cooling(p, p.k2, p.tq)) }] : [] });
+  } else drawMix2();
+}
+function drawMix2() {
+  const r = R, c = $('c1'), rows = r.B.length, rh = 30, { x, w, h } = prep(c, () => 56 + rows * rh), mu = tok('--muted'), ink = tok('--ink'), Lx = 8, mid = w / 2, hw = (w - 24) / 2;
+  const mx = Math.max(...r.B.map(b => Math.abs(b.Q)), 1), sc = hw * 0.55 / mx, top = 34;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Energía ganada (+, azul) y perdida (−, naranja)', 8, 14);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(mid, top - 6); x.lineTo(mid, top + rows * rh); x.stroke();
+  r.B.forEach((b, i) => {
+    const y = top + i * rh + 2, wv = b.Q * sc, col = b.Q >= 0 ? tok('--B') : tok('--A');
+    x.fillStyle = col; x.fillRect(Math.min(mid, mid + wv), y, Math.max(1, Math.abs(wv)), 18);
+    const t = (b.Q >= 0 ? '+' : '') + fmtS(b.Q) + ' J', right = b.Q >= 0;
+    label(x, t, right ? mid + wv + 5 : mid + wv - 5, y + 13, col, right ? 'left' : 'right', 11);
+  });
+  const Qs = r.B.reduce((s, b) => s + b.Q, 0), gain = r.B.filter(b => b.Q > 0).reduce((s, b) => s + b.Q, 0);
+  label(x, `Ganada ${fmtS(gain)} J  =  perdida ${fmtS(gain - Qs)} J`, mid, h - 10, tok('--meet'), 'center', 11);
+}
+function redraw() { drawTop(); drawMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = st.par[st.sc]; let html = '';
+  for (const fd of md.fields) {
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.sel}"><span>${fd.lab}</span></label><select id="f_${fd.sel}">${fd.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else if (fd.c) { if (p['mat' + fd.c] === 'otro') html += `<div class="field full"><label for="f_c${fd.c}"><span>c del cuerpo ${fd.c}</span><span class="u">J/(kg·K)</span></label><input type="text" id="f_c${fd.c}" inputmode="decimal" autocomplete="off"></div>`; }
+    else html += `<div class="field${fd.u ? '' : ' full'}"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  const bind = (id, min, max, rng) => {
+    const el = $('f_' + id); if (!el) return;
+    el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= min) || (max != null && v > max)) { el.style.borderColor = 'var(--A)'; return; } p[id] = v; update(el); };
+  };
+  for (const fd of md.fields) {
+    if (fd.sel) { const el = $('f_' + fd.sel); el.onchange = e => { const i = fd.sel.slice(3), id = e.target.value; p[fd.sel] = id; const T = 'T' + i; if (id === 'hielo' && p[T] > 0) p[T] = 0; if (id === 'vapor' && p[T] < 100) p[T] = 100; if (id === 'agua') p[T] = clamp(p[T], 0, 100); if (id === 'otro' && !(p['c' + i] > 0)) p['c' + i] = 500; buildFields(); update(); }; }
+    else if (fd.c) bind('c' + fd.c, 1e-9);
+    else {
+      let mn = fd.min, mx = fd.max;
+      const sel = /^T(\d)$/.exec(fd.id); if (sel) { const id = p['mat' + sel[1]]; if (id === 'hielo') mx = 0; else if (id === 'agua') { mn = 0; mx = 100; } else if (id === 'vapor') mn = 100; }
+      bind(fd.id, mn, mx);
+    }
+  }
+  $('hint').textContent = md.hint;
+}
+function syncFields(skip) {
+  const md = MD[st.sc], p = st.par[st.sc];
+  for (const fd of md.fields) {
+    const id = fd.sel || (fd.c ? 'c' + fd.c : fd.id), el = $('f_' + id); if (!el || el === skip) continue;
+    el.value = fd.sel ? p[fd.sel] : plain(p[id]);
+  }
+}
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results();
+  $('res').innerHTML = o.rows.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('res2').innerHTML = o.rows2.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('sub2').hidden = !o.rows2.length;
+  $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = JSON.parse(JSON.stringify(MD[st.sc].ex[+i][1])); buildFields(); update(); e.target.value = ''; };
+
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+
+buildFields(); update();
+</script>
+</body>
+</html>
