@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Transferencia de calor y radiación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Energía térmica</div>
+    <h1>Transferencia de calor y radiación</h1>
+    <p>Tres formas de que la energía térmica viaje de un sitio a otro. Aquí: la conducción a través de paredes, la radiación del cuerpo negro (Stefan–Boltzmann y Wien) y su aplicación a las estrellas (luminosidad y brillo aparente).</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica principal"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   CONSTANTES Y FÍSICA
+   ===================================================================== */
+const SIG = 5.67e-8, WIEN = 2.90e-3, HP = 6.626e-34, CL = 2.998e8, KB = 1.381e-23, LY = 9.46e15;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const planck = (lam, T) => { const a = HP * CL / (lam * KB * T); return a > 600 ? 0 : 2 * Math.PI * HP * CL * CL / Math.pow(lam, 5) / (Math.exp(a) - 1); };
+const region = l => l < 380e-9 ? 'ultravioleta' : l <= 750e-9 ? 'visible' : 'infrarrojo';
+const fLam = l => l < 1e-6 ? U(fmtS(l * 1e9), 'nm') : U(fmtS(l * 1e6), 'µm');
+const tempColor = T => T < 700 ? '#6b7280' : tempColorBB(T);
+const tempColorBB = T => {   // aproximación del color de un cuerpo negro (Tanner Helland)
+  const t = clamp(T, 1000, 40000) / 100; let r, g, b;
+  r = t <= 66 ? 255 : clamp(329.7 * Math.pow(t - 60, -0.1332), 0, 255);
+  g = t <= 66 ? clamp(99.47 * Math.log(t) - 161.1, 0, 255) : clamp(288.1 * Math.pow(t - 60, -0.0755), 0, 255);
+  b = t >= 66 ? 255 : t <= 19 ? 0 : clamp(138.5 * Math.log(t - 10) - 305.04, 0, 255);
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+};
+
+/* ---------- Conducción ---------- */
+function conduction(p) {
+  const n = +p.nl, A = p.A, L = [], Rr = [];
+  if (p.Th === p.Tc) return { err: 'Las dos temperaturas son iguales: no hay transferencia.' };
+  for (let i = 1; i <= n; i++) { L.push(p['L' + i] / 100); Rr.push(L[i - 1] / (p['k' + i] * A)); }
+  const Rt = Rr.reduce((s, e) => s + e, 0), P = (p.Th - p.Tc) / Rt, T = [p.Th];
+  for (let i = 0; i < n; i++) T.push(T[i] - P * Rr[i]);
+  return { n, L, Rr, Rt, P, T, t: p.Q / Math.abs(P) };
+}
+
+/* ---------- Cuerpo negro ---------- */
+const toK = (v, u) => u === 'C' ? v + 273.15 : v;
+function blackbody(p) {
+  const T = [toK(p.T1, p.tu), toK(p.T2, p.tu)];
+  if (!(T[0] > 0 && T[1] > 0)) return { err: 'La temperatura absoluta debe ser positiva.' };
+  const lm = T.map(t => WIEN / t), I = T.map(t => SIG * Math.pow(t, 4)), Pw = [I[0] * p.A1, I[1] * p.A2];
+  return { T, lm, I, Pw };
+}
+
+/* ---------- Estrellas ---------- */
+const STM = { RTd: ['R, T y d', ['R', 'T', 'd']], LTd: ['L, T y d', ['L', 'T', 'd']], Ld: ['L y d', ['L', 'd']], bd: ['b y d', ['b', 'd']], bL: ['b y L', ['b', 'L']] };
+function stars(p) {
+  const Rsun = Math.sqrt(p.Lsun / (4 * Math.PI * SIG * Math.pow(p.Tsun, 4))), dk = p.du === 'al' ? LY : 1, out = {};
+  for (const X of ['A', 'B']) {
+    const m = p['s' + X], s = { X, m, R: null, T: null, L: null, b: null, d: null };
+    if (m === 'RTd') { s.R = p['R' + X] * Rsun; s.T = p['T' + X]; s.d = p['d' + X] * dk; s.L = 4 * Math.PI * s.R * s.R * SIG * Math.pow(s.T, 4); s.b = s.L / (4 * Math.PI * s.d * s.d); }
+    else if (m === 'LTd') { s.L = p['L' + X]; s.T = p['T' + X]; s.d = p['d' + X] * dk; s.R = Math.sqrt(s.L / (4 * Math.PI * SIG * Math.pow(s.T, 4))); s.b = s.L / (4 * Math.PI * s.d * s.d); }
+    else if (m === 'Ld') { s.L = p['L' + X]; s.d = p['d' + X] * dk; s.b = s.L / (4 * Math.PI * s.d * s.d); }
+    else if (m === 'bd') { s.b = p['b' + X]; s.d = p['d' + X] * dk; s.L = s.b * 4 * Math.PI * s.d * s.d; }
+    else { s.b = p['b' + X]; s.L = p['L' + X]; s.d = Math.sqrt(s.L / (4 * Math.PI * s.b)); }
+    out[X] = s;
+  }
+  out.Rsun = Rsun; out.dk = dk; return out;
+}
+
+/* =====================================================================
+   DEFINICIÓN DE MODOS
+   ===================================================================== */
+const layerFields = () => { const a = []; for (let i = 1; i <= 3; i++) a.push(F('k' + i, `k de la capa ${i}`, 'W/(m·K)', 1e-9, null, p => +p.nl >= i), F('L' + i, `Espesor de la capa ${i}`, 'cm', 1e-9, null, p => +p.nl >= i)); return a; };
+const starFields = () => { const a = [], H = { R: ['Radio', 'R☉', 1e-9], T: ['Temperatura', 'K', 1], L: ['Luminosidad', 'W', 1e-9], b: ['Brillo aparente', 'W/m²', 1e-30], d: ['Distancia', '', 1e-9] };
+  for (const X of ['A', 'B']) { a.push(SEL('s' + X, `Estrella ${X}: datos que se conocen`, Object.keys(STM).map(k => [k, STM[k][0]]))); for (const q of ['R', 'T', 'L', 'b', 'd']) a.push(F(q + X, `${H[q][0]} ${X}`, H[q][1], H[q][2], null, p => STM[p['s' + X]][1].includes(q))); }
+  return a; };
+const MD = {
+  cond: {
+    name: 'Conducción: pared de una o varias capas',
+    hint: 'La potencia que atraviesa la pared es P = k·A·ΔT/L. Con varias capas en serie pasa la misma potencia por todas; lo que cambia en cada una es la caída de temperatura.',
+    fields: [SEL('nl', 'Número de capas', [['1', '1 capa'], ['2', '2 capas'], ['3', '3 capas']]), F('A', 'Área <span class="nt">A</span>', 'm²', 1e-12), F('Th', 'Temperatura caliente', '°C', -273), F('Tc', 'Temperatura fría', '°C', -273), ...layerFields(), F('Q', 'Energía a transferir <span class="nt">Q</span>', 'J', 0)],
+    ex: [
+      ['Ej. 7.6: dos varillas, una con k y otra con 3k (100 °C y 0 °C)', { nl: '2', A: 0.0005, Th: 100, Tc: 0, k1: 1, L1: 20, k2: 3, L2: 20, k3: 1, L3: 10, Q: 100 }],
+      ['Pregunta 32: tubos X (k) e Y (2k) entre 80 °C y 20 °C', { nl: '2', A: 0.001, Th: 80, Tc: 20, k1: 1, L1: 30, k2: 2, L2: 30, k3: 1, L3: 10, Q: 100 }],
+      ['Pregunta 33: pared de 12 m² y 0,20 m, de 24 °C a −5 °C', { nl: '1', A: 12, Th: 24, Tc: -5, k1: 0.15, L1: 20, k2: 1, L2: 10, k3: 1, L3: 10, Q: 100 }],
+      ['Pregunta 34: varilla metálica entre hielo y agua hirviendo (funde 1 g de hielo)', { nl: '1', A: 3.1416e-4, Th: 100, Tc: 0, k1: 350, L1: 25, k2: 1, L2: 10, k3: 1, L3: 10, Q: 334 }],
+      ['Doble acristalamiento: vidrio, aire, vidrio', { nl: '3', A: 1, Th: 20, Tc: 0, k1: 1, L1: 0.4, k2: 0.025, L2: 1.2, k3: 1, L3: 0.4, Q: 3600 }]
+    ]
+  },
+  bb: {
+    name: 'Cuerpo negro: Stefan–Boltzmann y Wien',
+    hint: 'Todo cuerpo emite radiación electromagnética según su temperatura: la potencia por unidad de área es σT⁴ y la longitud de onda del máximo es λ = 2,90·10⁻³ / T. Se comparan dos cuerpos.',
+    fields: [SEL('tu', 'Unidad de temperatura', [['K', 'kelvin (K)'], ['C', 'grados Celsius (°C)']]), F('T1', 'Temperatura del cuerpo 1', '', -273.15), F('T2', 'Temperatura del cuerpo 2', '', -273.15), F('A1', 'Área del cuerpo 1', 'm²', 1e-12), F('A2', 'Área del cuerpo 2', 'm²', 1e-12),
+      SEL('rep', 'Representación del espectro', [['real', 'Intensidad real B'], ['norm', 'Normalizada: solo la forma']]), F('lq', 'Conocida la λ del máximo, calcular T <span class="nt">(0 = no)</span>', 'nm', 0)],
+    ex: [
+      ['Fig. 7.13: el mismo cuerpo a 273 K y a 350 K', { tu: 'K', T1: 273, T2: 350, A1: 1, A2: 1, rep: 'real', lq: 0 }],
+      ['Ej. 7.7: cuerpo humano (37 °C) y superficie terrestre (15 °C)', { tu: 'C', T1: 37, T2: 15, A1: 1.8, A2: 1, rep: 'norm', lq: 0 }],
+      ['Ej. 7.7 y el Sol: 5800 K frente a 288 K', { tu: 'K', T1: 5800, T2: 288, A1: 1, A2: 1, rep: 'norm', lq: 0 }],
+      ['Ej. 7.8: de 100 °C a 200 °C (factor 2,59)', { tu: 'C', T1: 100, T2: 200, A1: 1, A2: 1, rep: 'real', lq: 0 }],
+      ['Pregunta 35: 900 K frente a 300 K', { tu: 'K', T1: 900, T2: 300, A1: 1, A2: 1, rep: 'real', lq: 0 }],
+      ['Pregunta 37: un astro con el máximo en 410 nm', { tu: 'K', T1: 7000, T2: 3000, A1: 1, A2: 1, rep: 'norm', lq: 410 }],
+      ['Pregunta 39: se duplican a la vez el área y la T', { tu: 'K', T1: 300, T2: 600, A1: 1, A2: 2, rep: 'real', lq: 0 }]
+    ]
+  },
+  star: {
+    name: 'Estrellas: luminosidad y brillo aparente',
+    hint: 'L = σ·4πR²·T⁴ es la potencia total que emite la estrella. El brillo aparente b = L / 4πd² es la que llega a cada m² de nuestro detector. Elige qué datos tienes de cada una.',
+    fields: [SEL('du', 'Unidad de distancia', [['m', 'metros'], ['al', 'años luz']]), F('Tsun', 'Temperatura del Sol (referencia)', 'K', 1), F('Lsun', 'Luminosidad del Sol (referencia)', 'W', 1e-9), ...starFields()],
+    ex: [
+      ['Ej. 7.9: de b y L obtener la distancia (3,5·10¹⁷ m)', { du: 'm', Tsun: 5800, Lsun: 3.9e26, sA: 'bL', RA: 1, TA: 5800, LA: 5.1e28, bA: 3.4e-8, dA: 10, sB: 'RTd', RB: 1, TB: 5800, LB: 3.9e26, bB: 1e-8, dB: 1.5e11 }],
+      ['Ej. 7.10: A con el triple de radio y el doble de T que B; mismo brillo', { du: 'al', Tsun: 5800, Lsun: 3.9e26, sA: 'RTd', RA: 3, TA: 10000, LA: 1, bA: 1, dA: 120, sB: 'RTd', RB: 1, TB: 5000, LB: 1, bB: 1, dB: 10 }],
+      ['Ej. 7.11: b = 6,4·10⁻⁸ W/m² a 15 años luz (L = 1,6·10²⁸ W)', { du: 'al', Tsun: 5800, Lsun: 3.9e26, sA: 'bd', RA: 1, TA: 5800, LA: 1, bA: 6.4e-8, dA: 15, sB: 'RTd', RB: 1, TB: 5800, LB: 1, bB: 1, dB: 1.58e-5 }],
+      ['Ej. 7.12: T mitad y L 400 veces la del Sol → R = 80 R☉', { du: 'al', Tsun: 5800, Lsun: 3.9e26, sA: 'LTd', RA: 1, TA: 2900, LA: 1.56e29, bA: 1, dA: 100, sB: 'RTd', RB: 1, TB: 5800, LB: 1, bB: 1, dB: 100 }],
+      ['Pregunta 48: A el cuádruple de T que B y mismo tamaño', { du: 'al', Tsun: 5800, Lsun: 3.9e26, sA: 'RTd', RA: 2, TA: 20000, LA: 1, bA: 1, dA: 160, sB: 'RTd', RB: 2, TB: 5000, LB: 1, bB: 1, dB: 10 }],
+      ['Pregunta 51a: radio de una estrella con L y T dadas (Sol a 6000 K)', { du: 'al', Tsun: 6000, Lsun: 3.9e26, sA: 'LTd', RA: 1, TA: 4000, LA: 5.2e28, bA: 1, dA: 100, sB: 'RTd', RB: 1, TB: 6000, LB: 1, bB: 1, dB: 100 }]
+    ]
+  }
+};
+const st = { sc: 'cond', par: {} };
+for (const k in MD) st.par[k] = JSON.parse(JSON.stringify(MD[k].ex[0][1]));
+let R = null;
+
+/* =====================================================================
+   RESULTADOS
+   ===================================================================== */
+const rowsFor = (s, n) => { const o = [];
+  if (s.R != null) o.push(row(`${n} · radio`, fmtS(s.R / R.Rsun), 'R☉')); if (s.T != null) o.push(row(`${n} · temperatura`, fmtS(s.T), 'K'));
+  o.push(row(`${n} · luminosidad L`, fmtS(s.L), 'W', true), row(`${n} · brillo b`, fmtS(s.b), 'W/m²', true), row(`${n} · distancia`, fmtS(s.d), 'm'), row('', fmtS(s.d / LY), 'años luz')); return o; };
+function solve() {
+  const p = st.par[st.sc];
+  R = st.sc === 'cond' ? conduction(p) : st.sc === 'bb' ? blackbody(p) : stars(p);
+  return R;
+}
+function results() {
+  const p = st.par[st.sc], r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'cond') {
+    o.rows.push(row('Potencia transferida', fmtS(Math.abs(r.P)), 'W', true), row('Resistencia térmica total', fmtS(r.Rt), 'K/W'), row(`Tiempo para pasar Q = ${fmtS(p.Q)} J`, fmtS(r.t), 's'));
+    for (let i = 0; i < r.n; i++) o.rows2.push(row(`Capa ${i + 1}: caída de T`, fmtS(r.T[i] - r.T[i + 1]), '°C'), row(`Capa ${i + 1}: gradiente`, fmtS((r.T[i] - r.T[i + 1]) / (r.L[i] * 100)), '°C/cm'));
+    for (let i = 1; i < r.n; i++) o.rows2.push(row(`Temperatura en la unión ${i}-${i + 1}`, fmtS(r.T[i]), '°C', true));
+    o.means.push(`<p>Cada capa deja pasar la misma potencia: <b>P = k·A·ΔT/L</b>. Con R = L/(k·A) las resistencias se suman: R<sub>total</sub> = ${r.Rr.map(fmtS).join(' + ')} = <b>${fmtS(r.Rt)} K/W</b>.</p>`);
+    o.means.push(`<p>P = (T<sub>caliente</sub> − T<sub>fría</sub>)/R<sub>total</sub> = ${fmtS(p.Th - p.Tc)} / ${fmtS(r.Rt)} = <b>${fmtS(Math.abs(r.P))} W</b>.</p>`);
+    if (r.n > 1) o.means.push('<p>La capa con mayor resistencia (menos k o más espesor) es la que soporta la mayor caída de temperatura.</p>');
+    o.means.push('<p class="note">Orden de magnitud de k en W/(m·K): cobre ≈ 400, vidrio ≈ 1, madera ≈ 0,15, aire ≈ 0,025.</p>');
+  } else if (st.sc === 'bb') {
+    const f = (v, u) => U(fmtS(v), u);
+    o.rows.push(row('λ del máximo, cuerpo 1', fLam(r.lm[0]).replace(/^(.*)$/, '$1'), '', true), row('Cuerpo 1: región', region(r.lm[0])), row('Cuerpo 1: σT⁴', fmtS(r.I[0]), 'W/m²'),
+      row('λ del máximo, cuerpo 2', fLam(r.lm[1]), '', true), row('Cuerpo 2: región', region(r.lm[1])), row('Cuerpo 2: σT⁴', fmtS(r.I[1]), 'W/m²'));
+    o.rows2.push(row('Potencia cuerpo 1: σ·A·T⁴', fmtS(r.Pw[0]), 'W'), row('Potencia cuerpo 2', fmtS(r.Pw[1]), 'W'), row('Potencia 2 / potencia 1', fmtS(r.Pw[1] / r.Pw[0]), '', true), row('Intensidad 2 / intensidad 1', fmtS(r.I[1] / r.I[0]), ''));
+    if (p.lq > 0) { const Tq = WIEN / (p.lq * 1e-9); o.status = `Con λ máx = ${fmtS(p.lq)} nm: T = 2,90·10⁻³ / λ = ${fmtS(Tq)} K (${fmtS(Tq - 273.15)} °C) → ${region(p.lq * 1e-9)}.`; o.cls = 'ok'; }
+    o.means.push(`<p><b>Stefan–Boltzmann:</b> P/A = σT⁴ con σ = 5,67·10⁻⁸ W/(m²·K⁴), P = σ·A·T⁴. Cuerpo 1: ${fmtS(r.T[0])} K → ${fmtS(r.I[0])} W/m². Cuerpo 2: ${fmtS(r.T[1])} K → ${fmtS(r.I[1])} W/m².</p>`);
+    o.means.push(`<p><b>Wien:</b> λ<sub>máx</sub>·T = 2,90·10⁻³ K·m. Al subir T el máximo se desplaza a longitudes de onda menores y la curva sube; el área bajo ella es σT⁴.</p>`);
+    o.means.push(`<p>Si T se multiplica por ${fmtS(r.T[1] / r.T[0])}, la potencia por unidad de área se multiplica por ${fmtS(r.T[1] / r.T[0])}⁴ = ${fmtS(Math.pow(r.T[1] / r.T[0], 4))}. Usa siempre kelvin.</p>`);
+    o.means.push('<p class="note">Duplicar el área duplica la potencia, pero no cambia B (que es por unidad de área).</p>');
+  } else {
+    for (const X of ['A', 'B']) o.rows.push(...rowsFor(r[X], 'Estrella ' + X));
+    const A = r.A, B = r.B, q = (a, b) => a != null && b != null ? fmtS(a / b) : null;
+    o.rows2.push(row('L<sub>A</sub> / L<sub>B</sub>', q(A.L, B.L), '', true), row('b<sub>A</sub> / b<sub>B</sub>', q(A.b, B.b), '', true), row('d<sub>A</sub> / d<sub>B</sub>', q(A.d, B.d), ''));
+    if (A.R != null && B.R != null) o.rows2.push(row('R<sub>A</sub> / R<sub>B</sub>', q(A.R, B.R), '')); if (A.T != null && B.T != null) o.rows2.push(row('T<sub>A</sub> / T<sub>B</sub>', q(A.T, B.T), ''));
+    o.rows2.push(row('Sol de referencia: radio', fmtS(r.Rsun), 'm'));
+    o.means.push('<p><b>Luminosidad:</b> L = σ·A·T⁴ = σ·4πR²·T⁴. <b>Brillo aparente:</b> b = L/(4πd²) = σ·R²·T⁴/d².</p>');
+    o.means.push('<p>Por eso L<sub>A</sub>/L<sub>B</sub> = (R<sub>A</sub>/R<sub>B</sub>)²·(T<sub>A</sub>/T<sub>B</sub>)⁴ y, para igual brillo, d<sub>A</sub>/d<sub>B</sub> = √(L<sub>A</sub>/L<sub>B</sub>).</p>');
+    o.means.push('<p class="note">El radio del Sol se deduce de su L y su T (con los datos de referencia de arriba), para que R en R☉ cuadre con los problemas del libro.</p>');
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function drawTop() {
+  const r = R, c = $('c0'); if (!r || r.err) { prep(c, () => 20); return; }
+  if (st.sc === 'cond') {
+    const p = st.par.cond, { x, w, h } = prep(c, () => 176), mu = tok('--muted'), ink = tok('--ink'), Lx = 14, Rx = w - 14, y0 = 44, hh = 78, tot = r.L.reduce((s, e) => s + e, 0);
+    const Th = Math.max(p.Th, p.Tc), Tl = Math.min(p.Th, p.Tc), mixc = T => { const f = (T - Tl) / (Th - Tl || 1); return `rgb(${Math.round(60 + 175 * f)},${Math.round(110 + 10 * (1 - Math.abs(2 * f - 1)))},${Math.round(215 - 170 * f)})`; };
+    let xa = Lx; const gap = 2, usable = Rx - Lx - gap * (r.n - 1);
+    for (let i = 0; i < r.n; i++) {
+      const wd = r.L[i] / tot * usable; const g = x.createLinearGradient(xa, 0, xa + wd, 0); g.addColorStop(0, mixc(r.T[i])); g.addColorStop(1, mixc(r.T[i + 1]));
+      x.fillStyle = g; x.fillRect(xa, y0, wd, hh); x.strokeStyle = ink; x.lineWidth = 1.4; x.strokeRect(xa, y0, wd, hh);
+      x.font = mono(10, 700); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(`k = ${fmtS(p['k' + (i + 1)])}`, xa + wd / 2, y0 + hh / 2 - 2); x.fillText(`L = ${fmtS(p['L' + (i + 1)])} cm`, xa + wd / 2, y0 + hh / 2 + 12);
+      label(x, fmtS(r.T[i]) + ' °C', xa, y0 - 8, mixc(r.T[i]), i === 0 ? 'left' : 'center', 11); xa += wd + gap;
+    }
+    label(x, fmtS(r.T[r.n]) + ' °C', Rx, y0 - 8, mixc(r.T[r.n]), 'right', 11);
+    const dir = r.P > 0 ? 1 : -1; arrow(x, dir > 0 ? Lx + 8 : Rx - 8, y0 + hh + 22, dir > 0 ? Rx - 8 : Lx + 8, y0 + hh + 22, tok('--A'), 3);
+    label(x, 'P = ' + fmtS(Math.abs(r.P)) + ' W', w / 2, y0 + hh + 40 > h - 4 ? h - 4 : y0 + hh + 38, tok('--A'), 'center', 12);
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Pared de área A: el ancho de cada capa es proporcional a su espesor', 8, 14);
+  } else if (st.sc === 'star') {
+    const { x, w, h } = prep(c, () => 176), mu = tok('--muted'), ink = tok('--ink');
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Tamaño (en escala logarítmica) y color según su temperatura', 8, 14);
+    ['A', 'B'].forEach((X, i) => {
+      const s = r[X], cx = w * (i ? 0.75 : 0.25), cy = 96, rad = s.R != null ? 14 + 20 * Math.log10(1 + s.R / r.Rsun) : 24, col = s.T != null ? tempColor(s.T) : mu;
+      const g = x.createRadialGradient(cx, cy, rad * 0.2, cx, cy, rad * 1.5); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalAlpha = 0.35; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, rad * 1.5, 0, 7); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = col; x.beginPath(); x.arc(cx, cy, rad, 0, 7); x.fill(); x.strokeStyle = ink; x.lineWidth = 1.4; x.stroke();
+      label(x, 'Estrella ' + X, cx, 34, ink, 'center', 12);
+      label(x, (s.R != null ? 'R = ' + fmtS(s.R / r.Rsun) + ' R☉' : 'R: no se sabe') + (s.T != null ? ' · T = ' + fmtS(s.T) + ' K' : ''), cx, 166, mu, 'center', 10);
+    });
+  } else drawBB1();
+}
+function drawBB1() {
+  const r = R, c = $('c0'), p = st.par.bb, { x, w, h } = prep(c, () => 96), mu = tok('--muted'), ink = tok('--ink');
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Cuerpo negro: emisor perfecto, solo importa su T', 8, 14);
+  [0, 1].forEach(i => {
+    const cx = w * (i ? 0.75 : 0.25), col = tempColor(r.T[i]), rad = 22;
+    const g = x.createRadialGradient(cx, 56, 4, cx, 56, rad * 1.7); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 0.45; x.fillStyle = g; x.beginPath(); x.arc(cx, 56, rad * 1.7, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = col; x.beginPath(); x.arc(cx, 56, rad, 0, 7); x.fill(); x.strokeStyle = ink; x.lineWidth = 1.4; x.stroke();
+    label(x, `Cuerpo ${i + 1}: ${fmtS(r.T[i])} K`, cx, 92, i ? tok('--B') : tok('--A'), 'center', 10);
+  });
+}
+function drawMain() {
+  const r = R, c = $('c1'), p = st.par[st.sc]; if (!r || r.err) { prep(c, () => 20); return; }
+  if (st.sc === 'cond') {
+    const xs = [0]; r.L.forEach(l => xs.push(xs[xs.length - 1] + l * 100)); const tot = xs[xs.length - 1], lo = Math.min(p.Th, p.Tc), hi = Math.max(p.Th, p.Tc), sp = hi - lo;
+    plot(c, { title: 'Temperatura dentro de la pared', xl: 'posición x (cm)', yl: 'T (°C)', xmax: tot, ymin: lo - sp * 0.08, ymax: hi + sp * 0.1,
+      series: [{ c: '--A', pts: xs.map((xx, i) => [xx, r.T[i]]) }], mk: xs.map((xx, i) => ({ x: xx, y: r.T[i], c: '--ink', t: fmtS(r.T[i]) })), vl: xs.slice(1, -1).map(xx => ({ x: xx, c: '--muted' })) });
+  } else if (st.sc === 'bb') drawSpec(); else drawRatios();
+}
+function drawSpec() {
+  const r = R, c = $('c1'), p = st.par.bb, norm = p.rep === 'norm', lmax = Math.max(r.lm[0], r.lm[1]), xmax = lmax * 4, um = lmax >= 1e-6, k = um ? 1e6 : 1e9;
+  const N = 220, pk = T => planck(WIEN / T, T), cur = i => { const a = []; for (let j = 0; j <= N; j++) { const l = xmax * j / N; a.push([l * k, l === 0 ? 0 : planck(l, r.T[i]) / (norm ? pk(r.T[i]) : 1)]); } return a; };
+  const cs = [cur(0), cur(1)], ymaxR = Math.max(...cs.flat().map(q => q[1])), e = norm ? 0 : Math.floor(Math.log10(ymaxR)), sc = Math.pow(10, e);
+  const series = cs.map((a, i) => ({ c: i ? '--B' : '--A', pts: a.map(q => [q[0], q[1] / sc]) }));
+  const near = Math.abs(r.lm[0] - r.lm[1]) < 0.12 * xmax;
+  const mk = [0, 1].map(i => ({ x: r.lm[i] * k, y: pk(r.T[i]) / (norm ? pk(r.T[i]) : 1) / sc, c: i ? '--B' : '--A', t: near ? '' : (um ? fmtS(r.lm[i] * 1e6) : fmtS(r.lm[i] * 1e9)) + (um ? ' µm' : ' nm') }));
+  plot(c, { title: 'Espectro del cuerpo negro', xl: um ? 'longitud de onda (µm)' : 'longitud de onda (nm)', yl: norm ? 'B / B máx' : `B (×10${e === 0 ? '⁰' : String(e).split('').map(ch => SUP[ch] || ch).join('')} W/m³)`, xmax: xmax * k, ymin: 0, ymax: ymaxR / sc * 1.28, series, mk, leg: [['cuerpo 1', '--A'], ['cuerpo 2', '--B']] });
+  const w = c.clientWidth, h = parseFloat(c.style.height), x = c.getContext('2d'), L = 48, Rr = w - 12, B = h - 30, px = v => L + v / (xmax) * (Rr - L), a = 380e-9, b = 750e-9;
+  if (a < xmax) { const g = x.createLinearGradient(px(a), 0, px(Math.min(b, xmax)), 0); ['#7a00d6', '#2a3bff', '#00b6ff', '#00c853', '#ffe600', '#ff8c00', '#ff1f1f'].forEach((cc, i, A) => g.addColorStop(i / (A.length - 1), cc)); x.globalAlpha = 0.9; x.fillStyle = g; x.fillRect(px(a), B - 7, Math.max(2, px(Math.min(b, xmax)) - px(a)), 7); x.globalAlpha = 1; if (px(b) - px(a) > 40) label(x, 'visible', (px(a) + px(Math.min(b, xmax))) / 2, B - 11, tok('--muted'), 'center', 9); }
+}
+function drawRatios() {
+  const r = R, c = $('c1'), A = r.A, B = r.B, items = [['R', 'Radio R', A.R, B.R], ['T', 'Temperatura T', A.T, B.T], ['L', 'Luminosidad L', A.L, B.L], ['d', 'Distancia d', A.d, B.d], ['b', 'Brillo aparente b', A.b, B.b]].filter(i => i[2] != null && i[3] != null);
+  const rh = 32, { x, w, h } = prep(c, () => 50 + items.length * rh), mu = tok('--muted'), ink = tok('--ink'), mid = w / 2, hw = w / 2 - 70, span = 4;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Cociente A / B en escala logarítmica', 8, 14);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(mid, 24); x.lineTo(mid, 30 + items.length * rh); x.stroke();
+  x.font = mono(10); x.textAlign = 'center'; x.fillStyle = mu; x.fillText('A menor', mid - hw * 0.5, h - 6); x.fillText('A mayor', mid + hw * 0.5, h - 6);
+  items.forEach((it, i) => {
+    const y = 34 + i * rh, q = it[2] / it[3], lg = clamp(Math.log10(q), -span, span), wv = lg / span * hw, col = q >= 1 ? tok('--A') : tok('--B');
+    x.fillStyle = col; x.fillRect(Math.min(mid, mid + wv), y, Math.max(1.5, Math.abs(wv)), 16);
+    label(x, it[1], 8, y - 3, mu, 'left', 10);
+    label(x, fmtS(q), wv >= 0 ? mid + wv + 5 : mid + wv - 5, y + 12, col, wv >= 0 ? 'left' : 'right', 11);
+  });
+}
+function redraw() { drawTop(); drawMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+const unitOf = fd => fd.id === 'T1' || fd.id === 'T2' ? (st.par.bb.tu === 'C' ? '°C' : 'K') : fd.id === 'dA' || fd.id === 'dB' ? (st.par.star.du === 'al' ? 'años luz' : 'm') : fd.u;
+function buildFields() {
+  const md = MD[st.sc], p = st.par[st.sc]; let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${unitOf(fd)}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => {
+      const old = p[fd.id], nv = e.target.value; p[fd.id] = nv;
+      if (fd.id === 'tu' && old !== nv) for (const k of ['T1', 'T2']) p[k] = +(nv === 'C' ? p[k] - 273.15 : p[k] + 273.15).toFixed(4);
+      if (fd.id === 'du' && old !== nv) for (const k of ['dA', 'dB']) p[k] = nv === 'al' ? p[k] / LY : p[k] * LY;
+      buildFields(); update();
+    };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; let mn = fd.min; if ((fd.id === 'T1' || fd.id === 'T2') && p.tu === 'K') mn = 1e-9; if (!(v >= mn) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = md.hint;
+}
+function syncFields(skip) {
+  const md = MD[st.sc], p = st.par[st.sc];
+  for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); }
+}
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results();
+  $('res').innerHTML = o.rows.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('res2').innerHTML = o.rows2.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('sub2').hidden = !o.rows2.length;
+  $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = JSON.parse(JSON.stringify(MD[st.sc].ex[+i][1])); buildFields(); update(); e.target.value = ''; };
+
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+
+buildFields(); update();
+</script>
+</body>
+</html>
