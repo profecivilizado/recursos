@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Fluidos: flotación y caída en un líquido</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:70ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:700 15px var(--f-display);padding:9px 16px;border-radius:10px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar input[type=range]{flex:1 1 180px;min-width:0}
+.tval{font:600 14px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+input[type=range]{accent-color:var(--ink);width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 12px var(--f-mono);color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.live{font:600 13px/1.5 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Fluidos</div>
+    <h1>Flotación y caída en un líquido</h1>
+    <p>Empuje de Arquímedes (flota, se hunde, peso aparente en un dinamómetro) y caída de una esfera en un líquido viscoso, con la fuerza de Stokes y la velocidad terminal.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabF" aria-selected="true">Flotación</button>
+    <button role="tab" id="tabC" aria-selected="false">Caída en un líquido</button>
+  </div>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="tbar" hidden>
+          <button id="bPlay" class="play">❚❚ Pausa</button>
+          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Instante de la caída">
+          <span class="tval" id="tval"></span>
+        </div>
+        <div class="cwrap"><canvas id="c0" aria-label="Escena"></canvas></div>
+        <div class="legend" id="legend"></div>
+        <div class="live" id="live"></div>
+        <p class="note" id="sceneNote"></p>
+        <div class="cwrap" id="w1" hidden><canvas id="c1" aria-label="Gráfica velocidad–tiempo"></canvas></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Datos</h2>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-15) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => {
+  if (!isFinite(n)) return '';
+  const a = Math.abs(n);
+  const s = (a >= 1e6 || (a < 1e-3 && a > 0)) ? n.toExponential(3).replace(/\.?0+e/, 'e').replace('e+', 'e') : String(+n.toPrecision(4));
+  return s.replace('.', ',');
+};
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: U(v, u), hl });
+const lenStr = m => { const a = Math.abs(m); return a >= 1 ? fmtS(m) + ' m' : a >= 0.01 ? fmtS(m * 100) + ' cm' : a >= 1e-3 ? fmtS(m * 1e3) + ' mm' : fmtS(m * 1e6) + ' µm'; };
+
+/* ---------- materiales y líquidos ---------- */
+const MT = [['Corcho', 240], ['Madera de pino', 500], ['Hielo', 917], ['Plástico (PVC)', 1400], ['Vidrio', 2500], ['Aluminio', 2700],
+  ['Hierro / acero', 7800], ['Cobre', 8960], ['Plomo', 11340], ['Oro', 19300], ['Aire (burbuja)', 1.2]];
+const FL = [['Agua dulce', 1000, 1.0e-3], ['Agua de mar', 1025, 1.1e-3], ['Aceite de oliva', 920, 0.08], ['Aceite de motor', 880, 0.25],
+  ['Alcohol etílico', 790, 1.2e-3], ['Glicerina', 1260, 1.4], ['Miel', 1420, 10], ['Mercurio', 13600, 1.5e-3]];
+
+const st = {
+  tab: 'flot', g: 9.81, playing: true, clk: 0, u: 0, scrub: false,
+  flot: { rhoO: 2700, V: 1, rhoF: 1000, mode: 'libre', s: 1 },
+  caida: { r: 2, rhoS: 7800, rhoF: 1260, eta: 1.4 }
+};
+
+/* ---------- física: flotación ---------- */
+function calcF() {
+  const f = st.flot, g = st.g, V = f.V / 1000, m = f.rhoO * V, P = m * g, ratio = f.rhoO / f.rhoF;
+  const neutral = Math.abs(ratio - 1) <= 5e-4, sinks = ratio > 1 + 5e-4;
+  let frac, slack = false;
+  if (f.mode === 'libre') frac = sinks ? 1 : Math.min(1, ratio);
+  else { const eq = Math.min(1, ratio); frac = Math.min(f.s, eq); slack = f.s > eq + 1e-9 && !sinks; }
+  const E = f.rhoF * frac * V * g, Efull = f.rhoF * V * g;
+  const T = f.mode === 'dina' ? Math.max(0, P - E) : 0;
+  const N = f.mode === 'libre' && sinks ? P - Efull : 0;
+  return { V, m, P, ratio, neutral, sinks, frac, E, Efull, T, N, slack, a0: g * (1 - 1 / ratio) };
+}
+
+/* ---------- física: caída (Stokes) ---------- */
+function calcC() {
+  const c = st.caida, g = st.g, r = c.r / 1000, V = 4 / 3 * Math.PI * r ** 3, m = c.rhoS * V;
+  const P = m * g, E = c.rhoF * V * g, D = P - E, k = 6 * Math.PI * c.eta * r;
+  const vt = D / k, tau = m / k, Re = c.rhoF * Math.abs(vt) * 2 * r / c.eta;
+  return { r, V, m, P, E, D, k, vt, tau, Re, a0: D / m };
+}
+const vOf = (C, u) => C.vt * (1 - Math.exp(-u));
+const yOf = (C, u) => C.vt * C.tau * (u - 1 + Math.exp(-u));
+
+/* ---------- dibujo ---------- */
+function prep(c, hFn) {
+  const w = Math.max(260, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function arrow(x, x1, y1, x2, y2, col, wd = 3.5) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 4) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = wd; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 10;
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - h * Math.cos(a - .4), y2 - h * Math.sin(a - .4)); x.lineTo(x2 - h * Math.cos(a + .4), y2 - h * Math.sin(a + .4)); x.closePath(); x.fill();
+}
+function label(x, t, px, py, col, align = 'left', sz = 13) {
+  x.font = mono(sz, 700); x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+
+function drawFlot() {
+  const { x, w, h } = prep($('c0'), w => clamp(w * 0.9, 340, 430));
+  const R = calcF(), f = st.flot;
+  const cA = tok('--A'), cB = tok('--B'), cV = tok('--vel'), ink = tok('--ink'), mu = tok('--muted');
+  const tx0 = w * 0.16, tx1 = w * 0.84, yl = h * 0.5, floor = h - 20, cx = w / 2;
+  const VL = f.V, side = clamp(70 + 28 * Math.log10(VL), 34, 128);
+  /* líquido y recipiente */
+  x.globalAlpha = .2; x.fillStyle = cB; x.fillRect(tx0, yl, tx1 - tx0, floor - yl); x.globalAlpha = 1;
+  x.strokeStyle = ink; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); x.moveTo(tx0, yl - 26); x.lineTo(tx0, floor); x.lineTo(tx1, floor); x.lineTo(tx1, yl - 26); x.stroke();
+  x.strokeStyle = cB; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(tx0, yl); x.lineTo(tx1, yl); x.stroke(); x.setLineDash([]);
+  label(x, `líquido ρ = ${fmtS(f.rhoF)} kg/m³`, tx1 - 8, floor - 8, mu, 'right', 12);
+  /* cuerpo */
+  const yb = (f.mode === 'libre' && R.sinks) ? floor : yl + R.frac * side, yt = yb - side;
+  x.globalAlpha = .55; x.fillStyle = cA; x.fillRect(cx - side / 2, yt, side, side); x.globalAlpha = 1;
+  if (yb > yl) { x.globalAlpha = .22; x.fillStyle = cB; x.fillRect(cx - side / 2, Math.max(yt, yl), side, yb - Math.max(yt, yl)); x.globalAlpha = 1; }
+  x.strokeStyle = ink; x.lineWidth = 2.5; x.strokeRect(cx - side / 2, yt, side, side);
+  /* dinamómetro */
+  if (f.mode === 'dina') {
+    x.strokeStyle = mu; x.lineWidth = 2.5; x.beginPath(); x.moveTo(cx, 52); x.lineTo(cx, yt); x.stroke();
+    x.fillStyle = tok('--paper'); x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.roundRect(cx - 46, 6, 92, 46, 8); x.fill(); x.stroke();
+    x.font = mono(15, 700); x.textAlign = 'center'; x.fillStyle = cV; x.fillText(fmtS(R.T) + ' N', cx, 36);
+  }
+  /* fuerzas */
+  const cy = yt + side / 2, cb = R.frac > 0 ? (Math.max(yt, yl) + yb) / 2 : cy;
+  const mx = Math.max(R.P, R.E, R.N, 1e-12);
+  let sc = 90 / mx; if (R.P > 0) sc = Math.min(sc, (h - 12 - cy) / R.P);
+  const rest = f.mode === 'libre' && R.sinks; if (rest && R.P > 0) sc = Math.min(sc, (side / 2 + 16) / R.P);
+  const xP = cx - side / 2 - 18, xE = cx + side / 2 + 18;
+  const lab = (t, px, py, col, pref) => { x.font = mono(13, 700); const tw = x.measureText(t).width; let al = pref; if (pref === 'right' && px - 8 - tw < 2) al = 'left'; if (pref === 'left' && px + 8 + tw > w - 2) al = 'right'; label(x, t, al === 'right' ? px - 8 : px + 8, py, col, al); };
+  arrow(x, xP, cy, xP, cy + R.P * sc, cA); lab(`P = ${fmtS(R.P)} N`, xP, cy + R.P * sc + 4, cA, 'right');
+  if (R.E > 0) { arrow(x, xE, cb, xE, cb - R.E * sc, cB); lab(`E = ${fmtS(R.E)} N`, xE, cb - R.E * sc + 4, cB, 'left'); }
+  if (R.N > 0) { arrow(x, cx, yb, cx, yb - R.N * sc, cV); label(x, `N = ${fmtS(R.N)} N`, cx, yb - R.N * sc - 8, cV, 'center'); }
+  /* leyenda de la escena */
+  $('legend').innerHTML = `<span><i style="background:var(--A)"></i>peso P</span><span><i style="background:var(--B)"></i>empuje E</span>` +
+    (f.mode === 'libre' && R.sinks ? '<span><i style="background:var(--vel)"></i>normal N del fondo</span>' : '') + (f.mode === 'dina' ? '<span><i style="background:var(--vel)"></i>el dinamómetro marca T = P − E</span>' : '');
+  $('live').textContent = '';
+}
+
+function drawCaida() {
+  const { x, w, h } = prep($('c0'), w => clamp(w * 0.95, 360, 460));
+  const C = calcC(), u = st.u;
+  const cA = tok('--A'), cB = tok('--B'), cM = tok('--meet'), ink = tok('--ink'), mu = tok('--muted'), cV = tok('--vel');
+  const tx0 = w * 0.42, tx1 = w * 0.58, top = 22, bot = h - 22, cx = (tx0 + tx1) / 2, br = 12;
+  x.globalAlpha = .2; x.fillStyle = cB; x.fillRect(tx0, top, tx1 - tx0, bot - top); x.globalAlpha = 1;
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(tx0, top - 6); x.lineTo(tx0, bot); x.lineTo(tx1, bot); x.lineTo(tx1, top - 6); x.stroke();
+  const yA = top + br + 8, yB = bot - br - 8, span = yB - yA;
+  const Y6 = Math.abs(C.vt) * C.tau * (5 + Math.exp(-6));
+  const falling = C.vt >= 0, p = Y6 > 0 ? Math.abs(yOf(C, u)) / Y6 : 0;
+  const by = falling ? yA + p * span : yB - p * span;
+  /* regla */
+  if (Y6 > 0) {
+    const st1 = nice(Y6); x.font = mono(11); x.textAlign = 'right'; x.fillStyle = mu; x.strokeStyle = mu; x.lineWidth = 1.5;
+    for (let d = 0; d <= Y6 * 1.0001; d += st1) {
+      const yy = falling ? yA + d / Y6 * span : yB - d / Y6 * span;
+      x.beginPath(); x.moveTo(tx0 - 8, yy); x.lineTo(tx0, yy); x.stroke(); x.fillText(d === 0 ? '0' : lenStr(d), tx0 - 12, yy + 4);
+    }
+  }
+  /* esfera */
+  x.fillStyle = cA; x.globalAlpha = .75; x.beginPath(); x.arc(cx, by, br, 0, 7); x.fill(); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2.5; x.stroke();
+  /* fuerzas */
+  const v = vOf(C, u), Fr = C.k * v, mx = Math.max(C.P, C.E, Math.abs(C.D), 1e-300), sc = 70 / mx, xs = tx1 + 18;
+  arrow(x, xs, by, xs, by + C.P * sc, cA); label(x, 'P', xs + 8, by + C.P * sc + 4, cA);
+  arrow(x, xs + 22, by, xs + 22, by - C.E * sc, cB); label(x, 'E', xs + 30, by - C.E * sc + 4, cB);
+  arrow(x, xs + 44, by, xs + 44, by - Fr * sc, cM); label(x, 'Fr', xs + 52, by - Fr * sc + (Fr >= 0 ? 4 : 12), cM);
+  label(x, falling ? '↓ cae' : '↑ sube', tx0 - 12, top - 6, mu, 'right', 12);
+  const sd = x => x < 0 ? -x : x;
+  $('live').innerHTML = `t = ${fmtS(u * C.tau)} s &nbsp; v = ${fmtS(sd(v))} m/s &nbsp; P = ${fmtS(C.P)} N &nbsp; E = ${fmtS(C.E)} N &nbsp; Fr = ${fmtS(sd(Fr))} N &nbsp; ΣF = ${fmtS(sd(C.D - Fr))} N`;
+  $('tval').textContent = `t = ${fmtS(u * C.tau)} s`;
+  $('legend').innerHTML = '<span><i style="background:var(--A)"></i>peso P</span><span><i style="background:var(--B)"></i>empuje E</span><span><i style="background:var(--meet)"></i>rozamiento viscoso Fr = 6πηrv</span>';
+}
+
+function drawGraph() {
+  const { x, w, h } = prep($('c1'), w => clamp(w * 0.55, 230, 300));
+  const C = calcC(), L = 64, Rr = w - 16, T = 22, B = h - 38, T6 = 6 * C.tau;
+  const cV = tok('--vel'), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  let y0 = Math.min(0, C.vt), y1 = Math.max(0, C.vt); if (y1 - y0 < 1e-300) { y0 = -1; y1 = 1; } const pad = (y1 - y0) * .12; y1 += pad; if (y0 < 0) y0 -= pad;
+  const px = t => L + t / T6 * (Rr - L), py = v => B - (v - y0) / (y1 - y0) * (B - T);
+  /* rejilla y ejes */
+  x.font = mono(11); x.lineWidth = 1;
+  const sv = nice(y1 - y0); x.textAlign = 'right'; x.fillStyle = mu;
+  for (let v = Math.ceil(y0 / sv) * sv; v <= y1 + 1e-12; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 6, py(v) + 4); }
+  x.textAlign = 'center';
+  for (let k = 0; k <= 6; k++) { const t = k * C.tau; x.strokeStyle = ln; x.beginPath(); x.moveTo(px(t), T); x.lineTo(px(t), B); x.stroke(); if (k % 2 === 0 || k === 1) x.fillText(k ? k + 'τ' : '0', px(t), B + 15); }
+  x.strokeStyle = ink; x.lineWidth = 1.8; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText('t (s) →', Rr, h - 6); x.textAlign = 'left'; x.fillText('v (m/s)' + (C.vt < 0 ? ' · negativa = sube' : ''), L + 4, 14);
+  x.textAlign = 'center'; x.fillText(`τ = ${fmtS(C.tau)} s`, (L + Rr) / 2, h - 6);
+  /* v_t y tangente inicial */
+  x.strokeStyle = mu; x.lineWidth = 1.8; x.setLineDash([7, 5]);
+  x.beginPath(); x.moveTo(L, py(C.vt)); x.lineTo(Rr, py(C.vt)); x.stroke();
+  x.beginPath(); x.moveTo(px(0), py(0)); x.lineTo(px(C.tau), py(C.vt)); x.stroke(); x.setLineDash([]);
+  label(x, `v_t = ${fmtS(C.vt)} m/s`, Rr - 4, py(C.vt) + (C.vt >= 0 ? -7 : 15), mu, 'right', 12);
+  /* curva */
+  x.strokeStyle = cV; x.lineWidth = 3.2; x.beginPath();
+  for (let i = 0; i <= 160; i++) { const t = T6 * i / 160, X = px(t), Y = py(vOf(C, t / C.tau)); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke();
+  x.fillStyle = cV; x.beginPath(); x.arc(px(C.tau), py(vOf(C, 1)), 4, 0, 7); x.fill();
+  label(x, '63 %', px(C.tau) + 6, py(vOf(C, 1)) + (C.vt >= 0 ? 16 : -8), cV, 'left', 11);
+  /* instante actual */
+  const cu = st.u * C.tau; x.fillStyle = tok('--accent'); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(cu), py(vOf(C, st.u)), 6, 0, 7); x.fill(); x.stroke();
+}
+
+/* ---------- resultados y explicación ---------- */
+function resultsF() {
+  const R = calcF(), f = st.flot, g = st.g, rows = [], means = [];
+  let status = null, cls = '';
+  rows.push(row('Peso <span class="nt">P</span>', fmtS(R.P), 'N'));
+  rows.push(row('Empuje <span class="nt">E</span>', fmtS(R.E), 'N', true));
+  rows.push(row('Volumen sumergido', fmtS(R.frac * 100), '% de V'));
+  if (f.mode === 'dina') rows.push(row('Lectura <span class="nt">T = P − E</span>', fmtS(R.T), 'N', true));
+  else if (R.sinks) { rows.push(row('Normal en el fondo <span class="nt">N</span>', fmtS(R.N), 'N')); rows.push(row('Aceleración al soltarlo', fmtS(R.a0), 'm/s²')); }
+  else rows.push(row('Densidades', fmtS(R.ratio), 'ρ_obj / ρ_líq'));
+  means.push(`<p><b>Peso:</b> P = m·g = ${fmtS(R.m)} · ${fmtS(g)} = ${fmtS(R.P)} N, hacia abajo. (m = ρ·V = ${fmtS(f.rhoO)} · ${fmtS(R.V)} m³ = ${fmtS(R.m)} kg)</p>`);
+  means.push(`<p><b>Empuje (Arquímedes):</b> E = ρ<sub>líq</sub>·V<sub>sum</sub>·g = ${fmtS(f.rhoF)} · ${fmtS(R.frac * R.V)} · ${fmtS(g)} = ${fmtS(R.E)} N, hacia arriba. Es el peso del líquido que desaloja el cuerpo.</p>`);
+  if (f.mode === 'dina') {
+    status = R.slack ? `Flota: a partir de ${fmtS(R.frac * 100)} % sumergido el empuje iguala al peso y el hilo se afloja (T = 0).` : `El dinamómetro marca ${fmtS(R.T)} N, el peso aparente. Es como si el cuerpo tuviera ${fmtS(R.T / g)} kg.`;
+    cls = R.slack ? 'warn' : '';
+    means.push(`<p><b>Cuerpo colgado en equilibrio:</b> T + E = P → T = P − E = ${fmtS(R.P)} − ${fmtS(R.E)} = ${fmtS(R.T)} N.</p>`);
+  } else if (R.neutral) {
+    status = 'Equilibrio indiferente: la densidad del cuerpo es la del líquido y queda en reposo en cualquier profundidad.'; cls = 'ok';
+    means.push('<p><b>Densidades iguales:</b> E = P cuando está totalmente sumergido; no sube ni baja.</p>');
+  } else if (R.sinks) {
+    status = `Se hunde: incluso totalmente sumergido E = ${fmtS(R.Efull)} N < P. Al soltarlo cae con a = g(1 − ρ_líq/ρ_obj) = ${fmtS(R.a0)} m/s²; en el fondo el suelo lo sostiene con N = P − E.`; cls = 'warn';
+    means.push(`<p><b>Se hunde:</b> como ρ<sub>obj</sub> &gt; ρ<sub>líq</sub>, el empuje máximo (todo sumergido) es menor que P. ΣF = P − E = ${fmtS(R.P)} − ${fmtS(R.Efull)} = ${fmtS(R.N)} N hacia abajo → a = ΣF/m = ${fmtS(R.a0)} m/s².</p>`);
+  } else {
+    status = `Flota: queda sumergido el ${fmtS(R.frac * 100)} % de su volumen (ρ_obj/ρ_líq) y sobresale el ${fmtS((1 - R.frac) * 100)} %.`; cls = 'ok';
+    means.push(`<p><b>Flota en equilibrio:</b> E = P → ρ<sub>líq</sub>·V<sub>sum</sub>·g = ρ<sub>obj</sub>·V·g → V<sub>sum</sub>/V = ρ<sub>obj</sub>/ρ<sub>líq</sub> = ${fmtS(f.rhoO)}/${fmtS(f.rhoF)} = ${fmtS(R.ratio)}.</p>`);
+  }
+  return { rows, means, status, cls };
+}
+function resultsC() {
+  const C = calcC(), c = st.caida, rows = [], means = [], falling = C.vt >= 0;
+  rows.push(row('Velocidad terminal <span class="nt">v_t</span>', fmtS(Math.abs(C.vt)), 'm/s ' + (falling ? '↓' : '↑'), true));
+  rows.push(row('Tiempo característico <span class="nt">τ</span>', fmtS(C.tau), 's'));
+  rows.push(row('Aceleración inicial', fmtS(Math.abs(C.a0)), 'm/s²'));
+  rows.push(row('Peso P', fmtS(C.P), 'N'));
+  rows.push(row('Empuje E', fmtS(C.E), 'N'));
+  rows.push(row('Nº de Reynolds', fmtS(C.Re), ''));
+  let status = null, cls = '';
+  if (Math.abs(C.D) < 1e-12 * Math.max(C.P, 1e-300)) { status = 'ρ_esfera = ρ_líquido: P = E, no hay fuerza neta y la esfera se queda donde está.'; cls = 'ok'; }
+  else if (C.Re > 1) { status = `Re = ${fmtS(C.Re)} > 1: la ley de Stokes ya no es válida (el flujo deja de ser laminar). Prueba con una esfera más pequeña o un líquido más viscoso.`; cls = 'warn'; }
+  else { status = `Re = ${fmtS(C.Re)} < 1: flujo laminar, la fuerza de Stokes es una buena aproximación.`; cls = 'ok'; }
+  means.push(`<p><b>Fuerzas:</b> P = m·g = ${fmtS(C.P)} N (abajo); E = ρ<sub>líq</sub>·V·g = ${fmtS(C.E)} N (arriba); rozamiento viscoso de Stokes F<sub>r</sub> = 6π·η·r·v, que se opone al movimiento y crece con v.</p>`);
+  means.push(`<p><b>Velocidad terminal</b> (ΣF = 0): 6π·η·r·v<sub>t</sub> = P − E → v<sub>t</sub> = 2r²(ρ<sub>esf</sub> − ρ<sub>líq</sub>)g / 9η = ${fmtS(C.vt)} m/s${falling ? '' : ' (negativa: la esfera sube)'}.</p>`);
+  means.push(`<p><b>Cómo se llega a ella:</b> v(t) = v<sub>t</sub>(1 − e<sup>−t/τ</sup>) con τ = m/(6π·η·r) = 2r²ρ<sub>esf</sub>/9η = ${fmtS(C.tau)} s. En t = τ ya lleva el 63 % de v<sub>t</sub> y en 3τ el 95 %. La tangente inicial (a₀ = ${fmtS(C.a0)} m/s²) corta a v<sub>t</sub> justo en t = τ.</p>`);
+  if (c.rhoS < c.rhoF) means.push('<p class="note">Modelo simple: no se tiene en cuenta la «masa añadida» del líquido que la esfera arrastra al acelerar, por eso la aceleración inicial de una burbuja sale exagerada. La velocidad terminal sí es correcta.</p>');
+  return { rows, means, status, cls };
+}
+
+/* ---------- campos ---------- */
+const FIELDS = {
+  flot: [
+    { id: 'mat', type: 'mat', label: 'Material del cuerpo', full: 1, get: () => st.flot.rhoO, set: v => st.flot.rhoO = v },
+    { id: 'rhoO', label: 'Densidad cuerpo <span class="nt">ρ</span>', u: 'kg/m³', get: () => st.flot.rhoO, set: v => st.flot.rhoO = v },
+    { id: 'V', label: 'Volumen <span class="nt">V</span>', u: 'L', get: () => st.flot.V, set: v => st.flot.V = v },
+    { id: 'm', label: 'Masa <span class="nt">m</span>', u: 'kg', get: () => st.flot.rhoO * st.flot.V / 1000, set: v => st.flot.rhoO = v * 1000 / st.flot.V },
+    { id: 'liq', type: 'liq', label: 'Líquido', full: 1, get: () => st.flot.rhoF, set: v => st.flot.rhoF = v },
+    { id: 'rhoF', label: 'Densidad líquido <span class="nt">ρ</span>', u: 'kg/m³', get: () => st.flot.rhoF, set: v => st.flot.rhoF = v },
+    { id: 'mode', type: 'mode', label: 'Situación', full: 1 },
+    { id: 'sub', type: 'sub', label: 'Parte sumergida', full: 1 },
+    { id: 'g', type: 'g', label: 'Gravedad <span class="nt">g</span>' }
+  ],
+  caida: [
+    { id: 'mat', type: 'mat', label: 'Material de la esfera', full: 1, get: () => st.caida.rhoS, set: v => st.caida.rhoS = v },
+    { id: 'rhoS', label: 'Densidad esfera <span class="nt">ρ</span>', u: 'kg/m³', get: () => st.caida.rhoS, set: v => st.caida.rhoS = v },
+    { id: 'r', label: 'Radio <span class="nt">r</span>', u: 'mm', get: () => st.caida.r, set: v => st.caida.r = v },
+    { id: 'liq', type: 'liq', label: 'Líquido', full: 1, get: () => st.caida.rhoF, set: v => { } },
+    { id: 'rhoF', label: 'Densidad líquido <span class="nt">ρ</span>', u: 'kg/m³', get: () => st.caida.rhoF, set: v => st.caida.rhoF = v },
+    { id: 'eta', label: 'Viscosidad <span class="nt">η</span>', u: 'Pa·s', get: () => st.caida.eta, set: v => st.caida.eta = v },
+    { id: 'g', type: 'g', label: 'Gravedad <span class="nt">g</span>' }
+  ]
+};
+const EX = {
+  flot: [
+    ['Iceberg: hielo en agua de mar', { rhoO: 917, V: 1000, rhoF: 1025, mode: 'libre' }],
+    ['Corcho en agua', { rhoO: 240, V: 0.5, rhoF: 1000, mode: 'libre' }],
+    ['Hierro flotando en mercurio', { rhoO: 7800, V: 1, rhoF: 13600, mode: 'libre' }],
+    ['Bloque de aluminio en agua (se hunde)', { rhoO: 2700, V: 1, rhoF: 1000, mode: 'libre' }],
+    ['Peso aparente: aluminio colgado en agua', { rhoO: 2700, V: 1, rhoF: 1000, mode: 'dina', s: 1 }],
+    ['Peso aparente: oro colgado en agua', { rhoO: 19300, V: 0.5, rhoF: 1000, mode: 'dina', s: 1 }]
+  ],
+  caida: [
+    ['Bola de acero en glicerina', { r: 2, rhoS: 7800, rhoF: 1260, eta: 1.4 }],
+    ['Bola de plomo en miel', { r: 5, rhoS: 11340, rhoF: 1420, eta: 10 }],
+    ['Canica de vidrio en aceite de motor', { r: 2, rhoS: 2500, rhoF: 880, eta: 0.25 }],
+    ['Burbuja de aire en aceite (sube)', { r: 1, rhoS: 1.2, rhoF: 920, eta: 0.08 }],
+    ['Bola de acero en agua (Stokes no vale)', { r: 0.3, rhoS: 7800, rhoF: 1000, eta: 1.0e-3 }]
+  ]
+};
+
+function buildFields() {
+  const F = FIELDS[st.tab];
+  let html = '';
+  for (const f of F) {
+    const cls = f.full ? 'field full' : 'field';
+    if (f.type === 'mat') html += `<div class="${cls}"><label for="f_mat">${f.label}</label><select id="f_mat">${MT.map((m, i) => `<option value="${i}">${m[0]} · ${fmtS(m[1])} kg/m³</option>`).join('')}<option value="">Personalizado</option></select></div>`;
+    else if (f.type === 'liq') html += `<div class="${cls}"><label for="f_liq">${f.label}</label><select id="f_liq">${FL.map((m, i) => `<option value="${i}">${m[0]} · ${fmtS(m[1])} kg/m³</option>`).join('')}<option value="">Personalizado</option></select></div>`;
+    else if (f.type === 'mode') html += `<div class="${cls}"><label for="f_mode">${f.label}</label><select id="f_mode"><option value="libre">Suelto en el líquido</option><option value="dina">Colgado de un dinamómetro</option></select></div>`;
+    else if (f.type === 'sub') html += `<div class="${cls}" id="subF"><label for="f_sub"><span>${f.label}</span><span class="u" id="subV"></span></label><input type="range" id="f_sub" min="0" max="100" step="1"></div>`;
+    else if (f.type === 'g') html += `<div class="${cls}"><label for="f_g">${f.label}</label><select id="f_g"><option value="9.81">9,81 m/s²</option><option value="10">10 m/s²</option></select></div>`;
+    else html += `<div class="${cls}"><label for="f_${f.id}"><span>${f.label}</span><span class="u">${f.u}</span></label><input type="text" id="f_${f.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + EX[st.tab].map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const f of F) {
+    const el = $('f_' + f.id);
+    if (f.type === 'mat') el.onchange = () => { if (el.value !== '') { f.set(MT[+el.value][1]); refresh(); } };
+    else if (f.type === 'liq') el.onchange = () => { if (el.value === '') return; const l = FL[+el.value]; if (st.tab === 'flot') st.flot.rhoF = l[1]; else { st.caida.rhoF = l[1]; st.caida.eta = l[2]; } st.u = 0; refresh(); };
+    else if (f.type === 'mode') el.onchange = () => { st.flot.mode = el.value; refresh(); };
+    else if (f.type === 'sub') el.oninput = () => { st.flot.s = +el.value / 100; refresh(); };
+    else if (f.type === 'g') el.onchange = () => { st.g = +el.value; refresh(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v > 0)) { el.style.borderColor = 'var(--A)'; return; } f.set(v); refresh(el); };
+  }
+}
+function syncFields(skip) {
+  const F = FIELDS[st.tab], liqRho = st.tab === 'flot' ? st.flot.rhoF : st.caida.rhoF;
+  for (const f of F) {
+    const el = $('f_' + f.id); if (!el || el === skip) continue;
+    if (f.type === 'mat') { const i = MT.findIndex(m => Math.abs(m[1] - f.get()) < 1e-9 * m[1] + 1e-12); el.value = i < 0 ? '' : String(i); }
+    else if (f.type === 'liq') { const i = FL.findIndex(m => m[1] === liqRho && (st.tab === 'flot' || m[2] === st.caida.eta)); el.value = i < 0 ? '' : String(i); }
+    else if (f.type === 'mode') el.value = st.flot.mode;
+    else if (f.type === 'sub') { el.value = Math.round(st.flot.s * 100); }
+    else if (f.type === 'g') el.value = String(st.g);
+    else el.value = plain(f.get());
+  }
+  if (st.tab === 'flot') { $('subF').hidden = st.flot.mode !== 'dina'; $('subV').textContent = fmtS(calcF().frac * 100) + ' %'; }
+}
+
+function refresh(skip) {
+  syncFields(skip);
+  const R = st.tab === 'flot' ? resultsF() : resultsC();
+  $('res').innerHTML = R.rows.map(r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`).join('');
+  $('means').innerHTML = R.means.join('');
+  const s = $('status'); s.hidden = !R.status; s.className = 'status ' + R.cls; s.textContent = R.status || '';
+  const C = st.tab === 'caida' ? calcC() : null;
+  $('sceneNote').textContent = st.tab === 'flot' ? 'Las flechas están a escala entre sí. El tamaño del cuerpo depende solo de su volumen.' :
+    `Cámara lenta: 1 s en pantalla = τ = ${fmtS(C.tau)} s reales. La escena muestra solo los primeros 6τ de la caída; el tamaño de la esfera no está a escala.`;
+  redraw();
+}
+
+/* ---------- bucle ---------- */
+let raf = 0, last = 0;
+function redraw() {
+  if (st.tab === 'flot') drawFlot(); else { drawCaida(); drawGraph(); $('scrub').value = Math.round(st.u / 6 * 1000); }
+}
+function frame(ts) {
+  raf = 0;
+  if (st.tab === 'caida' && st.playing && !st.scrub) {
+    const dt = last ? Math.min(.1, (ts - last) / 1000) : 0; st.clk += dt;
+    st.u = Math.min(6, st.clk % 7.5); redraw();
+  }
+  last = ts;
+  if (st.tab === 'caida' && st.playing) raf = requestAnimationFrame(frame);
+}
+function kick() { last = 0; if (!raf && st.tab === 'caida' && st.playing) raf = requestAnimationFrame(frame); }
+
+function setTab(t) {
+  st.tab = t; $('tabF').setAttribute('aria-selected', t === 'flot'); $('tabC').setAttribute('aria-selected', t === 'caida');
+  $('tbar').hidden = $('w1').hidden = t === 'flot';
+  st.clk = 0; st.u = 0; $('exS').value = '';
+  buildFields(); refresh(); kick();
+}
+$('tabF').onclick = () => setTab('flot');
+$('tabC').onclick = () => setTab('caida');
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; Object.assign(st[st.tab], EX[st.tab][+i][1]); if (st.tab === 'flot' && st.flot.s == null) st.flot.s = 1; st.clk = 0; st.u = 0; refresh(); kick(); };
+$('bPlay').onclick = () => { st.playing = !st.playing; st.scrub = false; if (st.playing && st.u >= 6) { st.clk = 0; } else if (st.playing) st.clk = st.u; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Reproducir'; kick(); };
+$('scrub').oninput = e => { st.playing = false; st.scrub = true; st.u = +e.target.value / 1000 * 6; $('bPlay').textContent = '▶ Reproducir'; redraw(); };
+addEventListener('resize', () => redraw());
+new MutationObserver(() => redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redraw());
+
+buildFields(); refresh();
+</script>
+</body>
+</html>
