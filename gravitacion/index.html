@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Gravitación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Gravitación</div>
+    <h1>Gravitación <span class="eq">F = GMm/r²</span></h1>
+    <p>Fuerza, campo y potencial gravitatorios de uno o dos cuerpos, órbitas circulares y elípticas con las leyes de Kepler, y energía y velocidad de escape.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (1 periodo = 6 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const TAU = 2 * Math.PI, G = 6.67e-11;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const BODIES = { tierra: ['Tierra', 6.0e24, 6.4e6], luna: ['Luna', 7.3e22, 1.74e6], sol: ['Sol', 2.0e30, 7.0e8], marte: ['Marte', 6.42e23, 3.39e6], jupiter: ['Júpiter', 1.90e27, 7.15e7], x: ['Otro cuerpo (indico M y R)', 0, 0] };
+const bodyMR = p => p.body === 'x' ? [p.M, p.R] : [BODIES[p.body][1], BODIES[p.body][2]];
+const tfmt = t => { const a = Math.abs(t); if (a >= 3.15e7 * 1.5) return fmtS(t / 3.156e7) + ' años'; if (a >= 86400 * 2) return fmtS(t / 86400) + ' días'; if (a >= 7200) return fmtS(t / 3600) + ' h'; return ''; };
+const TW = (v, u) => v + (u ? ' ' + u : '');
+
+function plotG(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 240 : 230), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 64, Rr = w - 14, T = 24, B = h - 30, px = v => L + (v - o.xmin) / (o.xmax - o.xmin) * (Rr - L), py = v => B - (v - o.ymin) / (o.ymax - o.ymin) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sx = nice(o.xmax - o.xmin); x.textAlign = 'center'; for (let v = Math.ceil(o.xmin / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v / (o.xs || 1)), px(v), B + 13); x.strokeStyle = ln; x.beginPath(); x.moveTo(px(v), B); x.lineTo(px(v), T); x.stroke(); }
+  x.textAlign = 'right'; x.fillStyle = mu; [o.ymin, o.ymax].forEach(v => x.fillText(fmtS(v), L - 4, py(v) + 4)); if (o.ymin < 0 && o.ymax > 0) x.fillText('0', L - 4, py(0) + 4);
+  const y0 = (o.ymin < 0 && o.ymax > 0) ? py(0) : B; x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, y0); x.lineTo(Rr, y0); x.moveTo(L, T); x.lineTo(L, B); x.stroke();
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4);
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 3; x.setLineDash(s.dash ? [6, 4] : []); x.beginPath(); let go = false; s.pts.forEach(q => { const yy = Math.max(o.ymin, Math.min(o.ymax, q[1])); if (go) x.lineTo(px(q[0]), py(yy)); else { x.moveTo(px(q[0]), py(yy)); go = true; } }); x.stroke(); x.setLineDash([]); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(Math.max(o.ymin, Math.min(o.ymax, m.y))), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x), py(Math.max(o.ymin, Math.min(o.ymax, m.y))) - 9, tok(m.c), 'center', 10); });
+}
+
+/* ---------- cálculo ---------- */
+function calcCampo(p) {
+  const [M, R] = bodyMR(p); if (!(M > 0 && R > 0)) return { err: 'La masa y el radio del cuerpo deben ser positivos.' };
+  const pt = (v, mode) => { const r = mode === 'h' ? R + v : v; return r; }, r1 = pt(p.r1, p.pos), r2 = pt(p.r2, p.pos);
+  if (!(p.m > 0)) return { err: 'La masa de prueba debe ser positiva.' };
+  if (r1 < R * (1 - 1e-9) || (p.p2 === 'si' && r2 < R * (1 - 1e-9))) return { err: 'El punto está dentro del cuerpo: la fórmula g = GM/r² solo vale fuera de él (r ≥ R).' };
+  const at = r => ({ r, g: G * M / (r * r), F: G * M * p.m / (r * r), V: -G * M / r, Ep: -G * M * p.m / r });
+  return { M, R, a: at(r1), b: p.p2 === 'si' ? at(r2) : null, gs: G * M / (R * R) };
+}
+function calcDos(p) {
+  if (!(p.M1 > 0 && p.M2 > 0 && p.d > 0)) return { err: 'Las masas y la distancia deben ser positivas.' };
+  const q = Math.sqrt(p.M2 / p.M1), x0 = p.d / (1 + q), gv = xx => -G * p.M1 / (xx * xx) + G * p.M2 / ((p.d - xx) * (p.d - xx)), Vv = xx => -G * p.M1 / xx - G * p.M2 / (p.d - xx);
+  const xx = p.pt === 'n' ? x0 : p.x; if (!(xx > 0 && xx < p.d)) return { err: 'El punto debe estar entre las dos masas (0 < x < d).' };
+  return { x0, g: gv(xx), V: Vv(xx), xx, V0: Vv(x0), gv, Vv, ratio: p.M1 / p.M2 };
+}
+function calcOrb(p) {
+  let [M, R] = bodyMR(p); const rr = {};
+  if (p.dat === 'MT') {
+    if (!(p.r > 0 && p.T > 0)) return { err: 'El radio de la órbita y el periodo deben ser positivos.' };
+    M = 4 * Math.PI * Math.PI * p.r ** 3 / (G * p.T * p.T); R = p.body === 'x' ? p.R : R; rr.Mcalc = true;
+  }
+  if (!(M > 0 && R > 0)) return { err: 'La masa y el radio del cuerpo central deben ser positivos.' };
+  const mu = G * M; let a, rp, ra, e = 0, T;
+  if (p.tipo === 'c') {
+    let r;
+    if (p.dat === 'h') r = R + p.h; else if (p.dat === 'r') r = p.r; else if (p.dat === 'T') r = Math.cbrt(mu * p.T * p.T / (4 * Math.PI * Math.PI)); else r = p.r;
+    if (!(r > 0)) return { err: 'Revisa los datos de la órbita.' }; a = rp = ra = r;
+  } else {
+    if (p.dat2 === 'rr') { rp = Math.min(p.rp, p.ra); ra = Math.max(p.rp, p.ra); a = (rp + ra) / 2; }
+    else { if (!(p.T2 > 0 && p.rp > 0)) return { err: 'Revisa los datos de la órbita.' }; a = Math.cbrt(mu * p.T2 * p.T2 / (4 * Math.PI * Math.PI)); rp = p.rp; ra = 2 * a - rp; if (ra < rp) return { err: 'Con ese periodo y esa distancia mínima el afelio saldría menor que el perihelio: revisa los datos.' }; }
+    e = (ra - rp) / (ra + rp);
+  }
+  if (!(rp > 0 && ra > 0)) return { err: 'Revisa los datos de la órbita.' };
+  if (rp < R * (1 - 1e-9)) return { err: 'La órbita llegaría por debajo de la superficie del cuerpo: aumenta el radio o la altura.' };
+  T = TAU * Math.sqrt(a ** 3 / mu);
+  const vp = Math.sqrt(mu * (2 / rp - 1 / a)), va = Math.sqrt(mu * (2 / ra - 1 / a)), m = p.m;
+  return { ...rr, M, R, mu, a, rp, ra, e, T, vp, va, vc: Math.sqrt(mu / a), Et: -mu * m / (2 * a), m, dens: M / (4 / 3 * Math.PI * R ** 3) };
+}
+function calcEsc(p) {
+  let [M, R] = bodyMR(p); if (!(M > 0 && R > 0)) return { err: 'La masa y el radio deben ser positivos.' };
+  const r = p.pos === 'h' ? R + p.r : p.r; if (r < R * (1 - 1e-9)) return { err: 'El punto de lanzamiento está dentro del cuerpo.' }; if (!(p.v >= 0)) return { err: 'La velocidad debe ser positiva o cero.' };
+  const mu = G * M, Ek = 0.5 * p.v * p.v, Ep = -mu / r, Et = Ek + Ep, ve = Math.sqrt(2 * mu / r), vc = Math.sqrt(mu / r);
+  return { M, R, mu, r, Ek, Ep, Et, ve, vc, rmax: Et < 0 ? -mu / Et : Infinity, type: Math.abs(Et) < 1e-9 * Math.abs(Ep) ? 'par' : Et < 0 ? 'lig' : 'hyp', m: p.m };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const BODYSEL = SEL('body', 'Cuerpo central', Object.keys(BODIES).map(k => [k, BODIES[k][0]]));
+const BODYF = [BODYSEL, F('M', 'Masa del cuerpo <span class="nt">M</span>', 'kg', 1e-9, null, p => p.body === 'x'), F('R', 'Radio del cuerpo <span class="nt">R</span>', 'm', 1e-9, null, p => p.body === 'x')];
+const DEF = {
+  campo: { sc: 'campo', body: 'tierra', M: 6e24, R: 6.4e6, m: 1500, pos: 'h', r1: 0, p2: 'si', r2: 5e5 },
+  dos: { sc: 'dos', M1: 6e24, M2: 6e24 / 81, d: 3.8e8, pt: 'n', x: 1e8 },
+  orbita: { sc: 'orbita', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, tipo: 'c', dat: 'h', h: 5e5, r: 6.9e6, T: 86400, dat2: 'rr', rp: 8.8e10, ra: 5.3e12, T2: 2.3652e9 },
+  escape: { sc: 'escape', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, pos: 'h', r: 0, v: 11200 }
+};
+const MD = {
+  campo: { name: 'Fuerza, campo y potencial de un cuerpo', fields: [...BODYF, F('m', 'Masa de prueba <span class="nt">m</span>', 'kg', 1e-9),
+      SEL('pos', 'Posición dada como', [['r', 'Distancia al centro r'], ['h', 'Altura h sobre la superficie']]), F('r1', 'Punto 1', 'm', 0), SEL('p2', 'Segundo punto', [['no', 'No'], ['si', 'Sí, para comparar y calcular el trabajo']]), F('r2', 'Punto 2', 'm', 0, null, p => p.p2 === 'si')],
+    ex: [
+      ['Ej. 17.4: g a 300 km de altura sobre la Tierra → ≈ 9 N/kg', { body: 'tierra', pos: 'h', r1: 3e5, p2: 'no', m: 1 }],
+      ['Ej. 17.1: Sol y Tierra (d = 1,5·10¹¹ m) → F = 3,6·10²² N', { body: 'x', M: 2e30, R: 7e8, m: 6e24, pos: 'r', r1: 1.5e11, p2: 'no' }],
+      ['Ej. 17.3: planeta de 10 M⊕ y radio 20 R⊕ → g ≈ 0,25 N/kg', { body: 'x', M: 6e25, R: 1.28e8, m: 1, pos: 'h', r1: 0, p2: 'no' }],
+      ['Ej. 17.6: satélite de 1500 kg, de la superficie a 500 km → ΔE ≈ 7·10⁹ J', { body: 'tierra', m: 1500, pos: 'h', r1: 0, p2: 'si', r2: 5e5 }],
+      ['P20: a 5 radios terrestres del centro, satélite de 500 kg', { body: 'tierra', m: 500, pos: 'r', r1: 3.2e7, p2: 'no' }],
+      ['Comprueba 2: a una altura igual al radio, g es la cuarta parte', { body: 'tierra', m: 1, pos: 'h', r1: 0, p2: 'si', r2: 6.4e6 }]
+    ] },
+  dos: { name: 'Campo y potencial de dos masas', fields: [F('M1', 'Masa <span class="nt">M₁</span> (izquierda)', 'kg', 1e-9), F('M2', 'Masa <span class="nt">M₂</span> (derecha)', 'kg', 1e-9), F('d', 'Distancia entre centros <span class="nt">d</span>', 'm', 1e-9),
+      SEL('pt', 'Punto de estudio', [['n', 'El punto donde g = 0'], ['x', 'Un punto que indico']]), F('x', 'Distancia a M₁ <span class="nt">x</span>', 'm', 1e-9, null, p => p.pt === 'x')],
+    ex: [
+      ['Ej. 17.9: Tierra y Luna (M/81) → punto neutro a 3,4·10⁸ m y V = −1,3·10⁶ J/kg', {}],
+      ['Fig. 17.5: g = 0 en x/d = 0,75 → M/m = 9', { M1: 9, M2: 1, d: 1, pt: 'n' }],
+      ['P19: masas m y 16m → g = 0 a d/5 de la menor', { M1: 16, M2: 1, d: 5, pt: 'n' }],
+      ['Dos masas iguales: el punto neutro está en el centro', { M1: 1e22, M2: 1e22, d: 1e9, pt: 'x', x: 3e8 }]
+    ] },
+  orbita: { name: 'Órbitas y leyes de Kepler', fields: [...BODYF, F('m', 'Masa del satélite <span class="nt">m</span>', 'kg', 1e-9), SEL('tipo', 'Órbita', [['c', 'Circular'], ['e', 'Elíptica (leyes de Kepler)']]),
+      SEL('dat', 'Dato de la órbita', [['h', 'Altura h sobre la superficie'], ['r', 'Radio de la órbita r'], ['T', 'Periodo T'], ['MT', 'Radio r y periodo T: calculo la masa del cuerpo']], p => p.tipo === 'c'),
+      F('h', 'Altura <span class="nt">h</span>', 'm', 0, null, p => p.tipo === 'c' && p.dat === 'h'), F('r', 'Radio de la órbita <span class="nt">r</span>', 'm', 1e-9, null, p => p.tipo === 'c' && (p.dat === 'r' || p.dat === 'MT')), F('T', 'Periodo <span class="nt">T</span>', 's', 1e-9, null, p => p.tipo === 'c' && (p.dat === 'T' || p.dat === 'MT')),
+      SEL('dat2', 'Dato de la elipse', [['rr', 'Distancia mínima y máxima'], ['T', 'Periodo y distancia mínima']], p => p.tipo === 'e'), F('rp', 'Distancia mínima (perihelio) <span class="nt">r<sub>p</sub></span>', 'm', 1e-9, null, p => p.tipo === 'e'), F('ra', 'Distancia máxima (afelio) <span class="nt">r<sub>a</sub></span>', 'm', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'rr'), F('T2', 'Periodo <span class="nt">T</span>', 's', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'T')],
+    ex: [
+      ['Ej. 17.11: satélite a 500 km de altura → 7,6·10³ m/s', {}],
+      ['Ej. 17.11: satélite rasante (h = 0) → 7,9·10³ m/s', { h: 0 }],
+      ['P12: telescopio Hubble a 560 km de altura', { h: 5.6e5 }],
+      ['P11: satélite geoestacionario (T = 24 h) → h ≈ 3,6·10⁷ m', { dat: 'T', T: 86400 }],
+      ['P17: Luna (r = 3,8·10⁸ m, T = 27 días) → masa y densidad de la Tierra', { dat: 'MT', body: 'x', M: 6e24, R: 6.4e6, r: 3.8e8, T: 27 * 86400, m: 7.3e22 }],
+      ['Ej. 17.5: cometa Halley (T = 75 años, perihelio 8,8·10¹⁰ m) → afelio 5,3·10¹² m', { body: 'sol', m: 1e14, tipo: 'e', dat2: 'T', T2: 2.3652e9, rp: 8.8e10 }],
+      ['Órbita muy elíptica alrededor de la Tierra (2R a 8R)', { tipo: 'e', dat2: 'rr', rp: 1.28e7, ra: 5.12e7 }]
+    ] },
+  escape: { name: 'Energía, lanzamiento y velocidad de escape', fields: [...BODYF, F('m', 'Masa del cuerpo lanzado <span class="nt">m</span>', 'kg', 1e-9), SEL('pos', 'Punto de lanzamiento dado como', [['h', 'Altura h sobre la superficie'], ['r', 'Distancia al centro r']]), F('r', 'Punto de lanzamiento', 'm', 0), F('v', 'Velocidad de lanzamiento <span class="nt">v</span>', 'm/s', 0)],
+    ex: [
+      ['Velocidad de escape de la Tierra → 1,1·10⁴ m/s', {}],
+      ['Lanzado a 7,9 km/s desde la superficie: queda ligado (E < 0)', { v: 7900 }],
+      ['Lanzado a 15 km/s: trayectoria hiperbólica (E > 0)', { v: 15000 }],
+      ['Velocidad de escape desde la Luna', { body: 'luna', v: 2400 }],
+      ['Velocidad de escape desde el Sol', { body: 'sol', v: 6.2e5 }]
+    ] }
+};
+const st = { sc: 'campo', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...(MD[k].ex[0][1]) };
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = st.sc === 'campo' ? calcCampo(p) : st.sc === 'dos' ? calcDos(p) : st.sc === 'orbita' ? calcOrb(p) : calcEsc(p); return R; }
+const HINT = { campo: 'Compara dos puntos: g decrece con el cuadrado de la distancia y la energía potencial es negativa y crece hacia 0 al alejarse.', dos: 'Entre dos masas hay un punto donde sus campos se anulan; está más cerca de la masa menor.', orbita: 'Pulsa animar: la velocidad de la elipse es mayor en el perihelio y cambian Ek y Ep, pero la energía total se mantiene.', escape: 'Cambia la velocidad: la energía total E = Ek + Ep decide si el cuerpo queda ligado, escapa justo o escapa con velocidad sobrante.' };
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'campo') {
+    const A = r.a, B = r.b;
+    o.rows.push(row('Distancia al centro r', fmtS(A.r), 'm'), row('Campo g = GM/r²', fmtS(A.g), 'N/kg', true), row('Fuerza F = m·g', fmtS(A.F), 'N'));
+    o.rows2.push(row('Potencial V = −GM/r', fmtS(A.V), 'J/kg'), row('Energía potencial Ep = m·V', fmtS(A.Ep), 'J', true), row('g en la superficie', fmtS(r.gs), 'N/kg'));
+    if (B) o.rows2.push(row('Punto 2: r', fmtS(B.r), 'm'), row('Punto 2: g', fmtS(B.g), 'N/kg', true), row('Punto 2: Ep', fmtS(B.Ep), 'J'), row('Cociente g₁/g₂', fmtS(A.g / B.g), ''), row('Trabajo del agente externo W = ΔEp = m·(V₂ − V₁)', fmtS(B.Ep - A.Ep), 'J', true), row('Trabajo de la fuerza gravitatoria', fmtS(A.Ep - B.Ep), 'J'));
+    o.means.push(`<p>g = G·M/r² = ${fmtS(G)}·${fmtS(r.M)}/(${fmtS(A.r)})² = <b>${fmtS(A.g)} N/kg</b> (es también la aceleración de caída libre). La fuerza sobre la masa m es F = m·g = <b>${fmtS(A.F)} N</b>. Si r se multiplica por 2, g se divide por 4.</p>`, `<p>El potencial es V = −GM/r = ${fmtS(A.V)} J/kg y la energía potencial Ep = m·V = <b>${fmtS(A.Ep)} J</b>: es negativa porque se toma Ep = 0 a distancia infinita.${B ? ` Para pasar del punto 1 al 2 un agente externo, a velocidad constante pequeña, hace el trabajo W = ΔEp = <b>${fmtS(B.Ep - A.Ep)} J</b>; la fuerza gravitatoria hace el trabajo opuesto.` : ''}</p>`);
+    return o;
+  }
+  if (st.sc === 'dos') {
+    o.rows.push(row('Punto donde g = 0 (distancia a M₁)', fmtS(r.x0), 'm', true), row('x/d en ese punto', fmtS(r.x0 / p.d), ''), row('Cociente M₁/M₂', fmtS(r.ratio), ''));
+    o.rows2.push(row(`Punto estudiado: x`, fmtS(r.xx), 'm'), row('Campo g en ese punto', fmtS(Math.abs(r.g)), 'N/kg', true), row('Sentido de g', Math.abs(r.g) < 1e-9 * G * (p.M1 + p.M2) / (p.d * p.d) ? 'campo nulo' : r.g < 0 ? 'hacia M₁ (izquierda)' : 'hacia M₂ (derecha)', ''), row('Potencial V (suma escalar)', fmtS(r.V), 'J/kg', true), row('Potencial en el punto neutro', fmtS(r.V0), 'J/kg'));
+    o.means.push(`<p>En un punto entre las masas los dos campos tienen sentidos opuestos: g = −GM₁/x² + GM₂/(d − x)². Se anula cuando x/(d − x) = √(M₁/M₂), es decir x = d/(1 + √(M₂/M₁)) = <b>${fmtS(r.x0)} m</b> (a ${fmtS(r.x0 / p.d)}·d de M₁).</p>`, `<p>El potencial es un escalar y se suma: V = −GM₁/x − GM₂/(d − x). En el punto neutro V = ${fmtS(r.V0)} J/kg, que <b>no</b> es cero: que se anule el campo no significa que se anule el potencial.</p>`);
+    return o;
+  }
+  if (st.sc === 'orbita') {
+    const c = p.tipo === 'c';
+    if (r.Mcalc) o.rows.push(row('Masa del cuerpo central M = 4π²r³/(G·T²)', fmtS(r.M), 'kg', true), row('Densidad media (con el radio R)', fmtS(r.dens), 'kg/m³', true));
+    if (c) o.rows.push(row('Radio de la órbita r', fmtS(r.a), 'm', p.dat === 'T'), row('Altura sobre la superficie', fmtS(r.a - r.R), 'm'), row('Velocidad orbital v = √(GM/r)', fmtS(r.vc), 'm/s', true), row('Periodo T', fmtS(r.T), 's', true));
+    else o.rows.push(row('Semieje mayor a', fmtS(r.a), 'm'), row('Perihelio / afelio', `${fmtS(r.rp)} / ${fmtS(r.ra)}`, 'm', true), row('Excentricidad e', fmtS(r.e), ''), row('Periodo T', fmtS(r.T), 's', true));
+    const tt = tfmt(r.T); if (tt) o.rows[o.rows.length - 1].v += ` <span class="u">(${tt})</span>`;
+    if (c) o.rows2.push(row('Energía cinética Ek = GMm/2r', fmtS(r.mu * r.m / (2 * r.a)), 'J'), row('Energía potencial Ep = −GMm/r', fmtS(-r.mu * r.m / r.a), 'J'), row('Energía total E = −GMm/2r', fmtS(r.Et), 'J', true), row('Cociente T²/r³ = 4π²/GM', fmtS(r.T * r.T / r.a ** 3), 's²/m³'));
+    else o.rows2.push(row('Velocidad en el perihelio', fmtS(r.vp), 'm/s', true), row('Velocidad en el afelio', fmtS(r.va), 'm/s', true), row('Cociente v_p/v_a = r_a/r_p', fmtS(r.vp / r.va), ''), row('Energía total E = −GMm/2a', fmtS(r.Et), 'J'), row('Cociente T²/a³ = 4π²/GM', fmtS(r.T * r.T / r.a ** 3), 's²/m³'));
+    o.means.push(c ? `<p>La fuerza gravitatoria hace de fuerza centrípeta: mv²/r = GMm/r², de donde <b>v = √(GM/r)</b> = ${fmtS(r.vc)} m/s, y como v = 2πr/T se obtiene la tercera ley de Kepler: <b>T² = 4π²r³/(GM)</b>. Cuanto menor es el radio, mayor es la velocidad y menor el periodo.</p>` : `<p><b>Kepler 1:</b> la órbita es una elipse con el cuerpo central en un foco. <b>Kepler 2:</b> el radio vector barre áreas iguales en tiempos iguales, así que la velocidad es máxima en el perihelio: v_p/v_a = r_a/r_p = ${fmtS(r.vp / r.va)}. <b>Kepler 3:</b> T² = 4π²a³/(GM) con a = (r_p + r_a)/2 = ${fmtS(r.a)} m.</p>`);
+    o.means.push(`<p>La energía total de un satélite en órbita es <b>E = Ek + Ep = −GMm/(2${c ? 'r' : 'a'})</b> = ${fmtS(r.Et)} J, negativa porque está ligado. Si pierde energía por rozamiento, E se hace más negativa: el radio disminuye y la velocidad <b>aumenta</b>.</p>`);
+    return o;
+  }
+  const Ev = r.Et; const tipo = r.type === 'lig' ? 'Ligado (círculo o elipse)' : r.type === 'par' ? 'Parábola (escape justo)' : 'Hipérbola (escapa)';
+  o.rows.push(row('Velocidad de escape desde ese punto', fmtS(r.ve), 'm/s', true), row('Velocidad de una órbita circular a esa distancia', fmtS(r.vc), 'm/s'), row('Energía total por kg: E/m = ½v² − GM/r', fmtS(r.Et), 'J/kg', true));
+  o.rows2.push(row('Ek/m = ½v²', fmtS(r.Ek), 'J/kg'), row('Ep/m = −GM/r', fmtS(r.Ep), 'J/kg'), row('Energía total del cuerpo E', fmtS(r.Et * r.m), 'J'), row('Trayectoria', tipo, ''), row('Si se lanza en vertical, distancia máxima al centro', r.type === 'lig' ? fmtS(r.rmax) : 'no vuelve', r.type === 'lig' ? 'm' : ''), row('Cociente v/v_escape', fmtS(p.v / r.ve), ''));
+  o.means.push(`<p>La velocidad de escape es la que da energía total cero: ½v² − GM/r = 0, es decir <b>v<sub>esc</sub> = √(2GM/r) = √2·v<sub>orbital</sub></b> = ${fmtS(r.ve)} m/s. Con E &lt; 0 el cuerpo queda ligado; con E = 0 sigue una parábola; con E &gt; 0 una hipérbola.</p>`);
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+const body = (x, cx, cy, rad, col, a = 0.9) => { x.fillStyle = col; x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, rad, 0, 7); x.fill(); x.globalAlpha = 1; };
+function drawCampo() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 170), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B');
+  const rs = [r.a.r].concat(r.b ? [r.b.r] : []), rmax = Math.max(...rs, r.R) * 1.08, X0 = 36, sc = (w - X0 - 30) / rmax, cy = 80, Rp = Math.max(10, Math.min(60, r.R * sc));
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('M (centro del cuerpo a la izquierda)', 8, 14);
+  body(x, X0 - Math.max(0, Rp - 20), cy, Rp, tok('--B'), 0.35); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.arc(X0 - Math.max(0, Rp - 20), cy, Rp, 0, 7); x.stroke();
+  const x0 = X0 - Math.max(0, Rp - 20); line(x, x0, cy, w - 14, cy, mu, 1);
+  const gmax = Math.max(r.a.g, r.b ? r.b.g : 0);
+  [[r.a, cA, '1'], r.b ? [r.b, cB, '2'] : null].filter(Boolean).forEach(([q, col, n]) => { const px = x0 + q.r * sc; body(x, px, cy, 6, col, 1); const k = +n - 1, len = 14 + 56 * q.g / gmax; arrow(x, px - 8, cy + 24 + 10 * k, px - 8 - len, cy + 24 + 10 * k, col); label(x, `${n}: g = ${fmtS(q.g)} N/kg`, px, cy - 14 - 14 * k, col, 'center', 10); label(x, `r = ${fmtS(q.r)} m`, px, cy + 52 + 14 * k, col, 'center', 10); });
+}
+function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function drawDos() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 170), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const X0 = 50, X1 = w - 50, W = X1 - X0, cy = 78, rad = m => 12 + 22 * Math.cbrt(m / Math.max(p.M1, p.M2)), px = v => X0 + v / p.d * W;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`d = ${fmtS(p.d)} m · M₁/M₂ = ${fmtS(r.ratio)}`, 8, 14); line(x, X0, cy, X1, cy, mu, 1);
+  body(x, X0, cy, rad(p.M1), cA); body(x, X1, cy, rad(p.M2), cB); label(x, '1', X0, cy + 4, '#fff', 'center', 12); label(x, '2', X1, cy + 4, '#fff', 'center', 12);
+  body(x, px(r.x0), cy, 5, cm, 1); label(x, 'g = 0', px(r.x0), cy - 14, cm, 'center', 10);
+  const q = px(r.xx); if (Math.abs(r.xx - r.x0) > 1e-6 * p.d) { body(x, q, cy, 6, ink, 1); label(x, 'P', q, cy - 14, ink, 'center', 10); const gm = Math.abs(r.g), s = Math.max(14, Math.min(60, 14 + 8 * Math.log10(1 + gm / (G * (p.M1 + p.M2) / (p.d * p.d))))), dir = r.g < 0 ? -1 : 1; arrow(x, q, cy + 28, q + dir * s, cy + 28, ink); }
+  label(x, 'x', px(r.xx), cy + 58, mu, 'center', 10); line(x, X0, cy + 50, px(r.xx), cy + 50, mu, 1);
+}
+function drawOrbita() {
+  const c = $('c0'), p = par(), r = R, aa = r.a, bb = aa * Math.sqrt(1 - r.e * r.e), HH = w => Math.round(Math.min(300, Math.max(160, 2 * bb * Math.min((w - 60) / (2 * aa), 130 / bb) + 110))), { x, w } = prep(c, HH), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`T = ${fmtS(r.T)} s${tfmt(r.T) ? ' (' + tfmt(r.T) + ')' : ''} · t = ${fmtS(st.u)} T`, 8, 14);
+  const a = r.a, b = a * Math.sqrt(1 - r.e * r.e), cxw = w / 2, cyh = Math.round(HH(w) / 2) + 6, sc = Math.min((w - 60) / (2 * a), 130 / b); // foco en (cxw+ae·sc) desplazado
+  const ox = cxw + 0, fxp = cxw + r.e * a * sc; // el centro de la elipse queda en cxw, el foco a la derecha de e·a? lo situamos a la derecha
+  x.strokeStyle = mu; x.lineWidth = 1.5; x.setLineDash([5, 4]); x.beginPath(); x.ellipse(ox, cyh, a * sc, b * sc, 0, 0, 7); x.stroke(); x.setLineDash([]);
+  const Rp = Math.max(7, Math.min(46, r.R * sc)); body(x, fxp, cyh, Rp, cB, 0.5); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.arc(fxp, cyh, Rp, 0, 7); x.stroke(); label(x, 'M', fxp, cyh + 4, ink, 'center', 11);
+  const Mn = TAU * st.u, e = r.e; let E = Mn; for (let i = 0; i < 40; i++) E = E - (E - e * Math.sin(E) - Mn) / (1 - e * Math.cos(E));
+  const ex = a * (Math.cos(E) - e), ey = b * Math.sin(E), sx = fxp + ex * sc, sy = cyh - ey * sc, rr = a * (1 - e * Math.cos(E));
+  x.strokeStyle = cm; x.lineWidth = 1.2; x.beginPath(); x.moveTo(fxp, cyh); x.lineTo(sx, sy); x.stroke();
+  const vv = Math.sqrt(r.mu * (2 / rr - 1 / a)), tx = -a * Math.sin(E), ty = b * Math.cos(E), tn = Math.hypot(tx, ty), len = 26 + 24 * vv / r.vp;
+  arrow(x, sx, sy, sx + tx / tn * len, sy - ty / tn * len, cA); const fl = 24, fxd = fxp - sx, fyd = cyh - sy, fn = Math.hypot(fxd, fyd); arrow(x, sx, sy, sx + fxd / fn * fl, sy + fyd / fn * fl, cB);
+  body(x, sx, sy, 6, cA, 1); label(x, `v = ${fmtS(vv)} m/s`, sx + tx / tn * len, sy - ty / tn * len - 8, cA, 'center', 10); label(x, 'F', sx + fxd / fn * fl, sy + fyd / fn * fl + 12, cB, 'center', 10);
+  R._now = { rr, vv };
+}
+function drawEscape() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 230), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const cx = w * 0.3, cy = 160, Rp = 38; body(x, cx, cy, Rp, cB, 0.4); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, Rp, 0, 7); x.stroke();
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('E < 0 elipse/círculo · E = 0 parábola · E > 0 hipérbola', 8, 14);
+  const y0 = cy - Rp, col = k => r.type === k ? cA : mu, lw = k => r.type === k ? 3.4 : 1.4;
+  x.setLineDash([]); x.strokeStyle = col('lig'); x.lineWidth = lw('lig'); x.beginPath(); x.ellipse(cx, y0 - 45, 22, 45, 0, 0, 7); x.stroke();
+  x.strokeStyle = col('par'); x.lineWidth = lw('par'); x.beginPath(); x.moveTo(cx, y0); x.quadraticCurveTo(cx + 55, y0 - 70, w * 0.62, 24); x.stroke();
+  x.strokeStyle = col('hyp'); x.lineWidth = lw('hyp'); x.beginPath(); x.moveTo(cx, y0); x.quadraticCurveTo(cx + 80, y0 - 18, w - 18, 60); x.stroke();
+  label(x, 'ligada', cx - 28, y0 - 55, col('lig'), 'right', 10); label(x, 'parábola', w * 0.62, 18, col('par'), 'center', 10); label(x, 'hipérbola', w - 18, 54, col('hyp'), 'right', 10);
+  body(x, cx, y0, 5, cA, 1); label(x, `v = ${fmtS(p.v)} m/s`, cx - 12, y0 + 18, ink, 'right', 10); label(x, `v_esc = ${fmtS(r.ve)} m/s`, w - 14, cy + 40, cm, 'right', 11); label(x, `E/m = ${fmtS(r.Et)} J/kg`, w - 14, cy + 58, ink, 'right', 11);
+  arrow(x, cx, y0, cx, y0 - 30, cA);
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ campo: drawCampo, dos: drawDos, orbita: drawOrbita, escape: drawEscape })[st.sc](); }
+function drawPlotMain() {
+  const c = $('c1'), r = R; if (!r || r.err) { c.parentElement.hidden = true; return; } c.parentElement.hidden = false; const p = par();
+  if (st.sc === 'campo') {
+    const r0 = r.R, rm = Math.max(r.a.r, r.b ? r.b.r : 0) * 1.5, N = 160, pts = [], pv = []; for (let i = 0; i <= N; i++) { const rr = r0 + (rm - r0) * i / N; pts.push([rr, G * r.M / (rr * rr)]); }
+    plotG(c, { title: 'Campo g(r) = GM/r² (N/kg) fuera del cuerpo', xl: 'r (m)', xmin: 0, xmax: rm, ymin: 0, ymax: r.gs * 1.1, series: [{ c: '--B', pts }], mk: [{ x: r.a.r, y: r.a.g, c: '--A', t: '1' }].concat(r.b ? [{ x: r.b.r, y: r.b.g, c: '--meet', t: '2' }] : []) });
+  } else if (st.sc === 'dos') {
+    const N = 300, pts = [], S = G * (p.M1 + p.M2) / ((p.d / 2) ** 2) * 6; for (let i = 1; i < N; i++) { const xx = p.d * i / N; pts.push([xx / p.d, r.gv(xx)]); }
+    plotG(c, { title: 'Campo g(x) entre las masas (N/kg): + hacia M₂, − hacia M₁', xl: 'x/d', xmin: 0, xmax: 1, ymin: -S, ymax: S, series: [{ c: '--B', pts }], mk: [{ x: r.x0 / p.d, y: 0, c: '--meet', t: 'g = 0' }, { x: r.xx / p.d, y: r.g, c: '--A', t: 'P' }].filter(m => m.t !== 'P' || Math.abs(r.xx - r.x0) > 1e-6 * p.d) });
+  } else if (st.sc === 'orbita') {
+    const mu = r.mu, m = r.m, big = r.ra > 3 * r.R || r.rp > 3 * r.R, rmin = big ? r.rp * 0.8 : r.R, rmax = big ? r.ra * 1.15 : Math.max(8 * r.R, r.ra * 1.15), N = 120, ek = [], ep = [], et = []; for (let i = 0; i <= N; i++) { const rr = rmin + (rmax - rmin) * i / N; ep.push([rr, -mu / rr]); ek.push([rr, mu / (2 * rr)]); et.push([rr, -mu / (2 * rr)]); }
+    const now = r._now || { rr: r.a }, Epn = -mu / now.rr, Etn = -mu / (2 * r.a);
+    plotG(c, { title: 'Energías por kg (J/kg): Ek (rojo), Ep (azul), E total (verde) frente a r', xl: 'r (m)', xmin: rmin, xmax: rmax, ymin: -mu / rmin * 1.05, ymax: mu / (2 * rmin) * 1.05, series: [{ c: '--A', pts: ek }, { c: '--B', pts: ep }, { c: '--meet', pts: et, dash: true }], mk: [{ x: now.rr, y: Epn, c: '--B' }, { x: now.rr, y: Etn - Epn, c: '--A' }, { x: now.rr, y: Etn, c: '--meet' }] });
+  } else {
+    const rmin = r.R, rmax = Math.max(r.r * 1.3, r.type === 'lig' ? Math.min(r.rmax * 1.1, 12 * r.R) : r.r * 4, 4 * r.R), N = 160, pts = [], et = [[rmin, r.Et], [rmax, r.Et]]; for (let i = 0; i <= N; i++) { const rr = rmin + (rmax - rmin) * i / N; pts.push([rr, -r.mu / rr]); }
+    plotG(c, { title: 'Pozo de potencial V(r) = −GM/r (J/kg) y energía total E/m', xl: 'r (m)', xmin: rmin, xmax: rmax, ymin: -r.mu / rmin * 1.05, ymax: Math.max(r.Et * 1.2, r.mu / rmin * 0.15), series: [{ c: '--B', pts }, { c: '--A', pts: et, dash: true, lw: 2.5 }], mk: [{ x: r.r, y: r.Ep, c: '--B' }].concat(r.type === 'lig' && r.rmax <= rmax ? [{ x: r.rmax, y: r.Et, c: '--meet', t: 'r máx' }] : []) });
+  }
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); st.u = 0; update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = HINT[st.sc]; $('ctl').hidden = st.sc !== 'orbita';
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  if (!st.playing || !R || R.err || st.sc !== 'orbita') { lastT = 0; return; }
+  st.u += dt / 6; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (1 periodo = 6 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (1 periodo = 6 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; st.playing = false; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
