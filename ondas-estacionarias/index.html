@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Ondas estacionarias</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Ondas</div>
+    <h1>Ondas estacionarias <span class="eq">f<sub>n</sub> = n·v/2L</span></h1>
+    <p>Armónicos en cuerdas y tubos con distintos extremos, con nodos y vientres animados, y la columna de aire que resuena con un diapasón.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (1 periodo = 3 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const TAU = 2 * Math.PI;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis, on) => ({ id, lab, sel: opts, vis, on });
+
+function plotN(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 220 : 210), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 20, Rr = w - 14, T = 24, B = h - 30, y0 = o.ymin ?? 0, x0 = o.xmin ?? 0, px = v => L + (v - x0) / (o.xmax - x0) * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sx = nice(o.xmax - x0); x.textAlign = 'center'; for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); x.strokeStyle = ln; x.beginPath(); x.moveTo(px(v), B); x.lineTo(px(v), T); x.stroke(); }
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4);
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 3; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x), py(m.y) - 9, tok(m.c), 'center', 10); });
+}
+
+/* ---------- Cuerdas y tubos ---------- */
+const BND = { cuerda: { nn: ['N', 'N'], nl: ['N', 'A'] }, tubo: { aa: ['A', 'A'], ca: ['N', 'A'] } };
+function onda(p) {
+  const bd = BND[p.sc][p.ext], same = bd[0] === bd[1];
+  let v = p.vs === 'T' ? Math.sqrt(p.T / p.mu) : p.v;
+  if (!(v > 0)) return { err: 'La velocidad de la onda debe ser positiva.' };
+  const K = same ? 2 : 4, step = same ? 1 : 2; let n = Math.round(p.n), warn = '', L, f1, nShow = n;
+  if (!same && n % 2 === 0) { n += 1; warn = 'Con un extremo libre (o cerrado y otro abierto) solo existen armónicos impares: se muestra el siguiente.'; }
+  if (n < 1) return { err: 'El armónico n debe ser 1 o mayor.' };
+  if (p.dat === 'L') { L = p.L; f1 = v / (K * L); }
+  else if (p.dat === 'f') { f1 = p.f / n; L = v / (K * f1); }
+  else { const a = Math.min(p.fa, p.fb), b = Math.max(p.fa, p.fb), dlt = b - a; if (!(dlt > 0)) return { err: 'Las dos frecuencias deben ser distintas.' }; f1 = same ? dlt : dlt / 2; L = v / (K * f1); const q = a / f1, ok = Math.abs(q - Math.round(q)) < 1e-6 * Math.max(1, q) && (same || Math.round(q) % 2 === 1); if (!ok) warn = 'Estas dos frecuencias no son armónicos consecutivos de este sistema.'; n = Math.max(1, Math.round(q)); if (!same && n % 2 === 0) n += 1; }
+  if (!(L > 0 && f1 > 0)) return { err: 'Revisa los datos: todos los valores deben ser positivos.' };
+  const lam = K * L / n, f = n * f1, k = TAU / lam, w = TAU * f;
+  const nodes = same ? (bd[0] === 'N' ? n + 1 : n) : (n + 1) / 2, ants = same ? (bd[0] === 'N' ? n : n + 1) : (n + 1) / 2;
+  const phi = x => bd[0] === 'N' ? Math.sin(k * x) : Math.cos(k * x);
+  return { bd, same, v, L, f1, n, lam, f, k, w, nodes, ants, phi, warn, harm: Array.from({ length: 8 }, (_, i) => same ? i + 1 : 2 * i + 1), A: p.A };
+}
+/* ---------- Columna de aire con diapasón ---------- */
+function columna(p) {
+  const closed = p.ext === 'c', f = p.f; let v = p.v;
+  if (!(f > 0)) return { err: 'La frecuencia debe ser positiva.' };
+  if (p.dat === 'L') { if (!(p.L1 > 0)) return { err: 'La longitud debe ser positiva.' }; v = (closed ? 4 : 2) * p.L1 * f; }
+  if (!(v > 0 && p.Lmax > 0)) return { err: 'Revisa los datos: velocidad y longitud máxima deben ser positivas.' };
+  const lam = v / f, Ln = k => closed ? (2 * k - 1) * lam / 4 : k * lam / 2, list = []; for (let k = 1; Ln(k) <= p.Lmax * (1 + 1e-9) && k < 30; k++) list.push(Ln(k));
+  const kk = Math.max(1, Math.round(p.k)); return { closed, f, v, lam, Ln, list, kk, Lk: Ln(kk), step: lam / 2 };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const COMUN = (extOpts) => [SEL('ext', 'Extremos', extOpts),
+  SEL('vs', 'Velocidad de la onda', [['v', 'Conozco la velocidad v'], ['T', 'La calculo con la tensión y la densidad lineal (v = √(T/μ))']]),
+  F('v', 'Velocidad de la onda <span class="nt">v</span>', 'm/s', 1e-9, null, p => p.vs === 'v'), F('T', 'Tensión <span class="nt">T</span>', 'N', 1e-9, null, p => p.vs === 'T'), F('mu', 'Densidad lineal <span class="nt">μ</span>', 'kg/m', 1e-9, null, p => p.vs === 'T'),
+  SEL('dat', 'Dato', [['L', 'Conozco la longitud L y calculo las frecuencias'], ['f', 'Conozco la frecuencia del armónico n y calculo L'], ['cons', 'Conozco dos armónicos consecutivos']]),
+  F('L', 'Longitud <span class="nt">L</span>', 'm', 1e-9, null, p => p.dat === 'L'), F('f', 'Frecuencia del armónico <span class="nt">f</span>', 'Hz', 1e-9, null, p => p.dat === 'f'),
+  F('fa', 'Primera frecuencia', 'Hz', 1e-9, null, p => p.dat === 'cons'), F('fb', 'Frecuencia del siguiente armónico', 'Hz', 1e-9, null, p => p.dat === 'cons'),
+  F('n', 'Armónico representado <span class="nt">n</span>', '', 1, 20, p => p.dat !== 'cons'), F('A', 'Amplitud (solo para el dibujo)', 'mm', 1e-6)];
+const DEF = {
+  cuerda: { sc: 'cuerda', ext: 'nn', vs: 'v', v: 140, T: 100, mu: 0.01, dat: 'L', L: 1.2, f: 58, fa: 340, fb: 425, n: 1, A: 10 },
+  tubo: { sc: 'tubo', ext: 'aa', vs: 'v', v: 340, T: 100, mu: 0.01, dat: 'L', L: 0.5, f: 300, fa: 300, fb: 360, n: 1, A: 10 },
+  columna: { sc: 'columna', ext: 'c', dat: 'v', f: 486, v: 340, L1: 0.2, Lmax: 1.2, k: 1 }
+};
+const MD = {
+  cuerda: { name: 'Ondas estacionarias en una cuerda', fields: COMUN([['nn', 'Los dos extremos fijos'], ['nl', 'Un extremo fijo y otro libre']]),
+    ex: [
+      ['Ej. 15.1: cuerda de 1,20 m con v = 140 m/s → 58 Hz', {}],
+      ['Ej. 15.2: f₁ = 150 Hz y v = 240 m/s → L = 0,80 m', { v: 240, dat: 'f', f: 150, n: 1 }],
+      ['Cuerda de 0,500 m con v = 225 m/s: armónico 2', { v: 225, L: 0.5, n: 2 }],
+      ['P6: la tensión se duplica → v = √(T/μ) crece √2', { vs: 'T', T: 200, mu: 0.01, L: 0.4, n: 1 }],
+      ['P10: armónicos consecutivos de 340 Hz y 425 Hz → f₁ = 85 Hz', { dat: 'cons', fa: 340, fb: 425, v: 122 }],
+      ['Comprueba 5: cuerda vertical con extremo inferior libre, v = 24 m/s y f₁ = 5,0 Hz → 1,2 m', { ext: 'nl', v: 24, dat: 'f', f: 5, n: 1 }],
+      ['Tercer armónico de una cuerda fija en los dos extremos', { v: 140, L: 1.2, n: 3 }]
+    ] },
+  tubo: { name: 'Ondas estacionarias en un tubo', fields: COMUN([['aa', 'Abierto por los dos extremos'], ['ca', 'Cerrado por un extremo y abierto por el otro']]),
+    ex: [
+      ['P18: tubo abierto con armónicos de 300 y 360 Hz → f₁ = 60 Hz y L = 2,83 m', { ext: 'aa', dat: 'cons', fa: 300, fb: 360 }],
+      ['P12: tubo cerrado-abierto con armónicos de 300 y 420 Hz → f₁ = 60 Hz', { ext: 'ca', dat: 'cons', fa: 300, fb: 420 }],
+      ['Comprueba 4: tubo cerrado-abierto con 126 y 210 Hz → f₁ = 42 Hz', { ext: 'ca', dat: 'cons', fa: 126, fb: 210 }],
+      ['Tubo abierto de 0,50 m: primer armónico', { ext: 'aa', L: 0.5, n: 1 }],
+      ['Tubo cerrado-abierto de 0,50 m: tercer armónico', { ext: 'ca', L: 0.5, n: 3 }],
+      ['Ej. 15.3: tubo cerrado-abierto y tubo abierto con la misma λ₁ → L_X/L_Y = 1/2', { ext: 'ca', L: 0.25, n: 1 }]
+    ] },
+  columna: { name: 'Columna de aire con diapasón (resonancia)', fields: [SEL('ext', 'Tubo', [['c', 'Cerrado por el agua (un extremo cerrado)'], ['a', 'Abierto por los dos extremos']]), F('f', 'Frecuencia del diapasón', 'Hz', 1e-9),
+      SEL('dat', 'Dato', [['v', 'Conozco la velocidad del sonido'], ['L', 'Conozco la primera longitud que resuena y calculo v']]), F('v', 'Velocidad del sonido <span class="nt">v</span>', 'm/s', 1e-9, null, p => p.dat === 'v'), F('L1', 'Primera longitud que resuena', 'm', 1e-9, null, p => p.dat === 'L'),
+      F('Lmax', 'Longitud máxima de la columna', 'm', 1e-3), F('k', 'Resonancia que se dibuja (1, 2, 3…)', '', 1, 20)],
+    ex: [
+      ['Ej. 15.5: diapasón de 486 Hz con v = 340 m/s → 0,175 m y 0,525 m (0,35 m más)', { ext: 'c', f: 486, dat: 'v', v: 340, Lmax: 1.2, k: 1 }],
+      ['P14: 425 Hz en un tubo cerrado de longitud variable entre 0,50 m y 1,20 m', { ext: 'c', f: 425, dat: 'v', v: 340, Lmax: 1.2, k: 2 }],
+      ['P15: 427 Hz y primera resonancia a 20,0 cm → v ≈ 342 m/s', { ext: 'c', f: 427, dat: 'L', L1: 0.2, Lmax: 1.2, k: 1 }],
+      ['P17: tubo abierto por los dos extremos con diapasón de 586 Hz', { ext: 'a', f: 586, dat: 'v', v: 340, Lmax: 1.2, k: 1 }]
+    ] }
+};
+const st = { sc: 'cuerda', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...(MD[k].ex[0][1]) };
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = st.sc === 'columna' ? columna(p) : onda(p); return R; }
+const hintTxt = () => st.sc === 'columna' ? 'Cada vez que la columna de aire encaja un número semientero de longitudes de onda en la forma adecuada, el sonido del tubo se hace muy intenso: resonancia.' : 'Pulsa animar y mira los nodos (siempre quietos) y los vientres (oscilan al máximo). Cambia el armónico n o la longitud y observa las frecuencias.';
+const kind = { cuerda: ['nn', 'nl'], tubo: ['aa', 'ca'] };
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'columna') {
+    o.rows.push(row('Velocidad del sonido', fmtS(r.v), 'm/s', p.dat === 'L'), row('Longitud de onda λ = v/f', fmtS(r.lam), 'm'), row('Primera longitud que resuena', fmtS(r.Ln(1)), 'm', true));
+    o.rows2.push(row('Separación entre resonancias consecutivas λ/2', fmtS(r.step), 'm', true), row(`Longitudes que resuenan hasta ${fmtS(p.Lmax)} m`, r.list.length ? r.list.map(fmtS).join(' · ') + ' m' : 'ninguna', ''), row(`Resonancia ${r.kk}: longitud`, fmtS(r.Lk), 'm'));
+    o.means.push(r.closed ? `<p>El agua cierra el extremo inferior (nodo) y el extremo superior abierto es un vientre: la columna contiene un número impar de cuartos de onda, L = (2k − 1)·λ/4. El primero es L = λ/4 = ${fmtS(r.lam)}/4 = <b>${fmtS(r.Ln(1))} m</b>. Para pasar a la siguiente resonancia hay que alargar la columna <b>λ/2 = ${fmtS(r.step)} m</b>.</p>` : `<p>Un tubo abierto por los dos extremos tiene vientres en ambos: L = k·λ/2. El primero es L = λ/2 = <b>${fmtS(r.Ln(1))} m</b> y para la siguiente hay que alargarlo λ/2 = ${fmtS(r.step)} m.</p>`);
+    if (p.dat === 'L') o.means.push(`<p>Con la primera resonancia: λ = ${r.closed ? '4' : '2'}·L = ${fmtS(r.lam)} m y v = f·λ = ${fmtS(p.f)}·${fmtS(r.lam)} = <b>${fmtS(r.v)} m/s</b>.</p>`);
+    return o;
+  }
+  const same = r.same, bt = r.bd.join('–'), tipo = st.sc === 'cuerda' ? (same ? 'ambos extremos fijos (nodo–nodo)' : 'un extremo fijo y otro libre (nodo–vientre)') : (same ? 'abierto por los dos extremos (vientre–vientre)' : 'cerrado por un extremo y abierto por el otro (nodo–vientre)');
+  if (r.warn) { o.status = r.warn; o.cls = 'warn'; }
+  o.rows.push(row('Longitud L', fmtS(r.L), 'm', p.dat !== 'L'), row('Primer armónico f₁', fmtS(r.f1), 'Hz', true), row(`Armónico n = ${r.n}: f`, fmtS(r.f), 'Hz', true));
+  o.rows2.push(row(`Longitud de onda λ = ${same ? '2L' : '4L'}/n`, fmtS(r.lam), 'm'), row('Velocidad de la onda', fmtS(r.v), 'm/s'), row('Nodos / vientres (con extremos)', `${r.nodes} / ${r.ants}`, ''), row('Distancia entre nodos consecutivos λ/2', fmtS(r.lam / 2), 'm'), row(st.sc === 'cuerda' ? 'Sonido en el aire (v = 340 m/s): λ' : 'Frecuencias de los armónicos', st.sc === 'cuerda' ? fmtS(340 / r.f) : r.harm.slice(0, 5).map(k => fmtS(k * r.f1)).join(' · '), st.sc === 'cuerda' ? 'm' : 'Hz'));
+  o.means.push(`<p><b>Condición de extremos:</b> ${tipo}. ${same ? 'Cabe un número entero de semilongitudes de onda: L = n·λ/2, λ<sub>n</sub> = 2L/n (n = 1, 2, 3…), f<sub>n</sub> = n·v/(2L): todas las frecuencias son múltiplos de f₁.' : 'Cabe un número impar de cuartos de onda: L = n·λ/4, λ<sub>n</sub> = 4L/n (n = 1, 3, 5…), f<sub>n</sub> = n·v/(4L): solo hay armónicos impares.'}</p>`);
+  o.means.push(p.dat === 'cons' ? `<p>Dos armónicos consecutivos se diferencian en ${same ? 'f₁' : '2·f₁'}: f₁ = ${fmtS(Math.abs(p.fb - p.fa))}${same ? '' : ' / 2'} = <b>${fmtS(r.f1)} Hz</b>, y L = v/(${same ? '2' : '4'}·f₁) = <b>${fmtS(r.L)} m</b>.</p>` : `<p>f₁ = v/(${same ? '2' : '4'}L) = ${fmtS(r.v)}/(${same ? '2' : '4'}·${fmtS(r.L)}) = <b>${fmtS(r.f1)} Hz</b> y f<sub>${r.n}</sub> = ${r.n}·f₁ = <b>${fmtS(r.f)} Hz</b>.</p>`);
+  o.means.push(`<p>En una onda estacionaria los <b>nodos</b> no se mueven nunca y los <b>vientres</b> oscilan con la amplitud máxima (el doble que cada onda viajera); los puntos de un mismo «lazo» oscilan en fase y los del lazo siguiente en oposición (desfase π). No transporta energía: son dos ondas que la transportan en sentidos opuestos.${st.sc === 'tubo' ? ' En un tubo las moléculas de aire oscilan de un lado a otro: máximo movimiento en los vientres y ninguno en los nodos (en el extremo cerrado siempre hay un nodo y en el abierto un vientre).' : ''}</p>`);
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function hatch(x, X, y0, y1, side, ink) { line(x, X, y0, X, y1, ink, 3); x.strokeStyle = ink; x.lineWidth = 1.3; for (let y = y0; y < y1; y += 8) { x.beginPath(); x.moveTo(X, y); x.lineTo(X + side * 8, y + 8); x.stroke(); } }
+function drawOnda() {
+  const c = $('c0'), p = par(), r = R, isStr = st.sc === 'cuerda', { x, w } = prep(c, () => isStr ? 210 : 250), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const X0 = 30, X1 = w - 30, W = X1 - X0, cos = Math.cos(TAU * st.u), px = xx => X0 + xx / r.L * W;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`Armónico n = ${r.n} · λ = ${fmtS(r.lam)} m · f = ${fmtS(r.f)} Hz · t = ${fmtS(st.u)} T`, 8, 14);
+  const cy = isStr ? 112 : 78, hA = isStr ? 62 : 36, NS = 400;
+  const mark = () => { for (let i = 0; i <= 2 * r.n + 2; i++) { const xx = i * r.lam / 4; if (xx > r.L * (1 + 1e-9)) break; const isNode = r.bd[0] === 'N' ? i % 2 === 0 : i % 2 === 1; label(x, isNode ? 'N' : 'A', px(xx), cy + (isStr ? hA + 26 : hA + 64), isNode ? cA : cB, 'center', 11); } };
+  if (isStr) {
+    hatch(x, X0, cy - 40, cy + 40, 1, ink); if (r.bd[1] === 'N') hatch(x, X1, cy - 40, cy + 40, -1, ink); else { line(x, X1 + 6, cy - 70, X1 + 6, cy + 70, ink, 3); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.ellipse(X1 + 6, cy - r.phi(r.L) * cos * hA, 5, 8, 0, 0, 7); x.stroke(); }
+    line(x, X0, cy, X1, cy, mu, 1); x.setLineDash([5, 4]); [-1, 1].forEach(s => { x.strokeStyle = mu; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i <= NS; i++) { const xx = r.L * i / NS, yy = cy - s * Math.abs(r.phi(xx)) * hA; i ? x.lineTo(px(xx), yy) : x.moveTo(px(xx), yy); } x.stroke(); }); x.setLineDash([]);
+    x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= NS; i++) { const xx = r.L * i / NS, yy = cy - r.phi(xx) * cos * hA; i ? x.lineTo(px(xx), yy) : x.moveTo(px(xx), yy); } x.stroke();
+    for (let i = 0; i <= 2 * r.n + 2; i++) { const xx = i * r.lam / 4; if (xx > r.L * (1 + 1e-9)) break; const isNode = r.bd[0] === 'N' ? i % 2 === 0 : i % 2 === 1; x.fillStyle = isNode ? cA : cB; x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(xx), isNode ? cy : cy - r.phi(xx) * cos * hA, 5.5, 0, 7); x.fill(); x.stroke(); }
+    mark(); label(x, 'N = nodo (no se mueve) · A = vientre (amplitud máxima)', 8, 204, mu, 'left', 10);
+  } else {
+    const cl = r.bd[0] === 'N', th = 44, ytop = cy - th / 2; x.fillStyle = cB; x.globalAlpha = 0.1; x.fillRect(X0, ytop, W, th); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.moveTo(X0, ytop); x.lineTo(X1, ytop); x.moveTo(X0, ytop + th); x.lineTo(X1, ytop + th); x.stroke(); if (cl) line(x, X0, ytop, X0, ytop + th, ink, 4);
+    const NC = Math.max(36, Math.round(W / 14)), dmax = Math.min(r.lam / 4 / r.L * W * 0.45, 22);
+    [cy - 14, cy, cy + 14].forEach(yy => { for (let i = 0; i <= NC; i++) { const xx = r.L * i / NC, sh = r.phi(xx) * cos * dmax; x.fillStyle = ink; x.globalAlpha = 0.8; x.beginPath(); x.arc(px(xx) + sh, yy, 2.8, 0, 7); x.fill(); x.globalAlpha = 1; } });
+    // representación de la onda estacionaria (como en el libro)
+    const cy2 = cy + th / 2 + 64, hA2 = 34; line(x, X0, cy2, X1, cy2, mu, 1); x.setLineDash([5, 4]); [-1, 1].forEach(s => { x.strokeStyle = mu; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i <= NS; i++) { const xx = r.L * i / NS, yy = cy2 - s * Math.abs(r.phi(xx)) * hA2; i ? x.lineTo(px(xx), yy) : x.moveTo(px(xx), yy); } x.stroke(); }); x.setLineDash([]);
+    x.strokeStyle = cm; x.lineWidth = 2.6; x.beginPath(); for (let i = 0; i <= NS; i++) { const xx = r.L * i / NS, yy = cy2 - r.phi(xx) * cos * hA2; i ? x.lineTo(px(xx), yy) : x.moveTo(px(xx), yy); } x.stroke();
+    for (let i = 0; i <= 2 * r.n + 2; i++) { const xx = i * r.lam / 4; if (xx > r.L * (1 + 1e-9)) break; const isNode = r.bd[0] === 'N' ? i % 2 === 0 : i % 2 === 1; label(x, isNode ? 'N' : 'A', px(xx), cy2 + hA2 + 18, isNode ? cA : cB, 'center', 11); }
+    label(x, cl ? 'extremo cerrado' : 'extremo abierto', X0, ytop - 8, mu, 'left', 10); label(x, 'extremo abierto', X1, ytop - 8, mu, 'right', 10); label(x, 'moléculas de aire (arriba) y desplazamiento (abajo)', 8, 244, mu, 'left', 10);
+  }
+}
+function drawColumna() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 300), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`Resonancia ${r.kk}: columna de aire de ${fmtS(r.Lk)} m · λ = ${fmtS(r.lam)} m`, 8, 14);
+  const top = 40, H = 220, Lmx = r.Lk * 1.3, sc = H / Lmx, cx = w / 2 - 40, tw = 46, aL = r.Lk * sc, cos = Math.cos(TAU * st.u);
+  x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.moveTo(cx - tw / 2, top - 6); x.lineTo(cx - tw / 2, top + aL + (r.closed ? H - aL + 10 : 0)); x.moveTo(cx + tw / 2, top - 6); x.lineTo(cx + tw / 2, top + aL + (r.closed ? H - aL + 10 : 0)); x.stroke();
+  if (r.closed) { x.fillStyle = cB; x.globalAlpha = 0.3; x.fillRect(cx - tw / 2, top + aL, tw, H - aL + 10); x.globalAlpha = 1; line(x, cx - tw / 2 - 6, top + aL, cx + tw / 2 + 6, top + aL, cB, 2.4); label(x, 'agua', cx + tw / 2 + 12, top + aL + 18, cB, 'left', 11); }
+  else line(x, cx - tw / 2, top + aL, cx + tw / 2, top + aL, ink, 0.1);
+  const bot = top + aL, kk = TAU / r.lam, phi = d => r.closed ? Math.cos(kk * d) : Math.cos(kk * d); // d = distancia desde el extremo superior (vientre) hacia abajo
+  // moléculas
+  for (let j = 0; j < 3; j++) for (let i = 0; i <= 44; i++) { const d = r.Lk * i / 44, sh = phi(d) * cos * 8; x.fillStyle = ink; x.globalAlpha = 0.75; x.beginPath(); x.arc(cx + (j - 1) * 12 + sh, top + d * sc, 2.4, 0, 7); x.fill(); x.globalAlpha = 1; }
+  // curva de desplazamiento a la derecha
+  const cx2 = cx + tw / 2 + 80; line(x, cx2, top, cx2, bot, mu, 1); x.setLineDash([5, 4]); [-1, 1].forEach(s => { x.strokeStyle = mu; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i <= 200; i++) { const d = r.Lk * i / 200; i ? x.lineTo(cx2 + s * Math.abs(phi(d)) * 40, top + d * sc) : x.moveTo(cx2 + s * Math.abs(phi(d)) * 40, top + d * sc); } x.stroke(); }); x.setLineDash([]);
+  x.strokeStyle = cm; x.lineWidth = 2.6; x.beginPath(); for (let i = 0; i <= 200; i++) { const d = r.Lk * i / 200, xx = cx2 + phi(d) * cos * 40; i ? x.lineTo(xx, top + d * sc) : x.moveTo(xx, top + d * sc); } x.stroke();
+  for (let i = 0; i <= 12; i++) { const d = i * r.lam / 4; if (d > r.Lk * (1 + 1e-9)) break; const isA = i % 2 === 0; label(x, isA ? 'A' : 'N', cx2 + 52, top + d * sc + 4, isA ? cB : cA, 'left', 11); }
+  label(x, 'diapasón', cx, top - 12, mu, 'center', 10);
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } if (st.sc === 'columna') drawColumna(); else drawOnda(); }
+function drawPlotMain() {
+  const c = $('c1'), r = R; if (!r || r.err || st.sc === 'columna') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  const fl = r.harm.map(k => k * r.f1), xmax = fl[fl.length - 1] * 1.08;
+  plotN(c, { title: 'Frecuencias de los armónicos (el seleccionado, en rojo)', xl: 'f (Hz)', xmin: 0, xmax, ymin: 0, ymax: 1.4, series: fl.map((f, i) => ({ c: r.harm[i] === r.n ? '--A' : '--B', pts: [[f, 0], [f, 1]], lw: r.harm[i] === r.n ? 4 : 2.6 })), mk: fl.map((f, i) => ({ x: f, y: 1, c: r.harm[i] === r.n ? '--A' : '--B', t: `n=${r.harm[i]}` })) });
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${typeof fd.u === 'function' ? fd.u(p) : fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = hintTxt();
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  if (!st.playing || !R || R.err) { lastT = 0; return; }
+  st.u += dt / 3; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (1 periodo = 3 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (1 periodo = 3 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
