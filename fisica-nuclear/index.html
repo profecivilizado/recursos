@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Física nuclear</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Física nuclear</div>
+    <h1>Física nuclear <span class="eq">E = μc²</span></h1>
+    <p>Defecto de masa y energía de enlace, desintegraciones α, β y γ, ley de desintegración radiactiva con vida media y fondo, y radio nuclear.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (4 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const UMEV = 931.5, MPU = 1.007276, MNU = 1.008665, MHU = 1.007825, MEU = 0.0005486, MHEU = 4.0026;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const lineD = (x, x1, y1, x2, y2, col, lw = 2) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
+const dot = (x, cx, cy, r, col, a = 1) => { x.fillStyle = col; x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.globalAlpha = 1; };
+const SYM = 'n H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm'.split(' ');
+const sym = Z => SYM[Z] || '?';
+const nuc = (A, Z, s) => `<span style="display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;font-size:.72em;text-align:right;margin-right:1px"><span>${A}</span><span>${Z}</span></span>${s}`;
+const PART = { a: [4, 2, 'α'], 'b-': [0, -1, 'e'], 'b+': [0, 1, 'e'], g: [0, 0, 'γ'] };
+const BDATA = [[2, 1.112], [3, 2.827], [4, 7.074], [6, 5.332], [7, 5.606], [9, 6.463], [12, 7.68], [14, 7.476], [16, 7.976], [20, 8.032], [24, 8.261], [28, 8.448], [40, 8.551], [56, 8.79], [62, 8.795], [90, 8.71], [120, 8.505], [131, 8.424], [165, 8.2], [197, 7.916], [208, 7.867], [238, 7.57]];
+
+function calcBind(p) {
+  const Z = Math.round(p.Z), A = Math.round(p.A), N = A - Z; if (!(A >= 1 && Z >= 0 && N >= 0)) return { err: 'Revisa Z y A: debe cumplirse A ≥ 1 y 0 ≤ Z ≤ A.' };
+  let mu, Eb, M;
+  if (p.inc === 'b') { if (!(p.b >= 0)) return { err: 'La energía de enlace por nucleón no puede ser negativa.' }; Eb = p.b * A; mu = Eb / UMEV; M = Z * MPU + N * MNU - mu; }
+  else { if (!(p.M > 0)) return { err: 'La masa debe ser positiva.' }; mu = p.mt === 'a' ? Z * MHU + N * MNU - p.M : Z * MPU + N * MNU - p.M; Eb = mu * UMEV; M = p.mt === 'a' ? p.M - Z * MEU : p.M; }
+  return { Z, A, N, mu, Eb, b: Eb / A, M, MM: M * UMEV, sep: Z * MPU + N * MNU, EbJ: Eb * 1.602e-13 };
+}
+function calcDec(p) {
+  let Z = Math.round(p.Z), A = Math.round(p.A); if (!(A >= 1 && Z >= 0 && Z <= A)) return { err: 'Revisa Z y A: debe cumplirse 0 ≤ Z ≤ A.' };
+  const path = [[Z, A]]; let na, nm, np, tipo = p.how === 'uno' ? p.t : null;
+  if (p.how === 'uno') { na = tipo === 'a' ? 1 : 0; nm = tipo === 'b-' ? 1 : 0; np = tipo === 'b+' ? 1 : 0; } else { na = Math.round(p.na), nm = Math.round(p.nm), np = Math.round(p.np); if (!(na >= 0 && nm >= 0 && np >= 0)) return { err: 'Los números de desintegraciones deben ser enteros no negativos.' }; }
+  for (let i = 0; i < na; i++) { Z -= 2; A -= 4; path.push([Z, A]); } for (let i = 0; i < nm; i++) { Z += 1; path.push([Z, A]); } for (let i = 0; i < np; i++) { Z -= 1; path.push([Z, A]); }
+  if (Z < 0 || A < Z || A < 1) return { err: 'Con esas desintegraciones el núcleo resultante no es posible (Z o A negativos).' };
+  let Q = null, Ea = null, Ed = null; const Mp = p.Mp, Md = p.Md;
+  if (p.how === 'uno' && Mp > 0 && Md > 0 && tipo !== 'g') { const dm = tipo === 'a' ? Mp - Md - MHEU : tipo === 'b-' ? Mp - Md : Mp - Md - 2 * MEU; Q = dm * UMEV; if (tipo === 'a') { const A0 = Math.round(p.A); Ea = Q * (A0 - 4) / A0; Ed = Q * 4 / A0; } }
+  return { Z0: Math.round(p.Z), A0: Math.round(p.A), Z, A, na, nm, np, tipo, path, Q, Ea, Ed };
+}
+function calcLaw(p) {
+  const T = p.T, t = p.t, C0 = p.C0, b = p.b || 0; if (p.inc !== 'T' && !(T > 0)) return { err: 'La vida media debe ser positiva.' };
+  let f, tt = t, TT = T, Cf;
+  if (p.inc === 'N') { if (!(t >= 0)) return { err: 'El tiempo no puede ser negativo.' }; f = Math.pow(2, -t / T); Cf = b + (C0 - b) * f; }
+  else { if (p.tgt === 'r') { if (!(p.rho >= 0)) return { err: 'La relación debe ser positiva.' }; f = 1 / (1 + p.rho); Cf = b + (C0 - b) * f; } else { if (!(C0 > b)) return { err: 'El valor inicial debe ser mayor que el fondo.' }; f = (p.Cf - b) / (C0 - b); Cf = p.Cf; if (!(f > 0 && f < 1)) return { err: 'El valor final debe estar entre el fondo y el valor inicial.' }; }
+    if (!(f > 0 && f <= 1)) return { err: 'Datos incoherentes.' }; const nh = Math.log2(1 / f); if (p.inc === 't') tt = T * nh; else { if (!(t > 0)) return { err: 'El tiempo debe ser positivo.' }; TT = t / nh; } }
+  const nh = tt / TT; return { T: TT, t: tt, f, Cf, C0, b, nh, rho: 1 / f - 1, dec: 1 - f, lam: Math.LN2 / TT };
+}
+function calcRad(p) {
+  const A = Math.round(p.A), Z = Math.round(p.Zt); if (!(A >= 1 && Z >= 1 && p.Ek > 0)) return { err: 'A y Z deben ser positivos y la energía mayor que 0.' };
+  const R = 1.2e-15 * Math.cbrt(A), d = 2 * 8.99e9 * Z * 1.6e-19 * 1.6e-19 / (p.Ek * 1.6e-13), rho = A * 1.66e-27 / (4 / 3 * Math.PI * R ** 3);
+  return { A, Z, R, d, rho, ratio: d / R, Ra: 1e-10 / R };
+}
+
+const DEF = {
+  bind: { sc: 'bind', Z: 6, A: 12, inc: 'M', mt: 'a', M: 12, b: 7.68 },
+  dec: { sc: 'dec', how: 'uno', Z: 88, A: 226, t: 'a', na: 6, nm: 4, np: 0, Mp: 226.0254, Md: 222.0176 },
+  law: { sc: 'law', inc: 'N', T: 20, t: 60, C0: 1024, b: 0, tgt: 'c', Cf: 128, rho: 3, live: false },
+  rad: { sc: 'rad', A: 58, Zt: 28, Ek: 4.5 }
+};
+const MD = {
+  bind: { name: 'Defecto de masa y energía de enlace', fields: [F('Z', 'Número atómico <span class="nt">Z</span>', '', 0, 120), F('A', 'Número másico <span class="nt">A</span>', '', 1, 300), SEL('inc', 'Qué conozco', [['M', 'La masa del núcleo o del átomo'], ['b', 'La energía de enlace por nucleón']]), SEL('mt', 'Tipo de masa', [['a', 'Masa atómica'], ['n', 'Masa del núcleo']], p => p.inc === 'M'), F('M', 'Masa <span class="nt">M</span>', 'u', 1e-6, null, p => p.inc === 'M'), F('b', 'Energía de enlace por nucleón <span class="nt">b</span>', 'MeV', 0, null, p => p.inc === 'b')],
+    ex: [['Ej. 23.3: carbono-12 (atómica 12,000000 u) → 92,16 MeV y 7,68 MeV/nucleón', {}], ['Ej. 23.2: hierro-54, masa atómica 53,939611 u → 471,8 MeV y 8,74 MeV/nucleón', { Z: 26, A: 54, M: 53.939611 }], ['Ej. 23.2: oro-197, masa nuclear 196,923229 u → 1559 MeV', { Z: 79, A: 197, mt: 'n', M: 196.923229 }], ['P10: litio-7, masa nuclear 7,0144 u', { Z: 3, A: 7, mt: 'n', M: 7.0144 }], ['P11: nitrógeno-12, masa atómica 12,0186 u', { Z: 7, A: 12, M: 12.0186 }], ['P16: níquel-62, masa atómica 61,9283 u', { Z: 28, A: 62, M: 61.9283 }], ['P15: xenón-131 con b = 8,4237 MeV → masa nuclear', { Z: 54, A: 131, inc: 'b', b: 8.4237 }]] },
+  dec: { name: 'Desintegraciones α, β y γ', fields: [F('Z', 'Número atómico <span class="nt">Z</span>', '', 0, 120), F('A', 'Número másico <span class="nt">A</span>', '', 1, 300), SEL('how', 'Qué quiero ver', [['uno', 'Una desintegración'], ['serie', 'Una serie de desintegraciones']]), SEL('t', 'Tipo', [['a', 'Alfa (α)'], ['b-', 'Beta menos (β⁻)'], ['b+', 'Beta más (β⁺)'], ['g', 'Gamma (γ)']], p => p.how === 'uno'), F('na', 'Número de desintegraciones α', '', 0, 60, p => p.how === 'serie'), F('nm', 'Número de desintegraciones β⁻', '', 0, 60, p => p.how === 'serie'), F('np', 'Número de desintegraciones β⁺', '', 0, 60, p => p.how === 'serie'), F('Mp', 'Masa atómica del padre (0 = no calcular energía)', 'u', 0, null, p => p.how === 'uno' && p.t !== 'g'), F('Md', 'Masa atómica del hijo', 'u', 0, null, p => p.how === 'uno' && p.t !== 'g')],
+    ex: [['Ej. 23: radio-226 → radón-222 (α) con Q = 4,84 MeV', {}], ['Uranio-238 → torio-234: Q ≈ 4,3 MeV', { Z: 92, A: 238, Mp: 238.0508, Md: 234.0436 }], ['Torio-234 → protactinio-234 (β⁻)', { Z: 90, A: 234, t: 'b-', Mp: 0, Md: 0 }], ['Sodio-22 → neón-22 (β⁺)', { Z: 11, A: 22, t: 'b+', Mp: 0, Md: 0 }], ['Cesio-137 → bario-137 (β⁻, comprueba 4)', { Z: 55, A: 137, t: 'b-', Mp: 0, Md: 0 }], ['Serie del torio-232 → plomo-208: 6 α y 4 β⁻', { Z: 90, A: 232, how: 'serie' }], ['P29: α + 2 β⁻ → isótopo del mismo elemento', { Z: 90, A: 232, how: 'serie', na: 1, nm: 2, np: 0 }], ['P33: α + β⁺ → Z−3 y A−4', { Z: 90, A: 232, how: 'serie', na: 1, nm: 0, np: 1 }]] },
+  law: { name: 'Ley de desintegración radiactiva y vida media', fields: [SEL('inc', 'Qué calculo', [['N', 'Cuánto queda al cabo de un tiempo'], ['t', 'Cuánto tiempo tarda en quedar una cantidad'], ['T', 'La vida media (a partir de dos medidas)']]), F('T', 'Vida media <span class="nt">T½</span>', 'unid. de tiempo', 1e-30, null, p => p.inc !== 'T'), F('C0', 'Cantidad o actividad inicial (núcleos, g, Bq, cuentas/min…)', '', 0, null, p => !(p.inc !== 'N' && p.tgt === 'r')), F('b', 'Radiación de fondo (misma unidad)', '', 0), F('t', 'Tiempo <span class="nt">t</span>', 'unid. de tiempo', 0, null, p => p.inc !== 't'), SEL('tgt', 'La cantidad final se da como', [['c', 'Valor final'], ['r', 'Relación núcleos hijos / padres']], p => p.inc !== 'N'), F('Cf', 'Valor final', '', 0, null, p => p.inc !== 'N' && p.tgt === 'c'), F('rho', 'Relación hijos / padres', '', 0, null, p => p.inc !== 'N' && p.tgt === 'r')],
+    ex: [['Ej. 23.6: T½ = 20 min, 1024 g → quedan 128 g tras 60 min', {}], ['Ej. 23.6 al revés: ¿cuánto tarda en quedar 128 g?', { inc: 't', T: 20, C0: 1024, Cf: 128, tgt: 'c' }], ['Ej. 23.7: fondo 16, 80 cuentas/min iniciales, 3 vidas medias después → 24', { T: 10, C0: 80, b: 16, t: 30 }], ['P38: T½ = 3,0 min, 32 mg: tras 18 min', { T: 3, t: 18, C0: 32 }], ['P42: 10 000 → 625 cuentas/min en 36 días → T½ = 9 días', { inc: 'T', t: 36, C0: 10000, Cf: 625, tgt: 'c', b: 0 }], ['P43: fondo 20, 310 cuentas/min, T½ = 4 días, tras 4 días', { T: 4, t: 4, C0: 310, b: 20 }], ['P44: fondo 25, 565 → 160 en 12 días → T½', { inc: 'T', t: 12, C0: 565, Cf: 160, b: 25, tgt: 'c' }], ['P40: relación Y/X = 3 a los 12 min → T½ = 6 min', { inc: 'T', t: 12, tgt: 'r', rho: 3, C0: 100, b: 0 }], ['P46: K-40, relación Ar/K = 7 → edad de las rocas lunares (T½ = 1,25·10⁹ años)', { inc: 't', T: 1.25e9, tgt: 'r', rho: 7, C0: 100, b: 0 }]] },
+  rad: { name: 'Radio nuclear y distancia de máximo acercamiento', fields: [F('A', 'Número másico del núcleo <span class="nt">A</span>', '', 1, 300), F('Zt', 'Número atómico del núcleo blanco <span class="nt">Z</span>', '', 1, 120), F('Ek', 'Energía cinética de la partícula α', 'MeV', 1e-9)],
+    ex: [['Níquel (Z = 28) con partículas α de 4,5 MeV → d = 1,8·10⁻¹⁴ m', {}], ['Oro (Z = 79, A = 197) con α de 5,0 MeV', { A: 197, Zt: 79, Ek: 5 }], ['Aluminio (Z = 13, A = 27) con α de 5,0 MeV: se acercan más', { A: 27, Zt: 13, Ek: 5 }], ['Ej. 23.9: la densidad nuclear es ≈ 2·10¹⁷ kg/m³ para cualquier núcleo (mira la densidad)', { A: 12, Zt: 6, Ek: 5 }]] }
+};
+const st = { sc: 'bind', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = ({ bind: calcBind, dec: calcDec, law: calcLaw, rad: calcRad })[st.sc](p); return R; }
+const HINT = { bind: 'La masa de un núcleo es menor que la suma de las masas de sus nucleones; esa diferencia (defecto de masa) corresponde a la energía de enlace, E = μc², con 1 u = 931,5 MeV/c².', dec: 'En cada desintegración se conservan el número de protones (carga) y el número de nucleones.', law: 'La actividad y el número de núcleos se reducen a la mitad en cada vida media; la radiación de fondo se resta antes de aplicar la ley.', rad: 'El radio de un núcleo es R = 1,2·10⁻¹⁵ A^(1/3) m. Si la partícula α llega hasta el núcleo, la distancia de máximo acercamiento se mide igualando energía cinética y potencial.' };
+const DATE = '';
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'bind') {
+    o.rows.push(row('Defecto de masa μ', fmtS(r.mu), 'u'), row('Energía de enlace E_b = μc²', fmtS(r.Eb), 'MeV', true), row('Energía de enlace por nucleón', fmtS(r.b), 'MeV', true));
+    o.rows2.push(row('Protones y neutrones', `${r.Z} p y ${r.N} n`, ''), row('Masa del núcleo', fmtS(r.M), 'u'), row('Masa del núcleo', fmtS(r.MM), 'MeV/c²'), row('Masa de los nucleones por separado', fmtS(r.sep), 'u'), row('Energía de enlace', fmtS(r.EbJ), 'J'));
+    o.means.push(`<p>El defecto de masa es μ = Z·m<sub>p</sub> + N·m<sub>n</sub> − M<sub>núcleo</sub>. Con masas atómicas se usa μ = Z·M<sub>H</sub> + N·m<sub>n</sub> − M<sub>átomo</sub> (así se compensan los electrones). La energía de enlace es E<sub>b</sub> = μ·931,5 MeV, y E<sub>b</sub>/A mide lo fuertemente ligado que está el núcleo.</p>`, `<p>La curva muestra que b crece rápido hasta A ≈ 60 (hierro y níquel, los más estables) y luego baja suavemente; casi todos los núcleos tienen entre 7 y 9 MeV por nucleón.</p>`);
+    return o;
+  }
+  if (st.sc === 'dec') {
+    const s0 = sym(r.Z0), s1 = sym(r.Z);
+    if (p.how === 'uno') { const t = r.tipo; const lhs = nuc(r.A0, r.Z0, s0), rhs = t === 'a' ? `${nuc(r.A, r.Z, s1)} + ${nuc(4, 2, 'α')}` : t === 'b-' ? `${nuc(r.A, r.Z, s1)} + ${nuc(0, -1, 'e')} + ${nuc(0, 0, 'ν̄')}` : t === 'b+' ? `${nuc(r.A, r.Z, s1)} + ${nuc(0, 1, 'e')} + ${nuc(0, 0, 'ν')}` : `${nuc(r.A0, r.Z0, s0 + '*')}`; o.rows.push(row('Reacción', t === 'g' ? `${nuc(r.A0, r.Z0, s0 + '*')} → ${nuc(r.A0, r.Z0, s0)} + ${nuc(0, 0, 'γ')}` : `${lhs} → ${rhs}`, '', true)); }
+    else o.rows.push(row('Reacción', `${nuc(r.A0, r.Z0, s0)} → ${nuc(r.A, r.Z, s1)} tras ${r.na} α, ${r.nm} β⁻ y ${r.np} β⁺`, '', true));
+    o.rows.push(row('Núcleo resultante', `${s1}-${r.A}`, ''), row('Número de protones Z', r.Z, ''), row('Número de nucleones A', r.A, ''), row('Número de neutrones', r.A - r.Z, ''));
+    if (r.Q != null) o.rows2.push(row('Energía liberada Q', fmtS(r.Q), 'MeV', true), ...(r.Ea != null ? [row('Energía cinética de la partícula α', fmtS(r.Ea), 'MeV'), row('Energía cinética del núcleo hijo', fmtS(r.Ed), 'MeV'), row('Relación E_α / E_hijo', fmtS((r.A0 - 4) / 4), '')] : []));
+    o.means.push(`<p>En una desintegración <b>α</b> se emite un núcleo de helio (Z−2, A−4). En la <b>β⁻</b> un neutrón se convierte en protón (Z+1, A igual) y salen un electrón y un antineutrino; en la <b>β⁺</b>, un protón pasa a neutrón (Z−1) y salen un positrón y un neutrino. En la <b>γ</b> el núcleo no cambia, solo pasa a un nivel de energía más bajo.</p>`, `<p>Si hay masas, la energía liberada es Q = Δm·931,5 MeV con Δm = masas iniciales − finales (con masas atómicas; en β⁺ hay que restar además 2m<sub>e</sub>). Como el padre está en reposo, los dos fragmentos tienen el mismo momento y la energía se reparte al revés que las masas: casi toda la lleva la α.</p>`);
+    return o;
+  }
+  if (st.sc === 'law') {
+    o.rows.push(row('Vida media T½', fmtS(r.T), 'u. t.', p.inc === 'T'), row('Tiempo transcurrido t', fmtS(r.t), 'u. t.', p.inc === 't'), row('Vidas medias transcurridas', fmtS(r.nh), '', true));
+    o.rows2.push(row('Fracción que queda', fmtS(r.f), ''), row('Fracción desintegrada', fmtS(r.dec * 100), '%'), row('Valor al final (con fondo)', fmtS(r.Cf), ''), row('Relación hijos / padres', fmtS(r.rho), ''), row('Constante de desintegración λ = ln2/T½', fmtS(r.lam), '1/u. t.'));
+    o.means.push(`<p>En cada vida media la cantidad de núcleos (y la actividad) se divide por 2: <b>N = N₀·2<sup>−t/T½</sup></b>. Con radiación de fondo b, el valor medido es C = b + (C₀ − b)·2<sup>−t/T½</sup>; primero se resta el fondo.</p>`, `<p>Si no hay hijos al principio, tras n vidas medias la relación hijos/padres es 2ⁿ − 1 (1 tras una vida media, 3 tras dos, 7 tras tres). Cada núcleo tiene un 50 % de probabilidad de desintegrarse en una vida media, tanto si es nuevo como si ya ha aguantado una.</p>`);
+    return o;
+  }
+  o.rows.push(row('Radio nuclear R = 1,2·10⁻¹⁵·A^(1/3)', fmtS(r.R), 'm', true), row('Distancia de máximo acercamiento d = 2kZe²/E_k', fmtS(r.d), 'm', true), row('Densidad nuclear', fmtS(r.rho), 'kg/m³'));
+  o.rows2.push(row('d / R', fmtS(r.ratio), ''), row('Radio del átomo / radio del núcleo', fmtS(r.Ra), ''), row('¿Llega la α a tocar el núcleo?', r.ratio < 1.5 ? 'sí: ya actúa la fuerza nuclear (el modelo de Rutherford deja de valer)' : 'no: solo hay repulsión eléctrica (dispersión de Rutherford)', ''));
+  o.means.push(`<p>La partícula α se frena por la repulsión eléctrica hasta detenerse a la distancia d, donde toda su energía cinética se ha convertido en potencial: E<sub>k</sub> = k(2e)(Ze)/d. Cuando d se hace comparable al radio del núcleo, aparecen desviaciones de la fórmula de Rutherford: es la prueba de la fuerza nuclear fuerte y sirve para medir el radio.</p>`, `<p>Como R ∝ A<sup>1/3</sup> y la masa es ∝ A, la densidad no depende de A (≈ 2·10¹⁷ kg/m³).</p>`);
+  return o;
+}
+
+/* ---------- dibujo ---------- */
+function tlog(v) { return Math.log10(v); }
+function drawBind() {
+  const c = $('c0'), r = R, { x, w } = prep(c, () => 300), mu = tok('--muted'), cA = tok('--A'), ink = tok('--ink'), L = 48, Rr = w - 14, T = 24, B = 262, px = A => L + A / 250 * (Rr - L), py = b => B - b / 10 * (B - T);
+  for (let v = 0; v <= 10; v += 2) { lineD(x, L, py(v), Rr, py(v), tok('--line'), 1); label(x, '' + v, L - 6, py(v) + 4, mu, 'right', 10); }
+  for (let A = 0; A <= 250; A += 50) label(x, '' + A, px(A), B + 14, mu, 'center', 10);
+  lineD(x, L, T, L, B, ink, 1.6); lineD(x, L, B, Rr, B, ink, 1.6); label(x, 'A (nucleones)', Rr, 290, mu, 'right', 10); label(x, 'b = E_b/A (MeV)', 8, 14, mu, 'left', 10);
+  x.strokeStyle = mu; x.lineWidth = 2; x.beginPath(); BDATA.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke();
+  [['Fe-56', 56, 8.79], ['U-238', 238, 7.57]].forEach(q => { dot(x, px(q[1]), py(q[2]), 3, mu); label(x, q[0], px(q[1]) + (q[1] > 200 ? -6 : 5), py(q[2]) - 8, mu, q[1] > 200 ? 'right' : 'left', 10); });
+  dot(x, px(r.A), py(r.b), 7, cA); label(x, `${sym(r.Z)}-${r.A}: ${fmtS(r.b)} MeV`, px(r.A) + (r.A > 160 ? -10 : 10), py(r.b) + 22, cA, r.A > 160 ? 'right' : 'left', 11);
+}
+function drawDec() {
+  const c = $('c0'), r = R, { x, w } = prep(c, () => 300), mu = tok('--muted'), ink = tok('--ink'), cA = tok('--A'), cB = tok('--B'), L = 50, Rr = w - 16, T = 20, B = 262;
+  const zs = r.path.map(q => q[0]), as = r.path.map(q => q[1]), z0 = Math.min(...zs) - 2, z1 = Math.max(...zs) + 2, a0 = Math.min(...as) - 4, a1 = Math.max(...as) + 4, px = Z => L + (Z - z0) / (z1 - z0) * (Rr - L), py = A => B - (A - a0) / (a1 - a0) * (B - T);
+  lineD(x, L, T, L, B, ink, 1.6); lineD(x, L, B, Rr, B, ink, 1.6); label(x, 'Z (protones)', Rr, 290, mu, 'right', 10); label(x, 'A (nucleones)', 8, 14, mu, 'left', 10);
+  const sz = Math.max(1, Math.round((z1 - z0) / 8)), sa = Math.max(2, Math.round((a1 - a0) / 6 / 2) * 2); for (let Z = Math.ceil(z0 / sz) * sz; Z <= z1; Z += sz) label(x, '' + Z, px(Z), B + 14, mu, 'center', 10); for (let A = Math.ceil(a0 / sa) * sa; A <= a1; A += sa) label(x, '' + A, L - 6, py(A) + 4, mu, 'right', 10);
+  const nmax = Math.floor(r.path.length - 1), k = Math.min(nmax, Math.round(st.u / 2 * nmax));
+  for (let i = 0; i < r.path.length; i++) { const q = r.path[i]; if (i) { const pq = r.path[i - 1], col = q[1] < pq[1] ? cA : q[0] > pq[0] ? cB : tok('--meet'); arrow(x, px(pq[0]), py(pq[1]), px(q[0]), py(q[1]), col, 2.2); } }
+  r.path.forEach((q, i) => { dot(x, px(q[0]), py(q[1]), i === 0 || i === r.path.length - 1 ? 6 : 4, i === 0 ? ink : i === r.path.length - 1 ? '#d1342f' : mu); });
+  label(x, `${sym(r.Z0)}-${r.A0}`, px(r.Z0) + 8, py(r.A0) - 6, ink, 'left', 11); if (r.path.length > 1) label(x, `${sym(r.Z)}-${r.A}`, px(r.Z) + 8, py(r.A) + 14, '#d1342f', 'left', 11);
+  label(x, '→ α', Rr - 4, B - 50, cA, 'right', 11); label(x, '→ β⁻', Rr - 4, B - 34, cB, 'right', 11); label(x, '→ β⁺', Rr - 4, B - 18, tok('--meet'), 'right', 11);
+}
+function lawState(r, p) { const span = Math.max(r.t, 4 * r.T, 1e-30) * 1.05; let ts = r.t; if (st.live) ts = st.u / 2 * span; return { ts, span, f: Math.pow(2, -ts / r.T) }; }
+function drawLaw() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 210), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), s = lawState(r, p), n = 200, cols = Math.min(25, Math.floor((w - 30) / 14)), rows = Math.ceil(n / cols), gx = (w - 20) / cols, gy = Math.min(14, 150 / rows), seed = i => (Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1, order = [...Array(n).keys()].sort((a, b) => Math.abs(seed(a)) - Math.abs(seed(b)));
+  const rem = Math.round(n * s.f), alive = new Set(order.slice(0, rem));
+  for (let i = 0; i < n; i++) { const cx = 10 + gx * (i % cols) + gx / 2, cy = 30 + gy * Math.floor(i / cols) + gy / 2; dot(x, cx, cy, Math.min(5, gy / 2 - 1), alive.has(i) ? cB : mu, alive.has(i) ? 1 : 0.3); }
+  label(x, `t = ${fmtS(s.ts)} (${fmtS(s.ts / r.T)} T½) · quedan ${(s.f * 100).toFixed(1).replace('.', ',')} % de 200 núcleos`, 8, 14, mu, 'left', 10);
+  label(x, '● sin desintegrar', 8, 200, cB, 'left', 10); label(x, '● desintegrados', 150, 200, mu, 'left', 10);
+}
+function drawLawPlot() {
+  const c = $('c1'), r = R, p = par(), s = lawState(r, p), N = 160, pts = [], b = r.b; for (let i = 0; i <= N; i++) { const t = s.span * i / N; pts.push([t, b + (r.C0 - b) * Math.pow(2, -t / r.T)]); }
+  const tcur = s.ts, ycur = b + (r.C0 - b) * Math.pow(2, -tcur / r.T), vl = []; for (let k = 1; k <= 4 && k * r.T < s.span; k++) vl.push({ x: k * r.T, c: '--muted', t: k + 'T½' });
+  plot(c, { title: 'Cantidad en función del tiempo', xl: 't', yl: 'cantidad', xmax: s.span, ymax: r.C0 * 1.05, ymin: 0, series: [{ c: '--A', pts }], vl, hl: b > 0 ? [{ y: b, c: '--muted', t: 'fondo' }] : [], mk: [{ x: tcur, y: ycur, c: '--B', t: fmtS(ycur) }] });
+}
+function drawRad() {
+  const c = $('c0'), r = R, { x, w } = prep(c, () => 150), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), ink = tok('--ink'), L = 30, Rr = w - 20, lo = -16, hi = -9.5, px = v => L + (tlog(v) - lo) / (hi - lo) * (Rr - L);
+  lineD(x, L, 90, Rr, 90, ink, 1.6); for (let e = -16; e <= -10; e++) { const X = L + (e - lo) / (hi - lo) * (Rr - L); lineD(x, X, 90, X, 96, ink, 1.2); label(x, '10' + (e < 0 ? '⁻' : '') + String(Math.abs(e)).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join(''), X, 112, mu, 'center', 10); }
+  label(x, 'escala logarítmica (m)', Rr, 135, mu, 'right', 10);
+  [[r.R, 'R (núcleo)', cA, 40], [r.d, 'd (acercamiento)', cB, 62], [1e-10, 'átomo', mu, 40]].forEach(([v, t, col, yy]) => { const X = px(v); lineD(x, X, yy + 6, X, 90, col, 2); dot(x, X, 90, 4, col); label(x, t + ' ' + fmtS(v), X, yy, col, X > Rr - 90 ? 'right' : X < L + 60 ? 'left' : 'center', 10); });
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ bind: drawBind, dec: drawDec, law: drawLaw, rad: drawRad })[st.sc](); }
+function redraw() { drawScene(); const c1 = $('c1'); if (st.sc === 'law' && R && !R.err) { c1.parentElement.hidden = false; drawLawPlot(); } else c1.parentElement.hidden = true; $('ctl').hidden = !(st.sc === 'law' || st.sc === 'dec'); }
+
+/* ---------- interfaz ---------- */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; st.live = false; buildFields(); st.u = 0; update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; st.live = false; update(el); };
+  }
+  $('hint').textContent = HINT[st.sc];
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) { raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts; if (!st.playing || !R || R.err) { lastT = 0; return; } st.u += dt / 4 * 2 / 2; if (st.u > 2) st.u = 0; st.live = true; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame); }
+$('bPlay').onclick = () => { st.playing = !st.playing; st.live = true; if (st.u >= 2) st.u = 0; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (4 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.live = true; st.playing = false; $('bPlay').textContent = '▶ Animar (4 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; st.live = false; st.playing = false; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; st.live = false; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
