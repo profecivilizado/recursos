@@ -105,7 +105,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Oscilaciones</div>
     <h1>Movimiento armónico simple</h1>
-    <p>Las ecuaciones x, v y a de un MAS con sus gráficas y energías, el periodo de un muelle, un péndulo o un sólido que flota, y el desfase entre dos oscilaciones.</p>
+    <p>Las ecuaciones x, v y a de un MAS con sus gráficas y energías (también a partir de x(0) y v(0), de k y m o de la energía), la fuerza recuperadora, el periodo de un muelle, un péndulo o un sólido que flota, y el desfase entre dos oscilaciones.</p>
   </header>
 
   <div class="main">
@@ -295,14 +295,25 @@ function plotN(c, o) {
 
 /* ---------- Movimiento armónico simple ---------- */
 function mas(p) {
-  const sc = UNI[p.u][1]; let w, X0;
-  if (p.dat === 'T') w = TAU / p.per; else if (p.dat === 'f') w = TAU * p.fr; else if (p.dat === 'w') w = p.om; else { w = p.am / p.vm; X0 = p.vm * p.vm / p.am; }
-  if (X0 === undefined) X0 = p.x0 * sc;
+  const sc = UNI[p.u][1]; let w, X0, ph, kE;
+  const ie = p.dat === 'va' || p.dat === 'E' ? 'A' : p.ini;
+  if (p.dat === 'T') w = TAU / p.per; else if (p.dat === 'f') w = TAU * p.fr; else if (p.dat === 'w') w = p.om;
+  else if (p.dat === 'k') { if (!(p.kk > 0 && p.m > 0)) return { err: 'k y m deben ser positivas.' }; w = Math.sqrt(p.kk / p.m); }
+  else if (p.dat === 'E') { X0 = p.x0 * sc; if (!(X0 > 0 && p.Et > 0 && p.m > 0)) return { err: 'La energía, la amplitud y la masa deben ser positivas.' }; kE = 2 * p.Et / (X0 * X0); w = Math.sqrt(kE / p.m); }
+  else { w = p.am / p.vm; X0 = p.vm * p.vm / p.am; }
+  ph = p.phi * Math.PI;
+  if (X0 === undefined) {
+    if (ie === 'cond') { const xi = p.xi * sc, vi = p.vi; X0 = Math.hypot(xi, vi / w); ph = Math.atan2(w * xi, vi); }
+    else if (ie === 'En') { if (!(p.Et > 0 && p.m > 0)) return { err: 'La energía y la masa deben ser positivas.' }; X0 = Math.sqrt(2 * p.Et / (p.m * w * w)); }
+    else X0 = p.x0 * sc;
+  }
   if (!(w > 0 && X0 > 0 && isFinite(w) && isFinite(X0))) return { err: 'Revisa los datos: la amplitud y la frecuencia deben ser positivas.' };
-  const ph = p.phi * Math.PI, T = TAU / w, k = p.m * w * w;
-  const at = u => { const th = TAU * u + ph, x = X0 * Math.sin(th), v = w * X0 * Math.cos(th), a = -w * w * x; return { u, t: u * T, th, x, v, a, Ek: 0.5 * p.m * v * v, Ep: 0.5 * p.m * w * w * x * x }; };
+  const T = TAU / w, k = p.m * w * w;
+  const z = (q, M) => Math.abs(q) < 1e-12 * M ? 0 : q;
+  const at = u => { const th = TAU * u + ph, x = z(X0 * Math.sin(th), X0), v = z(w * X0 * Math.cos(th), w * X0), a = -w * w * x; return { u, t: u * T, th, x, v, a, Ek: 0.5 * p.m * v * v, Ep: 0.5 * p.m * w * w * x * x }; };
   const xs = p.xq * sc, out = Math.abs(xs) > X0 * (1 + 1e-9), vq = out ? NaN : w * Math.sqrt(Math.max(0, X0 * X0 - xs * xs)), E = 0.5 * p.m * w * w * X0 * X0;
-  return { sc, w, T, f: 1 / T, X0, vmax: w * X0, amax: w * w * X0, E, k, ph, at, xs, out, vq, Eq: { Ek: 0.5 * p.m * vq * vq, Ep: 0.5 * p.m * w * w * xs * xs }, phi0: Math.atan2(w * X0 * Math.sin(ph), w * X0 * Math.cos(ph)) };
+  const first = x => { if (Math.abs(x) > X0 * (1 + 1e-9)) return null; const s0 = Math.asin(clamp(x / X0, -1, 1)); let best = Infinity; [s0, Math.PI - s0].forEach(th => { const d = (((th - ph) % TAU) + TAU) % TAU; if (d / w < best) best = d / w; }); return best; };
+  return { sc, w, T, f: 1 / T, X0, vmax: w * X0, amax: w * w * X0, E, k, ph, at, xs, out, vq, ie, Eq: { Ek: 0.5 * p.m * vq * vq, Ep: 0.5 * p.m * w * w * xs * xs }, phi0: Math.atan2(w * X0 * Math.sin(ph), w * X0 * Math.cos(ph)), t0: first(0), tx: first(xs), cq: at(p.tq / T) };
 }
 /* ---------- Sistemas ---------- */
 function pendSim(L, g, th0, N) {
@@ -335,8 +346,8 @@ function phase(p) {
    MODOS
    ===================================================================== */
 const DEF = {
-  mas: { u: 'cm', x0: 4, dat: 'T', per: 2, fr: 0.5, om: 3.14, vm: 4, am: 35, phi: 0, m: 1, xq: 2, gr: 'xva' },
-  sis: { sys: 'spring', k: 240, m: 8.75, A: 5, L: 1, g: 9.81, th0: 10, M: 2, rho: 1000, Ab: 0.01 },
+  mas: { u: 'cm', x0: 4, dat: 'T', per: 2, fr: 0.5, om: 3.14, vm: 4, am: 35, phi: 0, m: 1, xq: 2, gr: 'xva', ini: 'A', xi: 4, vi: 0.87, kk: 50, Et: 1, tq: 0 },
+  sis: { sys: 'spring', k: 240, m: 8.75, A: 5, L: 1, g: 9.81, th0: 10, mp: 0.1, M: 2, rho: 1000, Ab: 0.01 },
   fase: { x01: 1.5, x02: 1.5, T: 1, phi1: 0, phi2: 0.5 }
 };
 const ghLab = { x: 'Desplazamiento x frente a t', v: 'Velocidad v frente a t', a: 'Aceleración a frente a t', xva: 'x, v y a juntas (cada una dividida por su máximo)', ax: 'Aceleración frente a desplazamiento', Et: 'Energías frente al tiempo', Ex: 'Energías frente al desplazamiento' };
@@ -344,12 +355,18 @@ const MD = {
   mas: {
     name: 'MAS: ecuaciones, gráficas y energía',
     fields: [SEL('u', 'Unidad de longitud para la amplitud', [['m', 'metros'], ['cm', 'centímetros'], ['mm', 'milímetros']]),
-      F('x0', 'Amplitud <span class="nt">x₀</span>', p => UNI[p.u][0], 1e-12, null, p => p.dat !== 'va'),
-      SEL('dat', 'Dato del movimiento', [['T', 'Conozco el periodo T'], ['f', 'Conozco la frecuencia f'], ['w', 'Conozco la frecuencia angular ω'], ['va', 'Conozco v máxima y a máxima']]),
+      SEL('dat', 'Dato del movimiento', [['T', 'Conozco el periodo T'], ['f', 'Conozco la frecuencia f'], ['w', 'Conozco la frecuencia angular ω'], ['k', 'Conozco la constante k y la masa'], ['E', 'Conozco la energía total y la amplitud'], ['va', 'Conozco v máxima y a máxima']]),
       F('per', 'Periodo <span class="nt">T</span>', 's', 1e-12, null, p => p.dat === 'T'), F('fr', 'Frecuencia <span class="nt">f</span>', 'Hz', 1e-12, null, p => p.dat === 'f'), F('om', 'Frecuencia angular <span class="nt">ω</span>', 'rad/s', 1e-12, null, p => p.dat === 'w'),
+      F('kk', 'Constante recuperadora <span class="nt">k</span>', 'N/m', 1e-12, null, p => p.dat === 'k'),
       F('vm', 'Velocidad máxima', 'm/s', 1e-12, null, p => p.dat === 'va'), F('am', 'Aceleración máxima', 'm/s²', 1e-12, null, p => p.dat === 'va'),
-      F('phi', 'Fase inicial <span class="nt">φ</span> (x = x₀·sen(ωt + φ))', 'π rad', -4, 4), F('m', 'Masa <span class="nt">(para las energías)</span>', 'kg', 1e-12),
-      F('xq', 'Desplazamiento <span class="nt">x</span> para consultar v y energías', p => UNI[p.u][0], -1e9, null),
+      SEL('ini', 'Amplitud y fase', [['A', 'Conozco la amplitud y la fase inicial'], ['cond', 'Conozco x(0) y v(0)'], ['En', 'Conozco la energía total']], p => p.dat !== 'va' && p.dat !== 'E'),
+      F('x0', 'Amplitud <span class="nt">x₀</span>', p => UNI[p.u][0], 1e-12, null, p => p.dat === 'E' || (p.dat !== 'va' && p.ini === 'A')),
+      F('xi', 'Posición inicial <span class="nt">x(0)</span>', p => UNI[p.u][0], -1e9, null, p => p.dat !== 'va' && p.dat !== 'E' && p.ini === 'cond'),
+      F('vi', 'Velocidad inicial <span class="nt">v(0)</span>', 'm/s', -1e9, null, p => p.dat !== 'va' && p.dat !== 'E' && p.ini === 'cond'),
+      F('Et', 'Energía total <span class="nt">E</span>', 'J', 1e-12, null, p => p.dat === 'E' || (p.dat !== 'va' && p.ini === 'En')),
+      F('phi', 'Fase inicial <span class="nt">φ</span> (x = x₀·sen(ωt + φ))', 'π rad', -4, 4, p => p.dat === 'va' || p.dat === 'E' || p.ini !== 'cond'), F('m', 'Masa <span class="nt">m</span>', 'kg', 1e-12),
+      F('xq', 'Desplazamiento <span class="nt">x</span> para consultar v, F y energías', p => UNI[p.u][0], -1e9, null),
+      F('tq', 'Instante <span class="nt">t</span> para consultar x, v y a', 's', 0, null),
       SEL('gr', 'Gráfica', Object.keys(ghLab).map(k => [k, ghLab[k]]))],
     ex: [
       ['Ej. 12.4: x₀ = 4,0 mm, f = 0,32 Hz, x = 4,0 mm en t = 0', { u: 'mm', x0: 4, dat: 'f', fr: 0.32, phi: 0.5, m: 1, xq: 2, gr: 'x' }],
@@ -362,7 +379,20 @@ const MD = {
       ['P21: x₀ = 5,0 cm y T = 0,25 s', { u: 'cm', x0: 5, dat: 'T', per: 0.25, phi: 0, m: 1, xq: 2, gr: 'xva' }],
       ['P36: 0,12 kg, x₀ = 15 cm y T = 2,0 s', { u: 'cm', x0: 15, dat: 'T', per: 2, phi: 0, m: 0.12, xq: 9, gr: 'Ex' }],
       ['P41: Ek = Ep cuando x = x₀/√2 (x₀ = 4,2 cm)', { u: 'cm', x0: 4.2, dat: 'T', per: 1, phi: 0, m: 1, xq: 2.97, gr: 'Ex' }],
-      ['Comprueba 6b: x₀ = 0,20 m, T = 1,5 s y φ = π/2', { u: 'm', x0: 0.2, dat: 'T', per: 1.5, phi: 0.5, m: 1, xq: 0.1, gr: 'x' }]
+      ['Comprueba 6b: x₀ = 0,20 m, T = 1,5 s y φ = π/2', { u: 'm', x0: 0.2, dat: 'T', per: 1.5, phi: 0.5, m: 1, xq: 0.1, gr: 'x' }],
+      ['Tema 6 · Ej. 1: A = 10 cm, 4 vibraciones por segundo, x(0) = A/2 hacia +x (φ = π/6)', { u: 'cm', ini: 'A', x0: 10, dat: 'f', fr: 4, phi: 1 / 6, m: 1, xq: 0, tq: 0, gr: 'x' }],
+      ['Tema 6 · Ej. 2: parte del extremo y llega al centro en 0,25 s (A = 10 cm), x en t = 0,5 s', { u: 'cm', ini: 'A', x0: 10, dat: 'T', per: 1, phi: 0.5, m: 1, xq: 0, tq: 0.5, gr: 'x' }],
+      ['Tema 6 · Ej. 4: x(0) = 4,0 cm, v(0) = 0,87 m/s, f = 2,0 Hz', { u: 'cm', ini: 'cond', xi: 4, vi: 0.87, dat: 'f', fr: 2, m: 1, xq: 0, tq: 0.5, gr: 'xva' }],
+      ['Tema 6 · Ej. 5: 5 g, A = 10 cm, f = 50 Hz (k = 50π² N/m)', { u: 'cm', ini: 'A', x0: 10, dat: 'f', fr: 50, phi: 0, m: 0.005, xq: 4, tq: 0, gr: 'Ex' }],
+      ['Tema 6 · Ej. 6: 5 g, T = 1 s, x(0) = 0,70 cm y v(0) = 4,39 cm/s', { u: 'cm', ini: 'cond', xi: 0.7, vi: 0.0439, dat: 'T', per: 1, m: 0.005, xq: 0.3, tq: 0, gr: 'xva' }],
+      ['Tema 6 · Ej. 7: 5,0 kg que alargan 18 cm el muelle (k = mg/ℓ), suelta a 7,5 cm', { u: 'cm', ini: 'A', x0: 7.5, dat: 'k', kk: 272.2, phi: 0.5, m: 5, xq: 3, tq: 0, gr: 'x' }],
+      ['Tema 6 · Ej. 8: 1,0 kg, k = 100 N/m, suelta a 10,0 cm; F a 5,0 cm', { u: 'cm', ini: 'A', x0: 10, dat: 'k', kk: 100, phi: 0.5, m: 1, xq: 5, tq: 0, gr: 'xva' }],
+      ['Tema 6 · Ej. 9: 0,20 kg, T = 0,25 s y energía 2,0 J', { u: 'cm', ini: 'En', Et: 2, dat: 'T', per: 0.25, phi: 0, m: 0.2, xq: 5, tq: 0, gr: 'Ex' }],
+      ['Tema 6 · P6: 0,050 kg, A = 0,40 m, f = 25 Hz; Ek = 80 % de E en x = 0,18 m', { u: 'm', ini: 'A', x0: 0.4, dat: 'f', fr: 25, phi: 0, m: 0.05, xq: 0.18, tq: 0, gr: 'Ex' }],
+      ['Tema 6 · P9: 2,0 kg, F = −10x, x(0) = 2 m y v(0) = −10 m/s (hacia el origen)', { u: 'm', ini: 'cond', xi: 2, vi: -10, dat: 'k', kk: 10, m: 2, xq: 0, tq: 0, gr: 'x' }],
+      ['Tema 6 · P16: 200 g, ω = 8 rad/s, x(0) = 4 cm y v(0) = −20 cm/s (el libro da φ = −58°; el cuadrante correcto es 122°)', { u: 'cm', ini: 'cond', xi: 4, vi: -0.2, dat: 'w', om: 8, m: 0.2, xq: 0, tq: 0, gr: 'xva' }],
+      ['Tema 6 · P17: 100 g, k = 80 N/m, soltado a 20 cm; v en x = 15 cm', { u: 'cm', ini: 'A', x0: 20, dat: 'k', kk: 80, phi: 0.5, m: 0.1, xq: 15, tq: 0, gr: 'Et' }],
+      ['Tema 6 · P21: 50 g, Ek = Ep = 2,0 J en x = 4,0 cm (E = 4,0 J, A = 5,7 cm)', { u: 'cm', ini: 'A', dat: 'E', x0: 5.657, Et: 4, phi: 0, m: 0.05, xq: 4, tq: 0, gr: 'Ex' }]
     ]
   },
   sis: {
@@ -370,12 +400,13 @@ const MD = {
     fields: [SEL('sys', 'Sistema', [['spring', 'Masa en un muelle'], ['two', 'Masa con dos muelles iguales'], ['pend', 'Péndulo simple'], ['float', 'Sólido que flota en un líquido']]),
       F('k', 'Constante del muelle <span class="nt">k</span>', 'N/m', 1e-9, null, p => p.sys === 'spring' || p.sys === 'two'), F('m', 'Masa <span class="nt">m</span>', 'kg', 1e-9, null, p => p.sys === 'spring' || p.sys === 'two'),
       F('A', 'Amplitud', 'cm', 1e-9, null, p => p.sys !== 'pend'),
-      F('L', 'Longitud del hilo <span class="nt">L</span>', 'm', 1e-9, null, p => p.sys === 'pend'), F('g', 'Gravedad <span class="nt">g</span>', 'm/s²', 1e-9, null, p => p.sys === 'pend'), F('th0', 'Ángulo inicial <span class="nt">θ₀</span>', '°', 0.01, 170, p => p.sys === 'pend'),
+      F('L', 'Longitud del hilo <span class="nt">L</span>', 'm', 1e-9, null, p => p.sys === 'pend'), F('mp', 'Masa de la pesa <span class="nt">m</span> (para la energía)', 'kg', 1e-9, null, p => p.sys === 'pend'), F('g', 'Gravedad <span class="nt">g</span>', 'm/s²', 1e-9, null, p => p.sys === 'pend'), F('th0', 'Ángulo inicial <span class="nt">θ₀</span>', '°', 0.01, 170, p => p.sys === 'pend'),
       F('M', 'Masa del sólido <span class="nt">M</span>', 'kg', 1e-9, null, p => p.sys === 'float'), F('rho', 'Densidad del líquido <span class="nt">ρ</span>', 'kg/m³', 1e-9, null, p => p.sys === 'float'), F('Ab', 'Sección del sólido <span class="nt">A</span>', 'm²', 1e-9, null, p => p.sys === 'float')],
     ex: [
       ['P7: k = 240 N/m y T = 1,2 s → m = 8,75 kg', { sys: 'spring', k: 240, m: 8.75, A: 5 }],
       ['Comprueba 3: la mitad de masa y el doble de k → T se divide entre 2', { sys: 'spring', k: 480, m: 4.375, A: 5 }],
       ['P16: dos muelles de 120 N/m con un bloque de 2,0 kg', { sys: 'two', k: 120, m: 2, A: 5 }],
+      ['Tema 6 · Ej. 10: péndulo de 1,0 m con 0,10 kg, soltado a 12°', { sys: 'pend', L: 1, g: 9.8, th0: 12, mp: 0.1 }],
       ['P5: péndulo de periodo 1,0 s → L ≈ 0,25 m', { sys: 'pend', L: 0.2482, g: 9.81, th0: 5 }],
       ['Péndulo con ángulo grande: el periodo ya no es el de la fórmula', { sys: 'pend', L: 1, g: 9.81, th0: 60 }],
       ['P19: bloque de 2,0 kg y 0,010 m² que flota en agua', { sys: 'float', M: 2, rho: 1000, Ab: 0.01, A: 2 }]
@@ -407,22 +438,35 @@ function results() {
     const c = r.at(st.u), un = UNI[p.u][0], X = v => fmtS(v / r.sc);
     o.rows.push(row('Periodo T', fmtS(r.T), 's', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Frecuencia angular ω', fmtS(r.w), 'rad/s', true));
     if (p.dat === 'va') o.rows.push(row('Amplitud x₀ = vmax²/amax', fmtS(r.X0), 'm', true));
+    if (r.ie === 'cond' || r.ie === 'En') o.rows.push(row('Amplitud x₀', X(r.X0), un, true), row('Fase inicial φ', `${fmtS(r.ph)} rad (${fmtS(r.ph / Math.PI * 180)}°)`, '', true));
     o.rows2.push(row('Velocidad máxima ω·x₀', fmtS(r.vmax), 'm/s', true), row('Aceleración máxima ω²·x₀', fmtS(r.amax), 'm/s²', true), row('Energía total ½·m·ω²·x₀²', fmtS(r.E), 'J'),
       row(`En el instante t = ${fmtS(c.t)} s: x`, X(c.x), un), row('v', fmtS(c.v), 'm/s'), row('a', fmtS(c.a), 'm/s²'), row('Ek / Ep', `${fmtS(c.Ek)} / ${fmtS(c.Ep)}`, 'J'));
+    o.rows2.push(row('Constante recuperadora k = m·ω²', fmtS(r.k), 'N/m', p.dat === 'E'), row('Fuerza recuperadora máxima k·x₀', fmtS(r.k * r.X0), 'N'),
+      row(`En t = ${fmtS(p.tq)} s: x`, X(r.cq.x), un, true), row('v', fmtS(r.cq.v), 'm/s', true), row('a', fmtS(r.cq.a), 'm/s²', true),
+      row('Primer paso por la posición de equilibrio', fmtS(r.t0), 's', true));
+    if (r.tx != null && r.xs !== 0) o.rows2.push(row(`Primer paso por x = ${fmtS(p.xq)} ${un}`, fmtS(r.tx), 's'));
+    if (!r.out) o.rows2.push(row(`Fuerza recuperadora en x = ${fmtS(p.xq)} ${un}`, fmtS(-r.k * r.xs), 'N'));
     if (r.out) o.rows2.push(row('Para el x consultado', 'fuera de la amplitud', '')); else o.rows2.push(row(`Para x = ${fmtS(p.xq)} ${un}: |v|`, fmtS(r.vq), 'm/s', true), row('Ek / Ep', `${fmtS(r.Eq.Ek)} / ${fmtS(r.Eq.Ep)}`, 'J', true));
     o.means.push(`<p><b>Ecuaciones:</b> x = x₀·sen(ωt + φ), v = ω·x₀·cos(ωt + φ), a = −ω²·x. Con ω = 2π/T = 2π·f = ${fmtS(r.w)} rad/s.</p>`);
     o.means.push(`<p>v<sub>max</sub> = ω·x₀ = ${fmtS(r.w)}·${fmtS(r.X0)} = <b>${fmtS(r.vmax)} m/s</b>; a<sub>max</sub> = ω²·x₀ = <b>${fmtS(r.amax)} m/s²</b>. ${p.dat === 'va' ? 'Al dividir: ω = a<sub>max</sub>/v<sub>max</sub> y x₀ = v<sub>max</sub>²/a<sub>max</sub>.' : ''}</p>`);
     o.means.push(`<p><b>Velocidad según el desplazamiento:</b> v = ±ω·√(x₀² − x²). Las energías son E<sub>p</sub> = ½mω²x², E<sub>k</sub> = ½mω²(x₀² − x²) y E = ½mω²x₀²: la suma es constante.</p>`);
-    const ph0 = Math.abs(p.phi % 2) < 1e-9 ? 'empieza en el centro moviéndose hacia x positivos' : Math.abs((p.phi - 0.5) % 2) < 1e-9 ? 'empieza en el extremo positivo (x = x₀)' : '';
+    if (r.ie === 'cond') o.means.push(`<p><b>Condiciones iniciales:</b> x(0) = x₀·sen φ y v(0) = ω·x₀·cos φ. De ahí, tg φ = ω·x(0)/v(0) (el cuadrante lo fijan los signos de x(0) y v(0)) y x₀ = √(x(0)² + v(0)²/ω²) = ${fmtS(r.X0 / r.sc)} ${un}.</p>`);
+    if (r.ie === 'En') o.means.push(`<p><b>Amplitud por la energía:</b> E = ½·k·x₀² ⇒ x₀ = √(2E/k) = √(2E/(m·ω²)) = ${fmtS(r.X0 / r.sc)} ${un}.</p>`);
+    if (p.dat === 'k') o.means.push(`<p><b>Con k y m:</b> ω = √(k/m) = ${fmtS(r.w)} rad/s.</p>`);
+    if (p.dat === 'E') o.means.push(`<p><b>Con la energía y la amplitud:</b> k = 2E/x₀² = ${fmtS(r.k)} N/m, y ω = √(k/m).</p>`);
+    o.means.push('<p><b>Fuerza recuperadora:</b> F = −k·x = −m·ω²·x. Es máxima en los extremos, F = k·x₀.</p>');
+    const ph0 = r.ie !== 'A' ? '' : Math.abs(p.phi % 2) < 1e-9 ? 'empieza en el centro moviéndose hacia x positivos' : Math.abs((p.phi - 0.5) % 2) < 1e-9 ? 'empieza en el extremo positivo (x = x₀)' : '';
     if (ph0) o.means.push(`<p class="note">Con φ = ${fmtS(p.phi)}·π el oscilador ${ph0}.</p>`);
   } else if (st.sc === 'sis') {
     const un = 'cm';
     o.rows.push(row('Periodo T', fmtS(r.T), 's', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Frecuencia angular ω', fmtS(r.w), 'rad/s'));
-    if (p.sys === 'pend') { const s = r.sim; o.rows2.push(row('Periodo de la fórmula 2π√(L/g)', fmtS(s.T0), 's', true), row('Periodo exacto con este ángulo', fmtS(s.Tex), 's', true), row('Diferencia', fmtS((s.Tex / s.T0 - 1) * 100), '%'));
+    if (p.sys === 'pend') { const s = r.sim, th = p.th0 * Math.PI / 180, vP = Math.sqrt(2 * p.g * p.L * (1 - Math.cos(th)));
+      o.rows2.push(row('Amplitud lineal L·θ₀', fmtS(r.A), 'm'), row('Velocidad máxima √(2g·L(1 − cos θ₀))', fmtS(vP), 'm/s', true), row('Aceleración máxima ω²·A', fmtS(r.w * r.w * r.A), 'm/s²'), row('Energía mecánica m·g·L(1 − cos θ₀)', fmtS(p.mp * p.g * p.L * (1 - Math.cos(th))), 'J'));
+      o.rows2.push(row('Periodo de la fórmula 2π√(L/g)', fmtS(s.T0), 's', true), row('Periodo exacto con este ángulo', fmtS(s.Tex), 's', true), row('Diferencia', fmtS((s.Tex / s.T0 - 1) * 100), '%'));
       o.means.push(`<p>T = 2π√(L/g) = 2π·√(${fmtS(p.L)}/${fmtS(p.g)}) = <b>${fmtS(s.T0)} s</b>. No depende de la masa de la pesa.</p>`, `<p>La fórmula supone ángulos pequeños (sen θ ≈ θ). Con θ₀ = ${fmtS(p.th0)}° el periodo real es ${fmtS(s.Tex)} s, ${fmtS((s.Tex / s.T0 - 1) * 100)} % mayor.</p>`); }
     else if (p.sys === 'float') { o.rows2.push(row('Profundidad sumergida en equilibrio', fmtS(r.h), 'm'), row('Fuerza recuperadora por metro (ρ·g·A)', fmtS(r.keff), 'N/m'));
       o.means.push(`<p>Al hundir el sólido una distancia x aparece una fuerza extra de empuje ρ·g·A·x hacia arriba: F = −(ρgA)·x, es decir, MAS con k = ρgA = ${fmtS(r.keff)} N/m.</p>`, `<p>T = 2π√(M/k) = 2π√(M/(ρgA)) = <b>${fmtS(r.T)} s</b>.</p>`); }
-    else { o.rows2.push(row('Constante equivalente', fmtS(r.keff), 'N/m'), row('Velocidad máxima ω·A', fmtS(r.w * r.A), 'm/s'), row('Aceleración máxima ω²·A', fmtS(r.w * r.w * r.A), 'm/s²'));
+    else { o.rows2.push(row('Constante equivalente', fmtS(r.keff), 'N/m'), row('Velocidad máxima ω·A', fmtS(r.w * r.A), 'm/s'), ...(p.sys === 'float' ? [] : [row('Energía mecánica ½·k·A²', fmtS(0.5 * r.keff * r.A * r.A), 'J')]), row('Aceleración máxima ω²·A', fmtS(r.w * r.w * r.A), 'm/s²'));
       o.means.push(`<p>${r.note}. T = 2π√(m/k<sub>ef</sub>) = 2π·√(${fmtS(p.m)}/${fmtS(r.keff)}) = <b>${fmtS(r.T)} s</b>.</p>`);
       if (p.sys === 'two') o.means.push('<p class="note">Tanto si los dos muelles están al mismo lado del bloque como si están a lados opuestos, cada uno aporta su fuerza recuperadora: k eficaz = 2k y el periodo es el mismo.</p>'); }
     o.means.push('<p class="note">El periodo no depende de la amplitud: prueba a cambiarla y comprueba que T no cambia (salvo en el péndulo con ángulos grandes).</p>');
