@@ -309,7 +309,7 @@ function calcLaw(p) {
 }
 function calcRad(p) {
   const A = Math.round(p.A), Z = Math.round(p.Zt); if (!(A >= 1 && Z >= 1 && p.Ek > 0)) return { err: 'A y Z deben ser positivos y la energía mayor que 0.' };
-  const R = 1.2e-15 * Math.cbrt(A), d = 2 * 8.99e9 * Z * 1.6e-19 * 1.6e-19 / (p.Ek * 1.6e-13), rho = A * 1.66e-27 / (4 / 3 * Math.PI * R ** 3);
+  const R = 1.2e-15 * Math.cbrt(A), d = 2 * 9e9 * Z * 1.6e-19 * 1.6e-19 / (p.Ek * 1.6e-13), rho = A * 1.66e-27 / (4 / 3 * Math.PI * R ** 3);
   return { A, Z, R, d, rho, ratio: d / R, Ra: 1e-10 / R };
 }
 
