@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Física cuántica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Cuántica</div>
+    <h1>Física cuántica <span class="eq">E = h·f · λ = h/(mv)</span></h1>
+    <p>El fotón, el efecto fotoeléctrico de Einstein, las ondas de materia de De Broglie (con el microscopio electrónico) y el principio de incertidumbre de Heisenberg. Con h = 6,63·10⁻³⁴ J·s, c = 3·10⁸ m/s y e = 1,6·10⁻¹⁹ C, como en el libro.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="cwrap"><canvas id="c0" aria-label="Dibujo de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (n === Infinity || n === -Infinity) return '∞';
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(6)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function line(x, x1, y1, x2, y2, col, lw = 2, dash) { x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]); }
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  line(x, x1, y1, x2, y2, col, lw, dash); x.fillStyle = col;
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plotN(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 50, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin ?? 0, x0 = o.xmin ?? 0, px = v => L + (v - x0) / (o.xmax - x0) * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv - 1e-9) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sv * 1e-6 ? 0 : v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax - x0); x.textAlign = 'center'; for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); }
+  if (y0 < 0 && o.ymax > 0) line(x, L, py(0), Rr, py(0), mu, 1);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  x.save(); x.beginPath(); x.rect(L, T - 4, Rr - L, B - T + 8); x.clip();
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 2.6; x.setLineDash(s.dash || []); x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); x.setLineDash([]); });
+  (o.vl || []).forEach(l => { line(x, px(l.x), T, px(l.x), B, tok(l.c), 1.4, [5, 4]); });
+  x.restore();
+  (o.vl || []).forEach(l => { if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  (o.mk || []).forEach(m => { if (m.x < x0 || m.x > o.xmax || m.y < y0 || m.y > o.ymax) return; x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); });
+}
+
+/* =====================================================================
+   FÍSICA (h = 6,63·10⁻³⁴ J·s, c = 3·10⁸ m/s, e = 1,6·10⁻¹⁹ C, como en el libro)
+   ===================================================================== */
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const H = 6.63e-34, C = 3e8, QE = 1.6e-19, ME = 9.1e-31, MP = 1.67e-27, MN = 1.67e-27, MA = 4 * MP, TWO_PI = 2 * Math.PI;
+const toJ = (x, u) => u === 'J' ? x : x * QE;
+const PM = { e: ME, p: MP, n: MN, a: MA };
+const pmass = p => p.part === 'x' ? p.mx : PM[p.part];
+const PSEL = SEL('part', 'Partícula', [['e', 'Electrón (9,1·10⁻³¹ kg)'], ['p', 'Protón (1,67·10⁻²⁷ kg)'], ['n', 'Neutrón (1,67·10⁻²⁷ kg)'], ['a', 'Partícula α (4 veces la masa del protón)'], ['x', 'Otra: escribe su masa']]);
+const MSEL = F('mx', 'Masa <span class="nt">m</span>', 'kg', 1e-40, 1e30, p => p.part === 'x');
+const UE = SEL('ue', 'Unidad de energía', [['eV', 'electronvoltios (eV)'], ['J', 'julios (J)']]);
+const REG = l => l < 1e-11 ? 'rayos gamma' : l < 1e-8 ? 'rayos X' : l < 3.8e-7 ? 'ultravioleta' : l < 4.5e-7 ? 'visible: violeta' : l < 4.95e-7 ? 'visible: azul' : l < 5.7e-7 ? 'visible: verde' : l < 5.9e-7 ? 'visible: amarillo' : l < 6.2e-7 ? 'visible: naranja' : l < 7.8e-7 ? 'visible: rojo' : l < 1e-3 ? 'infrarrojo' : l < 1 ? 'microondas' : 'ondas de radio';
+function txt(x, t, px, py, col, align = 'left', sz = 12) { x.font = mono(sz, 700); x.textAlign = align; x.fillStyle = col; x.fillText(t, px, py); }
+const errE = 'Revisa los datos: todos deben ser positivos.';
+
+/* ---------- Fotón ---------- */
+function foton(p) {
+  let l, f, E;
+  if (p.dat === 'l') { if (!(p.l > 0)) return { err: errE }; l = p.l * 1e-9; f = C / l; E = H * f; }
+  else if (p.dat === 'f') { if (!(p.f > 0)) return { err: errE }; f = p.f; l = C / f; E = H * f; }
+  else { if (!(p.E > 0)) return { err: errE }; E = toJ(p.E, p.ue); f = E / H; l = C / f; }
+  const r = { ...p, l, f, E, pp: H / l };
+  if (p.pm === 'W') { if (!(p.P >= 0)) return { err: errE }; r.PW = p.P; r.N = p.P / E; }
+  else if (p.pm === 'N') { if (!(p.N >= 0)) return { err: errE }; r.N = p.N; r.PW = p.N * E; }
+  if (r.N != null && r.PW > 0) {
+    if (p.geo === 'haz') { if (!(p.dh > 0)) return { err: errE }; r.I = r.PW / (Math.PI * (p.dh * 1e-3) ** 2 / 4); }
+    if (p.geo === 'esf') { if (!(p.r > 0 && p.A > 0)) return { err: errE }; r.frac = p.A * 1e-4 / (4 * Math.PI * p.r ** 2); r.I = r.PW / (4 * Math.PI * p.r ** 2); r.Ns = r.N * r.frac; }
+  }
+  return r;
+}
+/* ---------- Efecto fotoeléctrico ---------- */
+function foto(p) {
+  let Eph;
+  if (p.rad === 'l') { if (!(p.l > 0)) return { err: errE }; Eph = H * C / (p.l * 1e-9); }
+  else if (p.rad === 'f') { if (!(p.f > 0)) return { err: errE }; Eph = H * p.f; }
+  else { if (!(p.E > 0)) return { err: errE }; Eph = toJ(p.E, p.ue); }
+  let W;
+  if (p.mat === 'W') W = toJ(p.W, p.ue);
+  else if (p.mat === 'f0') W = H * p.f0;
+  else if (p.mat === 'l0') { if (!(p.l0 > 0)) return { err: errE }; W = H * C / (p.l0 * 1e-9); }
+  else if (p.mat === 'Ec') W = Eph - toJ(p.Ec, p.ue);
+  else W = Eph - QE * p.V0;
+  if (!(W > 0)) return { err: 'Con esos datos el trabajo de extracción sale nulo o negativo: revisa que la energía cinética sea menor que la del fotón.' };
+  const eff = Eph > W * (1 + 1e-12), Ec = eff ? Eph - W : 0;
+  return { ...p, Eph, f: Eph / H, W, f0: W / H, l0: H * C / W, eff, Ec, v: Math.sqrt(2 * Ec / ME), V0: Ec / QE, ldb: Ec > 0 ? H / Math.sqrt(2 * ME * Ec) : null };
+}
+/* ---------- Dos medidas del mismo metal ---------- */
+function foto2(p) {
+  if (p.calc === 'h') {
+    if (!(p.l1 > 0 && p.l2 > 0)) return { err: errE };
+    const f1 = C / (p.l1 * 1e-9), f2 = C / (p.l2 * 1e-9), E1 = toJ(p.E1, p.ue), E2 = toJ(p.E2, p.ue);
+    if (f1 === f2) return { err: 'Las dos longitudes de onda deben ser distintas.' };
+    const h = (E2 - E1) / (f2 - f1), W = h * f2 - E2; return { ...p, f1, f2, E1, E2, h, W, f0: W / h };
+  }
+  if (p.calc === 'f2') {
+    const W = H * p.f1 - QE * p.V1; if (!(W > 0)) return { err: 'Con esos datos W₀ sale negativo.' };
+    const f2 = (W + QE * p.V2) / H; return { ...p, W, f0: W / H, f2, E1: QE * p.V1, E2: QE * p.V2 };
+  }
+  const dEc = QE * (p.V2 - p.V1); return { ...p, dEc, dW: -dEc, df0: -dEc / H, E1: QE * p.V1, E2: QE * p.V2 };
+}
+/* ---------- De Broglie ---------- */
+function broglie(p) {
+  const m = pmass(p); if (!(m > 0)) return { err: errE };
+  let v, pp;
+  if (p.given === 'v') { if (!(p.v > 0)) return { err: errE }; v = p.v; pp = m * v; }
+  else if (p.given === 'Ec') { const E = toJ(p.Ec, p.ue); if (!(E > 0)) return { err: errE }; v = Math.sqrt(2 * E / m); pp = m * v; }
+  else if (p.given === 'V') { if (!(p.V > 0)) return { err: errE }; v = Math.sqrt(2 * QE * p.V / m); pp = m * v; }
+  else { if (!(p.l > 0)) return { err: errE }; pp = H / (p.l * 1e-9); v = pp / m; }
+  const lam = H / pp, Ec = 0.5 * m * v * v;
+  return { ...p, m, v, pp, lam, Ec, V: Ec / QE, beta: v / C, Eg: H * C / lam };
+}
+/* ---------- Heisenberg ---------- */
+function heis(p) {
+  const k = p.conv === '4' ? 4 * Math.PI : TWO_PI, K = H / k;
+  if (p.pair === 'Et') {
+    if (p.kn === 'dE') { const dE = toJ(p.dE, p.ue); if (!(dE > 0)) return { err: errE }; return { ...p, K, k, dE, dt: K / dE }; }
+    if (!(p.dt > 0)) return { err: errE }; return { ...p, K, k, dt: p.dt, dE: K / p.dt };
+  }
+  const m = pmass(p); if (!(m > 0)) return { err: errE };
+  if (p.kn === 'dx') { if (!(p.dx > 0)) return { err: errE }; return { ...p, K, k, m, dx: p.dx, dp: K / p.dx, dv: K / p.dx / m }; }
+  let dv;
+  if (p.kn === 'dv') dv = p.dv; else { if (!(p.v > 0 && p.pct > 0)) return { err: errE }; dv = p.v * p.pct / 100; }
+  if (!(dv > 0)) return { err: errE };
+  return { ...p, K, k, m, dv, dp: m * dv, dx: K / (m * dv) };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = {
+  foton: { dat: 'l', l: 390, f: 7.5e14, E: 3.2, ue: 'eV', pm: '0', P: 60, N: 5e18, geo: '0', dh: 0.82, r: 2, A: 10 },
+  foto: { rad: 'l', l: 600, f: 7.5e14, E: 2, ue: 'eV', mat: 'W', W: 2, f0: 4.5e14, l0: 622, Ec: 1, V0: 1 },
+  foto2: { calc: 'h', l1: 589, E1: 5.77e-20, l2: 253.7, E2: 5.036e-19, ue: 'J', f1: 7.5e14, V1: 0.7, V2: 1.45 },
+  broglie: { part: 'e', mx: 1e-3, given: 'v', v: 1e5, Ec: 150, ue: 'eV', V: 16000, l: 0.1 },
+  heis: { pair: 'xp', conv: '2', part: 'e', mx: 1, kn: 'dv', dx: 1e-12, dv: 1e-3, v: 4e6, pct: 3, dE: 1, ue: 'eV', dt: 1e-8 }
+};
+const MD = {
+  foton: {
+    name: 'Fotón: energía, frecuencia, λ y número de fotones',
+    fields: [
+      SEL('dat', 'Conozco…', [['l', 'la longitud de onda'], ['f', 'la frecuencia'], ['E', 'la energía del fotón']]),
+      F('l', 'Longitud de onda <span class="nt">λ</span>', 'nm', 1e-6, 1e12, p => p.dat === 'l'), F('f', 'Frecuencia <span class="nt">f</span>', 'Hz', 1, 1e30, p => p.dat === 'f'),
+      F('E', 'Energía del fotón <span class="nt">E</span>', '', 1e-30, 1e30, p => p.dat === 'E'), SEL('ue', 'Unidad de energía', [['eV', 'electronvoltios (eV)'], ['J', 'julios (J)']], p => p.dat === 'E'),
+      SEL('pm', 'Haz de luz', [['0', 'Sólo me interesa un fotón'], ['W', 'Conozco la potencia del foco'], ['N', 'Conozco los fotones por segundo']]),
+      F('P', 'Potencia <span class="nt">P</span>', 'W', 0, 1e30, p => p.pm === 'W'), F('N', 'Fotones por segundo <span class="nt">N</span>', 's⁻¹', 0, 1e60, p => p.pm === 'N'),
+      SEL('geo', 'Reparto de la luz', [['0', 'Sin geometría'], ['haz', 'Haz cilíndrico de diámetro d (láser)'], ['esf', 'Foco que emite en todas direcciones']], p => p.pm !== '0'),
+      F('dh', 'Diámetro del haz <span class="nt">d</span>', 'mm', 1e-9, 1e9, p => p.pm !== '0' && p.geo === 'haz'), F('r', 'Distancia al foco <span class="nt">r</span>', 'm', 1e-9, 1e12, p => p.pm !== '0' && p.geo === 'esf'), F('A', 'Superficie receptora <span class="nt">A</span>', 'cm²', 1e-9, 1e12, p => p.pm !== '0' && p.geo === 'esf')
+    ],
+    ex: [
+      ['Ej. 1: luz violeta de 390 nm → 3,2 eV (el rojo de 740 nm → 1,7 eV)', { dat: 'l', l: 390 }],
+      ['P1a: luz de 550 nm (máxima sensibilidad del ojo) → 2,26 eV', { dat: 'l', l: 550 }],
+      ['P1b: luz roja de 720 nm → 1,73 eV', { dat: 'l', l: 720 }],
+      ['P4: λ = 720 nm y 60 W → E = 2,8·10⁻¹⁹ J y 2,2·10²⁰ fotones/s', { dat: 'l', l: 720, pm: 'W', P: 60 }],
+      ['P5: λ = 620 nm y 5,0·10¹⁸ fotones/s → E = 3,2·10⁻¹⁹ J y P = 1,6 W', { dat: 'l', l: 620, pm: 'N', N: 5e18 }],
+      ['P7: λ = 680 nm y 0,040 W → fotones por segundo (y en un minuto)', { dat: 'l', l: 680, pm: 'W', P: 0.04 }],
+      ['P8: lámpara UV de f = 7,5·10¹⁵ Hz → λ = 40 nm y E = 31 eV', { dat: 'f', f: 7.5e15 }],
+      ['P13: salto de 3,0·10⁻¹⁸ J → f = 4,5·10¹⁵ Hz', { dat: 'E', E: 3e-18, ue: 'J' }],
+      ['P16: línea amarilla del sodio de 589 nm → ΔE = 3,38·10⁻¹⁹ J', { dat: 'l', l: 589 }],
+      ['P19: luz roja de 650 nm → f = 4,62·10¹⁴ Hz, E = 3,05·10⁻¹⁹ J, p = 1,02·10⁻²⁷ kg·m/s', { dat: 'l', l: 650 }],
+      ['P29: láser de 650 nm, 12 mW y haz de 0,82 mm → I = 2,3·10⁴ W/m² y 3,9·10¹⁶ fotones/s', { dat: 'l', l: 650, pm: 'W', P: 0.012, geo: 'haz', dh: 0.82 }],
+      ['P31: láser He-Ne con fotones de 3,20·10⁻¹⁹ J → color', { dat: 'E', E: 3.2e-19, ue: 'J' }],
+      ['P32: foco de 20 W y f = 10¹⁵ Hz, fotocélula de 10 cm² a 2,0 m → 6,0·10¹⁴ fotones/s', { dat: 'f', f: 1e15, pm: 'W', P: 20, geo: 'esf', r: 2, A: 10 }]
+    ]
+  },
+  foto: {
+    name: 'Efecto fotoeléctrico (Einstein)',
+    fields: [
+      SEL('rad', 'Radiación incidente: conozco…', [['l', 'su longitud de onda'], ['f', 'su frecuencia'], ['E', 'la energía de sus fotones']]),
+      F('l', 'Longitud de onda <span class="nt">λ</span>', 'nm', 1e-6, 1e12, p => p.rad === 'l'), F('f', 'Frecuencia <span class="nt">f</span>', 'Hz', 1, 1e30, p => p.rad === 'f'), F('E', 'Energía del fotón <span class="nt">hf</span>', '', 1e-30, 1e30, p => p.rad === 'E'),
+      SEL('mat', 'Del metal conozco…', [['W', 'el trabajo de extracción W₀'], ['f0', 'la frecuencia umbral f₀'], ['l0', 'la longitud de onda umbral λ₀'], ['Ec', 'la energía cinética máxima de los electrones con esta luz'], ['V0', 'el potencial de frenado con esta luz']]),
+      F('W', 'Trabajo de extracción <span class="nt">W₀</span>', '', 1e-30, 1e30, p => p.mat === 'W'), F('f0', 'Frecuencia umbral <span class="nt">f₀</span>', 'Hz', 1, 1e30, p => p.mat === 'f0'), F('l0', 'Longitud de onda umbral <span class="nt">λ₀</span>', 'nm', 1e-6, 1e12, p => p.mat === 'l0'),
+      F('Ec', 'Energía cinética máxima <span class="nt">Ec</span>', '', 0, 1e30, p => p.mat === 'Ec'), F('V0', 'Potencial de frenado <span class="nt">V₀</span>', 'V', 0, 1e9, p => p.mat === 'V0'),
+      SEL('ue', 'Unidad de energía (para las energías de arriba)', [['eV', 'electronvoltios (eV)'], ['J', 'julios (J)']], p => p.rad === 'E' || p.mat === 'W' || p.mat === 'Ec')
+    ],
+    ex: [
+      ['Ej. 4: luz de 600 nm sobre un metal con W₀ = 2 eV → λ₀ = 622 nm y Ec ≈ 0,07 eV (el libro, al redondear λ₀, da 0,0744 eV)', { rad: 'l', l: 600, mat: 'W', W: 2, ue: 'eV' }],
+      ['P5: 500 nm sobre cesio (W₀ = 2,0 eV) → f₀ = 4,8·10¹⁴ Hz, λ₀ = 620 nm, Ec = 0,49 eV', { rad: 'l', l: 500, mat: 'W', W: 2, ue: 'eV' }],
+      ['P6: f = 6,5·10¹⁴ Hz y Ec = 1,3·10⁻¹⁹ J → W₀ = 3,0·10⁻¹⁹ J y f₀ = 4,5·10¹⁴ Hz', { rad: 'f', f: 6.5e14, mat: 'Ec', Ec: 1.3e-19, ue: 'J' }],
+      ['P7: λ = 300 nm y Ec = 2,03 eV → W₀ = 3,38·10⁻¹⁹ J y λ₀ = 588 nm', { rad: 'l', l: 300, mat: 'Ec', Ec: 2.03, ue: 'eV' }],
+      ['P10: potasio (W₀ = 2,2 eV) con luz visible de f = 7,5·10¹⁴ Hz → v = 5,7·10⁵ m/s', { rad: 'f', f: 7.5e14, mat: 'W', W: 2.2, ue: 'eV' }],
+      ['P11: λ₀ = 275 nm y luz de 220 nm → W₀ = 4,52 eV y v = 6,31·10⁵ m/s', { rad: 'l', l: 220, mat: 'l0', l0: 275 }],
+      ['P13: W₀ = 2,07 eV con luz de 400 nm → v ≈ 6,0·10⁵ m/s (con luz roja de 700 nm no hay efecto)', { rad: 'l', l: 400, mat: 'W', W: 2.07, ue: 'eV' }],
+      ['P34a: λ = 280 nm y V₀ = 1,3 V → W₀ = 5·10⁻¹⁹ J y f₀ = 7,6·10¹⁴ Hz', { rad: 'l', l: 280, mat: 'V0', V0: 1.3 }],
+      ['P35: f₀ = 4,5·10¹⁴ Hz y luz de 170 nm → W₀ = 3,0·10⁻¹⁹ J, Ec = 8,72·10⁻¹⁹ J, λ electrón = 5,2·10⁻¹⁰ m', { rad: 'l', l: 170, mat: 'f0', f0: 4.5e14 }]
+    ]
+  },
+  foto2: {
+    name: 'Efecto fotoeléctrico: dos medidas del mismo metal',
+    fields: [
+      SEL('calc', '¿Qué quiero hallar?', [['h', 'La constante de Planck y W₀ (dos λ con su Ec)'], ['f2', 'La frecuencia con otro potencial de frenado'], ['ox', 'Cómo cambian Ec, W₀ y f₀ al cambiar el potencial de frenado (oxidación)']]),
+      F('l1', 'Longitud de onda 1', 'nm', 1e-6, 1e12, p => p.calc === 'h'), F('E1', 'Energía cinética máxima 1', '', 0, 1e30, p => p.calc === 'h'), F('l2', 'Longitud de onda 2', 'nm', 1e-6, 1e12, p => p.calc === 'h'), F('E2', 'Energía cinética máxima 2', '', 0, 1e30, p => p.calc === 'h'),
+      SEL('ue', 'Unidad de energía', [['eV', 'electronvoltios (eV)'], ['J', 'julios (J)']], p => p.calc === 'h'),
+      F('f1', 'Frecuencia de la 1.ª luz <span class="nt">f₁</span>', 'Hz', 1, 1e30, p => p.calc === 'f2'),
+      F('V1', 'Potencial de frenado 1 <span class="nt">V₁</span>', 'V', 0, 1e9, p => p.calc !== 'h'), F('V2', 'Potencial de frenado 2 <span class="nt">V₂</span>', 'V', 0, 1e9, p => p.calc !== 'h')
+    ],
+    ex: [
+      ['Ej. 6: potasio con 589 nm (Ec = 5,770·10⁻²⁰ J) y 253,7 nm (Ec = 5,036·10⁻¹⁹ J) → h ≈ 6,63·10⁻³⁴ J·s y W₀ = 2,80·10⁻¹⁹ J', { calc: 'h' }],
+      ['P12: 7,5·10¹⁴ Hz con V₀ = 0,70 V; luego V₀ = 1,45 V → f₂ = 9,3·10¹⁴ Hz', { calc: 'f2', f1: 7.5e14, V1: 0.7, V2: 1.45 }],
+      ['Ej. 5: el potencial de frenado baja de 1,20 V a 0,60 V al oxidarse → ΔW₀ = 9,6·10⁻²⁰ J', { calc: 'ox', V1: 1.2, V2: 0.6 }],
+      ['P34b: oxidación: el potencial de frenado pasa de 1,3 V a 0,7 V', { calc: 'ox', V1: 1.3, V2: 0.7 }]
+    ]
+  },
+  broglie: {
+    name: 'Ondas de materia (De Broglie) y microscopio electrónico',
+    fields: [
+      PSEL, MSEL,
+      SEL('given', 'Conozco…', [['v', 'la velocidad'], ['Ec', 'la energía cinética'], ['V', 'el potencial que la acelera desde el reposo (carga e)'], ['l', 'la longitud de onda']]),
+      F('v', 'Velocidad <span class="nt">v</span>', 'm/s', 1e-30, 3e8, p => p.given === 'v'), F('Ec', 'Energía cinética <span class="nt">Ec</span>', '', 1e-40, 1e30, p => p.given === 'Ec'), SEL('ue', 'Unidad de energía', [['eV', 'electronvoltios (eV)'], ['J', 'julios (J)']], p => p.given === 'Ec'),
+      F('V', 'Diferencia de potencial <span class="nt">V</span>', 'V', 1e-30, 1e12, p => p.given === 'V'), F('l', 'Longitud de onda <span class="nt">λ</span>', 'nm', 1e-30, 1e12, p => p.given === 'l')
+    ],
+    ex: [
+      ['Ej. 7: electrón a 1·10⁵ m/s → λ = 7,28 nm (un fotón con ese λ: 2,73·10⁻¹⁷ J)', { part: 'e', given: 'v', v: 1e5 }],
+      ['P15: neutrones de 0,05 eV → λ = 1,3·10⁻¹⁰ m', { part: 'n', given: 'Ec', Ec: 0.05, ue: 'eV' }],
+      ['P16a: neutrón a 1,01·10⁵ m/s → λ = 3,93·10⁻¹² m', { part: 'n', given: 'v', v: 1.01e5 }],
+      ['P16b: pelota de tenis de 50,0 g a 250 m/s → λ = 5,30·10⁻³⁵ m (inobservable)', { part: 'x', mx: 0.05, given: 'v', v: 250 }],
+      ['P17: electrones acelerados con 16 000 V → λ = 9,7·10⁻¹² m', { part: 'e', given: 'V', V: 16000 }],
+      ['P18: electrón con 150 eV → λ ≈ 0,1 nm (como el tamaño de un átomo)', { part: 'e', given: 'Ec', Ec: 150, ue: 'eV' }],
+      ['P22: protón acelerado desde el reposo con 10 V → v = 4,38·10⁴ m/s y λ = 9,06·10⁻¹² m', { part: 'p', given: 'V', V: 10 }],
+      ['P29: microscopio electrónico con 7,5·10⁴ V → λ = 4,5·10⁻¹² m', { part: 'e', given: 'V', V: 75000 }],
+      ['P30: microscopio electrónico con 50 keV → λ = 5,5·10⁻¹² m', { part: 'e', given: 'Ec', Ec: 50000, ue: 'eV' }],
+      ['P33a: electrón con λ 400 veces la de un neutrón de 6,0 eV (λ ≈ 4,68·10⁻⁹ m) → v = 1,6·10⁵ m/s', { part: 'e', given: 'l', l: 4.68 }],
+      ['P20 / P21: partícula α con 100 eV (cámbiala por un protón con la misma energía y verás λp = 2·λα)', { part: 'a', given: 'Ec', Ec: 100, ue: 'eV' }]
+    ]
+  },
+  heis: {
+    name: 'Principio de incertidumbre de Heisenberg',
+    fields: [
+      { ...SEL('pair', 'Magnitudes complementarias', [['xp', 'Posición y cantidad de movimiento (Δx·Δp)'], ['Et', 'Energía y tiempo (ΔE·Δt)']]), after: (p, v) => { p.kn = v === 'Et' ? 'dt' : 'dx'; } },
+      SEL('conv', 'Cota del producto', [['2', '≥ h/2π (como en las soluciones del libro)'], ['4', '≥ h/4π = ħ/2 (enunciado estricto)']]),
+      { ...PSEL, vis: p => p.pair === 'xp' }, { ...MSEL, vis: p => p.pair === 'xp' && p.part === 'x' },
+      SEL('kn', 'Conozco…', [['dx', 'la incertidumbre en la posición Δx'], ['dv', 'la incertidumbre en la velocidad Δv'], ['pct', 'un % de incertidumbre sobre la velocidad']], p => p.pair === 'xp'),
+      F('dx', 'Incertidumbre en la posición <span class="nt">Δx</span>', 'm', 1e-40, 1e30, p => p.pair === 'xp' && p.kn === 'dx'), F('dv', 'Incertidumbre en la velocidad <span class="nt">Δv</span>', 'm/s', 1e-40, 1e30, p => p.pair === 'xp' && p.kn === 'dv'),
+      F('v', 'Velocidad <span class="nt">v</span>', 'm/s', 1e-30, 3e8, p => p.pair === 'xp' && p.kn === 'pct'), F('pct', 'Incertidumbre sobre la velocidad', '%', 1e-12, 1e9, p => p.pair === 'xp' && p.kn === 'pct'),
+      SEL('kn', 'Conozco…', [['dE', 'la incertidumbre en la energía ΔE'], ['dt', 'la incertidumbre en el tiempo Δt']], p => p.pair === 'Et'),
+      F('dE', 'Incertidumbre en la energía <span class="nt">ΔE</span>', '', 1e-40, 1e30, p => p.pair === 'Et' && p.kn === 'dE'), SEL('ue', 'Unidad de energía', [['eV', 'electronvoltios (eV)'], ['J', 'julios (J)']], p => p.pair === 'Et' && p.kn === 'dE'),
+      F('dt', 'Incertidumbre en el tiempo <span class="nt">Δt</span>', 's', 1e-40, 1e30, p => p.pair === 'Et' && p.kn === 'dt')
+    ],
+    ex: [
+      ['Ej. 9: electrón a 4000 km/s con un 3 % de incertidumbre en la velocidad → Δx ≥ 9,6·10⁻¹⁰ m', { pair: 'xp', part: 'e', kn: 'pct', v: 4e6, pct: 3 }],
+      ['P18: protón localizado con 1 pm → Δp ≥ 1,1·10⁻²² kg·m/s y Δv ≥ 63 km/s', { pair: 'xp', part: 'p', kn: 'dx', dx: 1e-12 }],
+      ['P18: paquete de 2 kg localizado con 1 pm → Δv ≥ 5,3·10⁻²³ m/s', { pair: 'xp', part: 'x', mx: 2, kn: 'dx', dx: 1e-12 }],
+      ['P23: electrón con Δv = 10⁻³ m/s → Δx ≥ 0,12 m', { pair: 'xp', part: 'e', kn: 'dv', dv: 1e-3 }],
+      ['P23: bala de 30 g con Δv = 10⁻³ m/s → Δx ≥ 3,5·10⁻³⁰ m', { pair: 'xp', part: 'x', mx: 0.03, kn: 'dv', dv: 1e-3 }],
+      ['P24: grano de arena de 1 mg con Δx = 10⁻⁷ m → Δv ≥ 1,1·10⁻²¹ m/s', { pair: 'xp', part: 'x', mx: 1e-6, kn: 'dx', dx: 1e-7 }],
+      ['Energía y tiempo: un estado excitado que dura Δt = 10⁻⁸ s → ΔE ≥ 1,05·10⁻²⁶ J', { pair: 'Et', kn: 'dt', dt: 1e-8 }]
+    ]
+  }
+};
+const st = { sc: 'foton', par: {} };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
+let R = null;
+const par = () => st.par[st.sc];
+const SOLVERS = { foton, foto, foto2, broglie, heis };
+function solve() { R = SOLVERS[st.sc](par()); return R; }
+const HINT = {
+  foton: 'La energía del fotón crece con la frecuencia: E = h·f = h·c/λ. Un foco de potencia P emite N = P/E fotones cada segundo.',
+  foto: 'Si el fotón tiene menos energía que W₀ no sale ningún electrón, por mucha intensidad que tenga la luz. Si tiene más, la diferencia es la energía cinética del electrón.',
+  foto2: 'En la gráfica Ec–f todos los metales dan rectas paralelas de pendiente h; el metal sólo desplaza la recta (corta el eje en f₀).',
+  broglie: 'Cuanto mayor es el momento lineal, menor es λ. Los objetos cotidianos tienen λ inobservable; los electrones acelerados tienen λ comparable a la de los rayos X.',
+  heis: 'Si fijas más la posición, el momento queda más indeterminado y al revés: el producto no puede bajar de h/2π (o h/4π). Sólo importa para partículas muy pequeñas.'
+};
+const hintTxt = () => HINT[st.sc];
+
+const J = fmtS, EVs = E => fmtS(E / QE);
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'foton') {
+    o.rows.push(row('Longitud de onda λ', J(r.l), 'm', true), row('λ en nm', J(r.l * 1e9), 'nm'), row('Frecuencia f', J(r.f), 'Hz', true), row('Energía E = hf', J(r.E), 'J', true), row('E en eV', EVs(r.E), 'eV', true), row('Cantidad de movimiento p = h/λ', J(r.pp), 'kg·m/s'));
+    o.rows2.push(row('Región del espectro', REG(r.l)));
+    if (r.N != null && r.PW > 0) { o.rows2.push(row('Potencia', J(r.PW), 'W'), row('Fotones por segundo', J(r.N), 's⁻¹'), row('Fotones en un minuto', J(r.N * 60), '')); if (r.I != null) o.rows2.push(row('Intensidad', J(r.I), 'W/m²')); if (r.Ns != null) o.rows2.push(row('Fracción que llega a la superficie', J(r.frac), ''), row('Fotones por segundo sobre la superficie', J(r.Ns), 's⁻¹')); }
+    o.means.push('<p><b>E = h·f = h·c/λ</b>, con h = 6,63·10⁻³⁴ J·s. Para pasar de J a eV: 1 eV = 1,6·10⁻¹⁹ J.</p>', '<p>Fotones por segundo: <b>N = P/E</b>. Cantidad de movimiento del fotón: <b>p = h/λ</b>.</p>');
+  } else if (st.sc === 'foto') {
+    o.rows.push(row('Energía del fotón hf', EVs(r.Eph), 'eV', true), row('Trabajo de extracción W₀', EVs(r.W), 'eV', true), row('Frecuencia umbral f₀', J(r.f0), 'Hz'), row('Longitud de onda umbral λ₀', J(r.l0 * 1e9), 'nm'));
+    if (r.eff) o.rows.push(row('Energía cinética máxima Ec', EVs(r.Ec), 'eV', true), row('Velocidad máxima v', J(r.v), 'm/s', true));
+    o.rows2.push(row('hf', J(r.Eph), 'J'), row('W₀', J(r.W), 'J'), row('Frecuencia de la luz', J(r.f), 'Hz'));
+    if (r.eff) o.rows2.push(row('Ec', J(r.Ec), 'J'), row('Potencial de frenado V₀ = Ec/e', J(r.V0), 'V'), row('λ de De Broglie del electrón', J(r.ldb), 'm'));
+    o.status = r.eff ? 'La luz tiene frecuencia mayor que la umbral: se emiten fotoelectrones.' : 'El fotón no tiene energía suficiente (f < f₀): no hay efecto fotoeléctrico, aunque aumentes la intensidad.'; o.cls = r.eff ? 'ok' : 'warn';
+    o.means.push('<p><b>Einstein:</b> hf = W₀ + Ec, con W₀ = h·f₀ = h·c/λ₀.</p>', '<p>Ec = ½mv² = e·V₀ (V₀ es el potencial de frenado). Si hf &lt; W₀ no hay efecto.</p>');
+  } else if (st.sc === 'foto2') {
+    if (p.calc === 'h') { o.rows.push(row('Constante de Planck h', J(r.h), 'J·s', true), row('Trabajo de extracción W₀', J(r.W), 'J', true), row('W₀ en eV', EVs(r.W), 'eV'), row('Frecuencia umbral f₀', J(r.f0), 'Hz'), row('λ umbral', J(C / r.f0 * 1e9), 'nm')); o.means.push('<p><b>hf₁ = W₀ + Ec₁</b> y <b>hf₂ = W₀ + Ec₂</b>. Restando: <b>h = (Ec₂ − Ec₁)/(f₂ − f₁)</b>.</p>', '<p>Después W₀ = hf₂ − Ec₂.</p>'); }
+    else if (p.calc === 'f2') { o.rows.push(row('Trabajo de extracción W₀', J(r.W), 'J', true), row('W₀ en eV', EVs(r.W), 'eV'), row('Frecuencia umbral f₀', J(r.f0), 'Hz'), row('Frecuencia de la 2.ª luz f₂', J(r.f2), 'Hz', true)); o.means.push('<p>Con la 1.ª luz: <b>W₀ = hf₁ − e·V₁</b>.</p>', '<p>Con la 2.ª: <b>hf₂ = W₀ + e·V₂</b>, de donde f₂ = (W₀ + eV₂)/h.</p>'); }
+    else { o.rows.push(row('Variación de Ec máxima', J(r.dEc), 'J', true), row('Variación de W₀', J(r.dW), 'J', true), row('Variación de f₀', J(r.df0), 'Hz', true), row('ΔW₀ en eV', EVs(r.dW), 'eV')); o.status = r.dW > 0 ? 'El trabajo de extracción aumenta: la frecuencia umbral sube y los electrones salen con menos energía.' : 'El trabajo de extracción disminuye.'; o.means.push('<p>Con la misma luz: Ec = e·V₀, así que <b>ΔEc = e(V₂ − V₁)</b>.</p>', '<p>Como hf = W₀ + Ec no cambia: <b>ΔW₀ = −ΔEc</b> y <b>Δf₀ = ΔW₀/h</b>.</p>'); }
+  } else if (st.sc === 'broglie') {
+    o.rows.push(row('Longitud de onda de De Broglie λ', J(r.lam), 'm', true), row('λ en nm', J(r.lam * 1e9), 'nm'), row('Cantidad de movimiento p = mv', J(r.pp), 'kg·m/s'), row('Velocidad v', J(r.v), 'm/s', true), row('Energía cinética', J(r.Ec), 'J'), row('Energía cinética en eV', EVs(r.Ec), 'eV'));
+    o.rows2.push(row('Potencial acelerador (q = e) V = Ec/e', J(r.V), 'V'), row('Fotón con la misma λ: E = hc/λ', J(r.Eg), 'J'), row('Fotón con la misma λ, en eV', EVs(r.Eg), 'eV'), row('v/c', J(r.beta)));
+    if (r.beta > 0.1) { o.status = `v = ${fmtS(r.beta)} c: a esta velocidad la fórmula no relativista (la del libro) deja de ser precisa.`; o.cls = ''; }
+    else if (r.lam < 1e-15) { o.status = 'λ muchísimo menor que un núcleo: el carácter ondulatorio es inobservable.'; o.cls = 'ok'; }
+    o.means.push('<p><b>De Broglie:</b> λ = h/p = h/(mv).</p>', '<p>Si la partícula (carga e) se acelera con V: Ec = eV → <b>λ = h/√(2·m·e·V)</b>. En general λ = h/√(2·m·Ec).</p>');
+  } else {
+    const k = r.k === TWO_PI ? 'h/2π' : 'h/4π';
+    if (p.pair === 'Et') { o.rows.push(row('ΔE', J(r.dE), 'J', true), row('ΔE en eV', EVs(r.dE), 'eV'), row('Δt', J(r.dt), 's', true), row(`Producto mínimo ΔE·Δt = ${k}`, J(r.K), 'J·s')); o.means.push(`<p><b>ΔE·Δt ≥ ${k}</b>.</p>`); }
+    else { o.rows.push(row('Δx mínima', J(r.dx), 'm', true), row('Δp mínima', J(r.dp), 'kg·m/s', true), row('Δv mínima', J(r.dv), 'm/s', true), row(`Producto mínimo Δx·Δp = ${k}`, J(r.K), 'J·s')); o.means.push(`<p><b>Δx·Δp ≥ ${k}</b>, con Δp = m·Δv.</p>`, '<p>En el libro la teoría da h/4π pero las soluciones usan h/2π: puedes elegir cuál.</p>'); }
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJOS
+   ===================================================================== */
+const SUPD = e => String(e).split('').map(c => SUP[c] || c).join('');
+function logAxis(c, o) {
+  const { x, w, h } = prep(c, () => 200), ink = tok('--ink'), mu = tok('--muted'), L = 18, Rr = w - 18, y0 = 96, lg = Math.log10;
+  x.fillStyle = tok('--ground'); x.fillRect(0, 0, w, h);
+  const px = v => L + (lg(clamp(v, o.lo, o.hi)) - lg(o.lo)) / (lg(o.hi) - lg(o.lo)) * (Rr - L);
+  (o.bands || []).forEach(b => {
+    const a = px(b.a), z = px(b.b); let fill = b.col;
+    if (b.rainbow) { const g = x.createLinearGradient(a, 0, z, 0); ['#7b2fd6', '#2b4bf2', '#1fb04a', '#f2e21a', '#f58a1a', '#e0281c'].forEach((q, i) => g.addColorStop(i / 5, q)); fill = g; }
+    x.fillStyle = fill; x.fillRect(a, y0 - 13, Math.max(2, z - a), 26);
+  });
+  line(x, L, y0, Rr, y0, ink, 1.6);
+  for (let e = Math.ceil(lg(o.lo)); e <= lg(o.hi); e++) { const X = px(10 ** e); line(x, X, y0 - 17, X, y0 + 17, ink, 1.2); }
+  for (let e = Math.ceil(lg(o.lo)); e <= lg(o.hi); e += 2) { const X = px(10 ** e); label(x, '10' + SUPD(e), X, y0 + 32, mu, 'center', 10); }
+  (o.bands || []).forEach((b, i) => label(x, b.t, (px(b.a) + px(b.b)) / 2, y0 - 22 - (i % 2) * 14, tok('--ink'), 'center', 10));
+  (o.marks || []).forEach((m, i) => { const X = px(m.x); line(x, X, y0 + 14, X, y0 + 42 + (i % 2) * 14, mu, 1, [2, 3]); label(x, m.t, X, y0 + 54 + (i % 2) * 14, mu, 'center', 10); });
+  if (o.val != null) {
+    const X = px(o.val), col = tok('--A'); arrow(x, X, 34, X, y0 - 16, col, 3);
+    label(x, o.vt, clamp(X, 110, w - 110), 20, col, 'center', 12);
+  }
+  if (o.note) label(x, o.note, w / 2, h - 8, mu, 'center', 10);
+}
+function drawFoton(c) {
+  const r = R; logAxis(c, { lo: 1e-11, hi: 1e-3, bands: [{ a: 1e-11, b: 1e-8, col: '#5f6e86', t: 'rayos X' }, { a: 1e-8, b: 3.8e-7, col: '#9a6ad6', t: 'ultravioleta' }, { a: 3.8e-7, b: 7.8e-7, rainbow: true, t: 'visible' }, { a: 7.8e-7, b: 1e-3, col: '#c0504a', t: 'infrarrojo' }], val: r.l, vt: `λ = ${fmtS(r.l * 1e9)} nm · ${REG(r.l)}` });
+}
+function drawBroglie(c) {
+  const r = R, out = r.lam < 1e-16 || r.lam > 1e-5;
+  logAxis(c, { lo: 1e-16, hi: 1e-5, bands: [{ a: 1e-11, b: 1e-8, col: '#5f6e86', t: 'rayos X' }, { a: 3.8e-7, b: 7.8e-7, rainbow: true, t: 'luz visible' }], marks: [{ x: 1e-15, t: 'núcleo' }, { x: 1e-10, t: 'átomo' }, { x: 1e-7, t: 'virus' }, { x: 1e-5, t: 'célula' }], val: r.lam, vt: `λ = ${fmtS(r.lam)} m`, note: out ? (r.lam < 1e-16 ? 'λ queda fuera de la escala: es mucho menor que un núcleo' : 'λ queda fuera de la escala') : '' });
+}
+function drawFotoE(c) {
+  const { x, w, h } = prep(c, () => 190), ink = tok('--ink'), mu = tok('--muted'), A = tok('--A'), B = tok('--B'), r = R;
+  x.fillStyle = tok('--ground'); x.fillRect(0, 0, w, h);
+  const L = 14, W = w - 28, tot = Math.max(r.Eph, r.W), sc = W / tot;
+  label(x, 'ENERGÍA DEL FOTÓN hf = W₀ + Ec', L, 20, mu, 'left', 11);
+  x.fillStyle = B; x.fillRect(L, 34, r.W * sc, 34);
+  if (r.eff) { x.fillStyle = A; x.fillRect(L + r.W * sc, 34, r.Ec * sc, 34); }
+  else { line(x, L + r.Eph * sc, 28, L + r.Eph * sc, 74, ink, 2.4); x.fillStyle = tok('--chip-warn'); x.fillRect(L + r.Eph * sc, 34, (r.W - r.Eph) * sc, 34); x.fillStyle = B; x.fillRect(L, 34, r.Eph * sc, 34); x.strokeStyle = B; x.lineWidth = 1.5; x.strokeRect(L, 34, r.W * sc, 34); }
+  x.font = mono(11, 700);
+  if (r.W * sc > 90) txt(x, `W₀ = ${EVs(r.W)} eV`, L + r.W * sc / 2, 56, '#fff', 'center', 11);
+  if (r.eff && r.Ec * sc > 80) txt(x, `Ec = ${EVs(r.Ec)} eV`, L + r.W * sc + r.Ec * sc / 2, 56, '#fff', 'center', 11);
+  label(x, `hf = ${EVs(r.Eph)} eV`, w - 10, 92, ink, 'right', 12);
+  label(x, `W₀ = ${EVs(r.W)} eV`, L, 92, B, 'left', 12);
+  if (r.eff) label(x, `Ec = ${EVs(r.Ec)} eV → v = ${fmtS(r.v)} m/s`, w / 2, 130, A, 'center', 12); else label(x, 'hf < W₀: no sale ningún electrón', w / 2, 130, A, 'center', 12);
+  label(x, `f = ${fmtS(r.f)} Hz   ·   f₀ = ${fmtS(r.f0)} Hz`, w / 2, 160, mu, 'center', 11);
+}
+function plotFoto(c, r) {
+  const fm = Math.max(r.f, r.f0) * 1.6 / 1e14, f0 = r.f0 / 1e14, top = (H * fm * 1e14 - r.W) / QE;
+  plotN(c, { title: 'Energía cinética máxima de los fotoelectrones frente a la frecuencia', xl: 'f (10¹⁴ Hz)', yl: 'Ec (eV)', xmin: 0, xmax: fm, ymin: 0, ymax: Math.max(top, 0.2), series: [{ c: '--B', pts: [[f0, 0], [fm, top]] }, { c: '--muted', pts: [[0, 0], [f0, 0]], lw: 1.6, dash: [5, 4] }], vl: [{ x: f0, c: '--vel', t: 'f₀' }], mk: [{ x: r.f / 1e14, y: r.Ec / QE, c: '--A' }] });
+}
+function plotFoton(c, r) {
+  const pts = []; for (let l = 150; l <= 1500; l += 5) pts.push([l, H * C / (l * 1e-9) / QE]);
+  plotN(c, { title: 'Energía del fotón frente a la longitud de onda', xl: 'λ (nm)', yl: 'E (eV)', xmin: 100, xmax: 1500, ymin: 0, ymax: 12, series: [{ c: '--B', pts }], vl: [{ x: 380, c: '--meet', t: '380' }, { x: 780, c: '--A', t: '780' }], mk: [{ x: r.l * 1e9, y: r.E / QE, c: '--A' }] });
+}
+function plotFoto2(c, r, p) {
+  if (p.calc === 'h') {
+    const f1 = r.f1 / 1e14, f2 = r.f2 / 1e14, f0 = r.f0 / 1e14, fm = Math.max(f1, f2) * 1.15, slope = r.h * 1e14 / QE, top = slope * (fm - f0);
+    plotN(c, { title: 'Ec máxima frente a la frecuencia (dos medidas y la recta que las une)', xl: 'f (10¹⁴ Hz)', yl: 'Ec (eV)', xmin: 0, xmax: fm, ymin: 0, ymax: top * 1.05, series: [{ c: '--B', pts: [[f0, 0], [fm, top]] }], vl: [{ x: f0, c: '--vel', t: 'f₀' }], mk: [{ x: f1, y: r.E1 / QE, c: '--A' }, { x: f2, y: r.E2 / QE, c: '--A' }] });
+  } else if (p.calc === 'f2') {
+    const f1 = p.f1 / 1e14, f2 = r.f2 / 1e14, f0 = r.f0 / 1e14, fm = Math.max(f1, f2) * 1.15, slope = H * 1e14 / QE, top = slope * (fm - f0);
+    plotN(c, { title: 'Ec = eV₀ frente a la frecuencia', xl: 'f (10¹⁴ Hz)', yl: 'e·V₀ (eV)', xmin: 0, xmax: fm, ymin: 0, ymax: top * 1.05, series: [{ c: '--B', pts: [[f0, 0], [fm, top]] }], vl: [{ x: f0, c: '--vel', t: 'f₀' }], mk: [{ x: f1, y: p.V1, c: '--A' }, { x: f2, y: p.V2, c: '--A' }] });
+  } else {
+    const fx = 8, slope = H * 1e14 / QE, W1 = fx * slope - p.V1, W2 = fx * slope - p.V2, f01 = W1 / slope, f02 = W2 / slope, fm = fx * 1.2;
+    plotN(c, { title: 'Ec frente a f: antes (azul) y después de oxidarse (rojo)', xl: 'f (10¹⁴ Hz, valor ilustrativo)', yl: 'Ec (eV)', xmin: 0, xmax: fm, ymin: 0, ymax: Math.max(p.V1, p.V2) * 1.4, series: [{ c: '--B', pts: [[f01, 0], [fm, slope * (fm - f01)]] }, { c: '--A', pts: [[f02, 0], [fm, slope * (fm - f02)]] }], vl: [{ x: f01, c: '--B', t: 'f₀' }, { x: f02, c: '--A', t: 'f₀′' }], mk: [{ x: fx, y: p.V1, c: '--B' }, { x: fx, y: p.V2, c: '--A' }] });
+  }
+}
+function plotHeis(c, r, p) {
+  const pts = [], pts2 = []; for (let i = 0; i <= 200; i++) { const u = 0.2 + 3.8 * i / 200; pts.push([u, 1 / u]); }
+  plotN(c, { title: p.pair === 'Et' ? 'ΔE frente a Δt (relativos al caso calculado)' : 'Δp frente a Δx (relativos al caso calculado)', xl: p.pair === 'Et' ? 'Δt / Δt₀' : 'Δx / Δx₀', yl: p.pair === 'Et' ? 'ΔE / ΔE₀' : 'Δp / Δp₀', xmin: 0, xmax: 4, ymin: 0, ymax: 4, series: [{ c: '--B', pts }], mk: [{ x: 1, y: 1, c: '--A' }] });
+  c.parentElement.hidden = false;
+}
+function drawScene() {
+  const c = $('c0'); c.parentElement.hidden = st.sc === 'heis'; if (st.sc === 'heis') return;
+  if (!R || R.err) { prep(c, () => 20); return; }
+  if (st.sc === 'foton') drawFoton(c); else if (st.sc === 'foto') drawFotoE(c); else if (st.sc === 'broglie') drawBroglie(c); else plotFoto2(c, R, par());
+}
+function drawPlotMain() {
+  const c = $('c1'), r = R, p = par(); if (!r || r.err || st.sc === 'broglie' || st.sc === 'foto2') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  if (st.sc === 'foto') plotFoto(c, r); else if (st.sc === 'foton') plotFoton(c, r); else plotHeis(c, r, p);
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u === '' && /nerg|rabajo/.test(fd.lab) ? (p.ue || 'eV') : fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; if (fd.after) fd.after(p, e.target.value); buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = hintTxt();
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
