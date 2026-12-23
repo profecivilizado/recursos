@@ -233,7 +233,7 @@ function plot(c, o) {
 /* =====================================================================
    CONSTANTES Y FÍSICA
    ===================================================================== */
-const SIG = 5.67e-8, WIEN = 2.90e-3, HP = 6.626e-34, CL = 2.998e8, KB = 1.381e-23, LY = 9.46e15;
+const SIG = 5.67e-8, WIEN = 2.90e-3, HP = 6.63e-34, CL = 3e8, KB = 1.381e-23, LY = 9.46e15;
 const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
 const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
 const planck = (lam, T) => { const a = HP * CL / (lam * KB * T); return a > 600 ? 0 : 2 * Math.PI * HP * CL * CL / Math.pow(lam, 5) / (Math.exp(a) - 1); };

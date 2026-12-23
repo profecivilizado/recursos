@@ -382,7 +382,7 @@ function calc(p) {
   const lam = v / f, r = { v, f, lam, T: 1 / f };
   if (p.ext === 'd') { r.N = p.d / lam; r.t = p.d / v; }
   if (p.ext === 't') r.d = v * p.tt; if (p.ext === 'eco') { r.d = (v - p.ue) * p.tt / 2; r.d0 = (v + p.ue) * p.tt / 2; } if (p.ext === 'eco2') { r.d = v * (p.tt + p.tt2) / 2; r.d1 = v * p.tt / 2; r.d2 = v * p.tt2 / 2; }
-  r.em = p.med === 'em'; if (r.em) { r.h = 6.626e-34; r.Eph = r.h * f; r.nr = p.nr; r.vm = v / p.nr; r.lamm = lam / p.nr; if (p.E0 > 0) r.B0 = p.E0 / v; } return r;
+  r.em = p.med === 'em'; if (r.em) { r.h = 6.63e-34; r.Eph = r.h * f; r.nr = p.nr; r.vm = v / p.nr; r.lamm = lam / p.nr; if (p.E0 > 0) r.B0 = p.E0 / v; } return r;
 }
 function colorVis(lam) { // aproximación de color por longitud de onda (nm)
   const l = lam * 1e9; let r = 0, g = 0, b = 0;
