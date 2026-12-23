@@ -271,7 +271,7 @@ function plot(c, o) {
 /* =====================================================================
    FÍSICA
    ===================================================================== */
-const TAU = 2 * Math.PI, K0 = 8.99e9, MU0 = 4 * Math.PI * 1e-7, QE = 1.6e-19, MP = 1.67e-27, ME = 9.11e-31, GRAV = 9.81;
+const TAU = 2 * Math.PI, K0 = 9e9, MU0 = 4 * Math.PI * 1e-7, QE = 1.6e-19, MP = 1.67e-27, ME = 9.11e-31, GRAV = 9.81;
 const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
 const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
 const NEG = -1e30;
@@ -509,7 +509,7 @@ function results() {
     o.rows2.push(row('Energía potencial del conjunto U = Σ k·qᵢqⱼ/rᵢⱼ', r.pares ? fmtS(r.U) : '— (una sola carga)', r.pares ? 'J' : '', r.pares > 0));
     if (r.P) o.rows2.push(row('Potencial en P: V = Σ k·qᵢ/rᵢ', fmtS(r.P.V), 'V', true), row('Trabajo del campo para traer q′ desde el infinito = −q′·V', fmtS(-r.P.W), 'J'), row('Trabajo exterior (o energía potencial de q′ en P) = q′·V', fmtS(r.P.W), 'J'));
     if (r.P) o.rows2.push(row('Campo en P: módulo E', fmtS(r.P.E), 'N/C', true), row('Campo en P: Ex, Ey', `${fmtS(r.P.ex)} ; ${fmtS(r.P.ey)}`, 'N/C'), row('Dirección del campo en P', dirWord(r.P.ex, r.P.ey), ''), row('Fuerza sobre +1 µC colocado en P', fmtS(r.P.E * 1e-6), 'N'));
-    o.means.push(`<p><b>Ley de Coulomb:</b> F = k·q₁q₂/r², con k = 8,99·10⁹ N·m²/C² en el vacío (en un medio se divide por ε<sub>r</sub>). La fuerza es atractiva entre cargas de signo opuesto y repulsiva entre las del mismo signo; las fuerzas sobre cada una de dos cargas son iguales y opuestas. Con varias cargas se suman <b>vectorialmente</b> las fuerzas de las demás.</p>`, `<p><b>Campo eléctrico:</b> E = F/q = kQ/r², dirigido hacia fuera de las cargas positivas y hacia las negativas. Las líneas de campo son tangentes al campo y su densidad indica su módulo; nunca se cruzan. Si en un punto E = 0 (como entre dos cargas del mismo signo) una carga de prueba no siente fuerza.</p>`);
+    o.means.push(`<p><b>Ley de Coulomb:</b> F = k·q₁q₂/r², con k = 9·10⁹ N·m²/C² en el vacío (en un medio se divide por ε<sub>r</sub>). La fuerza es atractiva entre cargas de signo opuesto y repulsiva entre las del mismo signo; las fuerzas sobre cada una de dos cargas son iguales y opuestas. Con varias cargas se suman <b>vectorialmente</b> las fuerzas de las demás.</p>`, `<p><b>Campo eléctrico:</b> E = F/q = kQ/r², dirigido hacia fuera de las cargas positivas y hacia las negativas. Las líneas de campo son tangentes al campo y su densidad indica su módulo; nunca se cruzan. Si en un punto E = 0 (como entre dos cargas del mismo signo) una carga de prueba no siente fuerza.</p>`);
     o.means.push(`<p><b>Potencial:</b> V = Σ k·qᵢ/rᵢ es una suma <b>escalar</b> (con signo): positivo cerca de cargas positivas, negativo cerca de negativas, y 0 en el infinito. Las superficies equipotenciales (V constante, discontinuas) cortan siempre <b>perpendicularmente</b> a las líneas de campo, y el campo apunta hacia donde V disminuye más deprisa. La energía potencial de la colección de cargas es la suma de la de cada pareja${r.pares ? `: U = <b>${fmtS(r.U)} J</b>` : ''}; es negativa si predominan las atracciones.</p>`);
     return o;
   }
