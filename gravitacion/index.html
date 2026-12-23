@@ -106,7 +106,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Gravitación</div>
     <h1>Gravitación <span class="eq">F = GMm/r²</span></h1>
-    <p>Fuerza, campo y potencial gravitatorios de uno o dos cuerpos, órbitas circulares y elípticas con las leyes de Kepler, y energía y velocidad de escape.</p>
+    <p>Fuerza, campo y potencial gravitatorios de uno o dos cuerpos, órbitas circulares y elípticas con las leyes de Kepler, momento angular, lanzamiento horizontal, cambio de órbita, y energía y velocidad de escape.</p>
   </header>
 
   <div class="main">
@@ -319,7 +319,12 @@ function calcOrb(p) {
     if (p.dat === 'h') r = R + p.h; else if (p.dat === 'r') r = p.r; else if (p.dat === 'T') r = Math.cbrt(mu * p.T * p.T / (4 * Math.PI * Math.PI)); else r = p.r;
     if (!(r > 0)) return { err: 'Revisa los datos de la órbita.' }; a = rp = ra = r;
   } else {
-    if (p.dat2 === 'rr') { rp = Math.min(p.rp, p.ra); ra = Math.max(p.rp, p.ra); a = (rp + ra) / 2; }
+    if (p.dat2 === 'lanz') {
+      const r0 = R + p.h0; if (!(p.h0 >= 0 && p.v0 > 0)) return { err: 'La altura debe ser ≥ 0 y la velocidad positiva.' };
+      const en = p.v0 * p.v0 / 2 - mu / r0; if (en >= 0) return { err: `Con v₀ = ${fmtS(p.v0)} m/s (≥ ${fmtS(Math.sqrt(2 * mu / r0))} m/s, la de escape) la trayectoria no es una órbita cerrada.` };
+      a = -mu / (2 * en); const r2o = 2 * a - r0; rp = Math.min(r0, r2o); ra = Math.max(r0, r2o); rr.lanzRp = r0 <= r2o;
+    }
+    else if (p.dat2 === 'rr') { rp = Math.min(p.rp, p.ra); ra = Math.max(p.rp, p.ra); a = (rp + ra) / 2; }
     else { if (!(p.T2 > 0 && p.rp > 0)) return { err: 'Revisa los datos de la órbita.' }; a = Math.cbrt(mu * p.T2 * p.T2 / (4 * Math.PI * Math.PI)); rp = p.rp; ra = 2 * a - rp; if (ra < rp) return { err: 'Con ese periodo y esa distancia mínima el afelio saldría menor que el perihelio: revisa los datos.' }; }
     e = (ra - rp) / (ra + rp);
   }
@@ -327,13 +332,16 @@ function calcOrb(p) {
   if (rp < R * (1 - 1e-9)) return { err: 'La órbita llegaría por debajo de la superficie del cuerpo: aumenta el radio o la altura.' };
   T = TAU * Math.sqrt(a ** 3 / mu);
   const vp = Math.sqrt(mu * (2 / rp - 1 / a)), va = Math.sqrt(mu * (2 / ra - 1 / a)), m = p.m;
-  return { ...rr, M, R, mu, a, rp, ra, e, T, vp, va, vc: Math.sqrt(mu / a), Et: -mu * m / (2 * a), m, dens: M / (4 / 3 * Math.PI * R ** 3) };
+  const L = m * rp * vp, areal = rp * vp / 2;
+  if (p.tipo === 'c' && p.cam === 'si') { if (!(p.r2 > 0) || p.r2 < R * (1 - 1e-9)) return { err: 'El radio de la órbita final debe ser positivo y mayor que el del cuerpo.' }; rr.r2 = p.r2; rr.W = mu * m / 2 * (1 / a - 1 / p.r2); rr.v2 = Math.sqrt(mu / p.r2); rr.T2c = TAU * Math.sqrt(p.r2 ** 3 / mu); }
+  return { ...rr, M, R, mu, a, rp, ra, e, T, vp, va, L, areal, vc: Math.sqrt(mu / a), Et: -mu * m / (2 * a), m, dens: M / (4 / 3 * Math.PI * R ** 3) };
 }
 function calcEsc(p) {
   let [M, R] = bodyMR(p); if (!(M > 0 && R > 0)) return { err: 'La masa y el radio deben ser positivos.' };
   const r = p.pos === 'h' ? R + p.r : p.r; if (r < R * (1 - 1e-9)) return { err: 'El punto de lanzamiento está dentro del cuerpo.' }; if (!(p.v >= 0)) return { err: 'La velocidad debe ser positiva o cero.' };
   const mu = G * M, Ek = 0.5 * p.v * p.v, Ep = -mu / r, Et = Ek + Ep, ve = Math.sqrt(2 * mu / r), vc = Math.sqrt(mu / r);
-  return { M, R, mu, r, Ek, Ep, Et, ve, vc, rmax: Et < 0 ? -mu / Et : Infinity, type: Math.abs(Et) < 1e-9 * Math.abs(Ep) ? 'par' : Et < 0 ? 'lig' : 'hyp', m: p.m };
+  const rf = R + (p.hf || 0), hasF = p.hf > 0 && rf > r, vReach = hasF ? Math.sqrt(2 * mu * (1 / r - 1 / rf)) : 0, vOrb = hasF ? Math.sqrt(mu * (2 / r - 1 / rf)) : 0, vcf = hasF ? Math.sqrt(mu / rf) : 0;
+  return { hasF, rf, vReach, vOrb, vcf, M, R, mu, r, Ek, Ep, Et, ve, vc, rmax: Et < 0 ? -mu / Et : Infinity, type: Math.abs(Et) < 1e-9 * Math.abs(Ep) ? 'par' : Et < 0 ? 'lig' : 'hyp', m: p.m };
 }
 
 /* =====================================================================
@@ -344,8 +352,8 @@ const BODYF = [BODYSEL, F('M', 'Masa del cuerpo <span class="nt">M</span>', 'kg'
 const DEF = {
   campo: { sc: 'campo', body: 'tierra', M: 6e24, R: 6.4e6, m: 1500, pos: 'h', r1: 0, p2: 'si', r2: 5e5 },
   dos: { sc: 'dos', M1: 6e24, M2: 6e24 / 81, d: 3.8e8, pt: 'n', x: 1e8 },
-  orbita: { sc: 'orbita', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, tipo: 'c', dat: 'h', h: 5e5, r: 6.9e6, T: 86400, dat2: 'rr', rp: 8.8e10, ra: 5.3e12, T2: 2.3652e9 },
-  escape: { sc: 'escape', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, pos: 'h', r: 0, v: 11200 }
+  orbita: { sc: 'orbita', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, tipo: 'c', dat: 'h', h: 5e5, r: 6.9e6, T: 86400, dat2: 'rr', rp: 8.8e10, ra: 5.3e12, T2: 2.3652e9, h0: 5e5, v0: 8000, cam: 'no', r2: 1.92e7 },
+  escape: { sc: 'escape', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, pos: 'h', r: 0, v: 11200, hf: 0 }
 };
 const MD = {
   campo: { name: 'Fuerza, campo y potencial de un cuerpo', fields: [...BODYF, F('m', 'Masa de prueba <span class="nt">m</span>', 'kg', 1e-9),
@@ -369,7 +377,8 @@ const MD = {
   orbita: { name: 'Órbitas y leyes de Kepler', fields: [...BODYF, F('m', 'Masa del satélite <span class="nt">m</span>', 'kg', 1e-9), SEL('tipo', 'Órbita', [['c', 'Circular'], ['e', 'Elíptica (leyes de Kepler)']]),
       SEL('dat', 'Dato de la órbita', [['h', 'Altura h sobre la superficie'], ['r', 'Radio de la órbita r'], ['T', 'Periodo T'], ['MT', 'Radio r y periodo T: calculo la masa del cuerpo']], p => p.tipo === 'c'),
       F('h', 'Altura <span class="nt">h</span>', 'm', 0, null, p => p.tipo === 'c' && p.dat === 'h'), F('r', 'Radio de la órbita <span class="nt">r</span>', 'm', 1e-9, null, p => p.tipo === 'c' && (p.dat === 'r' || p.dat === 'MT')), F('T', 'Periodo <span class="nt">T</span>', 's', 1e-9, null, p => p.tipo === 'c' && (p.dat === 'T' || p.dat === 'MT')),
-      SEL('dat2', 'Dato de la elipse', [['rr', 'Distancia mínima y máxima'], ['T', 'Periodo y distancia mínima']], p => p.tipo === 'e'), F('rp', 'Distancia mínima (perihelio) <span class="nt">r<sub>p</sub></span>', 'm', 1e-9, null, p => p.tipo === 'e'), F('ra', 'Distancia máxima (afelio) <span class="nt">r<sub>a</sub></span>', 'm', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'rr'), F('T2', 'Periodo <span class="nt">T</span>', 's', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'T')],
+      SEL('dat2', 'Dato de la elipse', [['rr', 'Distancia mínima y máxima'], ['T', 'Periodo y distancia mínima'], ['lanz', 'Lanzamiento horizontal: altura y velocidad']], p => p.tipo === 'e'), F('h0', 'Altura del lanzamiento <span class="nt">h₀</span>', 'm', 0, null, p => p.tipo === 'e' && p.dat2 === 'lanz'), F('v0', 'Velocidad horizontal <span class="nt">v₀</span>', 'm/s', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'lanz'), F('rp', 'Distancia mínima (perihelio) <span class="nt">r<sub>p</sub></span>', 'm', 1e-9, null, p => p.tipo === 'e' && p.dat2 !== 'lanz'), F('ra', 'Distancia máxima (afelio) <span class="nt">r<sub>a</sub></span>', 'm', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'rr'), F('T2', 'Periodo <span class="nt">T</span>', 's', 1e-9, null, p => p.tipo === 'e' && p.dat2 === 'T'),
+      SEL('cam', 'Cambio a otra órbita circular', [['no', 'No'], ['si', 'Sí: trabajo necesario']], p => p.tipo === 'c'), F('r2', 'Radio de la órbita final <span class="nt">r₂</span>', 'm', 1e-9, null, p => p.tipo === 'c' && p.cam === 'si')],
     ex: [
       ['Ej. 17.11: satélite a 500 km de altura → 7,6·10³ m/s', {}],
       ['Ej. 17.11: satélite rasante (h = 0) → 7,9·10³ m/s', { h: 0 }],
@@ -377,15 +386,23 @@ const MD = {
       ['P11: satélite geoestacionario (T = 24 h) → h ≈ 3,6·10⁷ m', { dat: 'T', T: 86400 }],
       ['P17: Luna (r = 3,8·10⁸ m, T = 27 días) → masa y densidad de la Tierra', { dat: 'MT', body: 'x', M: 6e24, R: 6.4e6, r: 3.8e8, T: 27 * 86400, m: 7.3e22 }],
       ['Ej. 17.5: cometa Halley (T = 75 años, perihelio 8,8·10¹⁰ m) → afelio 5,3·10¹² m', { body: 'sol', m: 1e14, tipo: 'e', dat2: 'T', T2: 2.3652e9, rp: 8.8e10 }],
-      ['Órbita muy elíptica alrededor de la Tierra (2R a 8R)', { tipo: 'e', dat2: 'rr', rp: 1.28e7, ra: 5.12e7 }]
+      ['Órbita muy elíptica alrededor de la Tierra (2R a 8R)', { tipo: 'e', dat2: 'rr', rp: 1.28e7, ra: 5.12e7 }],
+      ['Tema 1 P8: satélite de 500 kg de r = 2R a r = 3R → W ≈ 2,6·10⁹ J', { m: 500, M: 6e24, body: 'x', R: 6.4e6, dat: 'r', r: 1.28e7, cam: 'si', r2: 1.92e7 }],
+      ['Tema 1 Ej. 11: lanzamiento horizontal a 8000 m/s desde 500 km de altura', { tipo: 'e', dat2: 'lanz', h0: 5e5, v0: 8000, body: 'x', M: 6e24, R: 6.4e6 }],
+      ['Lanzamiento horizontal con v₀ menor que la circular: el punto es el apogeo', { tipo: 'e', dat2: 'lanz', h0: 7.6e6, v0: 4500 }],
+      ['Tema 1 Ej. 8: perihelio 4·10⁷ km y afelio 1,5·10⁸ km → a = 9,5·10⁷ km', { body: 'sol', m: 1e24, tipo: 'e', dat2: 'rr', rp: 4e10, ra: 1.5e11 }],
+      ['Tema 1 P30: perihelio 4,4·10¹² m y afelio 7,4·10¹² m → e ≈ 0,25', { body: 'sol', m: 1e24, tipo: 'e', dat2: 'rr', rp: 4.4e12, ra: 7.4e12 }]
     ] },
-  escape: { name: 'Energía, lanzamiento y velocidad de escape', fields: [...BODYF, F('m', 'Masa del cuerpo lanzado <span class="nt">m</span>', 'kg', 1e-9), SEL('pos', 'Punto de lanzamiento dado como', [['h', 'Altura h sobre la superficie'], ['r', 'Distancia al centro r']]), F('r', 'Punto de lanzamiento', 'm', 0), F('v', 'Velocidad de lanzamiento <span class="nt">v</span>', 'm/s', 0)],
+  escape: { name: 'Energía, lanzamiento y velocidad de escape', fields: [...BODYF, F('m', 'Masa del cuerpo lanzado <span class="nt">m</span>', 'kg', 1e-9), SEL('pos', 'Punto de lanzamiento dado como', [['h', 'Altura h sobre la superficie'], ['r', 'Distancia al centro r']]), F('r', 'Punto de lanzamiento', 'm', 0), F('v', 'Velocidad de lanzamiento <span class="nt">v</span>', 'm/s', 0), F('hf', 'Altura que se quiere alcanzar (0 = no calcular)', 'm', 0)],
     ex: [
       ['Velocidad de escape de la Tierra → 1,1·10⁴ m/s', {}],
       ['Lanzado a 7,9 km/s desde la superficie: queda ligado (E < 0)', { v: 7900 }],
       ['Lanzado a 15 km/s: trayectoria hiperbólica (E > 0)', { v: 15000 }],
       ['Velocidad de escape desde la Luna', { body: 'luna', v: 2400 }],
-      ['Velocidad de escape desde el Sol', { body: 'sol', v: 6.2e5 }]
+      ['Velocidad de escape desde el Sol', { body: 'sol', v: 6.2e5 }],
+      ['Tema 1 P21: subir hasta una altura igual al radio terrestre → 7,9 km/s', { v: 7900, hf: 6.4e6 }],
+      ['Tema 1 P23: órbita circular a 450 km → lanzamiento 8,16 km/s', { v: 8160, hf: 4.5e5 }],
+      ['Tema 1 P22: satélite a 1 km de Deimos (M = 2,24·10¹⁵ kg, R = 6,3 km)', { body: 'x', M: 2.24e15, R: 6300, m: 1, v: 5.19, hf: 1000 }]
     ] }
 };
 const st = { sc: 'campo', par: {}, u: 0, playing: false };
@@ -418,15 +435,17 @@ function results() {
     if (c) o.rows.push(row('Radio de la órbita r', fmtS(r.a), 'm', p.dat === 'T'), row('Altura sobre la superficie', fmtS(r.a - r.R), 'm'), row('Velocidad orbital v = √(GM/r)', fmtS(r.vc), 'm/s', true), row('Periodo T', fmtS(r.T), 's', true));
     else o.rows.push(row('Semieje mayor a', fmtS(r.a), 'm'), row('Perihelio / afelio', `${fmtS(r.rp)} / ${fmtS(r.ra)}`, 'm', true), row('Excentricidad e', fmtS(r.e), ''), row('Periodo T', fmtS(r.T), 's', true));
     const tt = tfmt(r.T); if (tt) o.rows[o.rows.length - 1].v += ` <span class="u">(${tt})</span>`;
-    if (c) o.rows2.push(row('Energía cinética Ek = GMm/2r', fmtS(r.mu * r.m / (2 * r.a)), 'J'), row('Energía potencial Ep = −GMm/r', fmtS(-r.mu * r.m / r.a), 'J'), row('Energía total E = −GMm/2r', fmtS(r.Et), 'J', true), row('Cociente T²/r³ = 4π²/GM', fmtS(r.T * r.T / r.a ** 3), 's²/m³'));
-    else o.rows2.push(row('Velocidad en el perihelio', fmtS(r.vp), 'm/s', true), row('Velocidad en el afelio', fmtS(r.va), 'm/s', true), row('Cociente v_p/v_a = r_a/r_p', fmtS(r.vp / r.va), ''), row('Energía total E = −GMm/2a', fmtS(r.Et), 'J'), row('Cociente T²/a³ = 4π²/GM', fmtS(r.T * r.T / r.a ** 3), 's²/m³'));
+    if (c) o.rows2.push(row('Energía cinética Ek = GMm/2r', fmtS(r.mu * r.m / (2 * r.a)), 'J'), row('Energía potencial Ep = −GMm/r', fmtS(-r.mu * r.m / r.a), 'J'), row('Energía total E = −GMm/2r', fmtS(r.Et), 'J', true), row('Cociente T²/r³ = 4π²/GM', fmtS(r.T * r.T / r.a ** 3), 's²/m³'), row('Momento angular L = m·r·v', fmtS(r.L), 'kg·m²/s', true), row('Velocidad areolar dA/dt = L/2m', fmtS(r.areal), 'm²/s'));
+    else o.rows2.push(row('Velocidad en el perihelio', fmtS(r.vp), 'm/s', true), row('Velocidad en el afelio', fmtS(r.va), 'm/s', true), row('Cociente v_p/v_a = r_a/r_p', fmtS(r.vp / r.va), ''), row('Energía total E = −GMm/2a', fmtS(r.Et), 'J'), row('Cociente T²/a³ = 4π²/GM', fmtS(r.T * r.T / r.a ** 3), 's²/m³'), row('Momento angular L = m·r_p·v_p = m·r_a·v_a', fmtS(r.L), 'kg·m²/s', true), row('Velocidad areolar dA/dt = L/2m', fmtS(r.areal), 'm²/s', true));
+    if (r.W !== undefined) o.rows2.push(row('Trabajo para pasar a r₂: W = GMm/2·(1/r₁ − 1/r₂)', fmtS(r.W), 'J', true), row('Velocidad en la órbita final', fmtS(r.v2), 'm/s'), row('Periodo en la órbita final', fmtS(r.T2c), 's'));
     o.means.push(c ? `<p>La fuerza gravitatoria hace de fuerza centrípeta: mv²/r = GMm/r², de donde <b>v = √(GM/r)</b> = ${fmtS(r.vc)} m/s, y como v = 2πr/T se obtiene la tercera ley de Kepler: <b>T² = 4π²r³/(GM)</b>. Cuanto menor es el radio, mayor es la velocidad y menor el periodo.</p>` : `<p><b>Kepler 1:</b> la órbita es una elipse con el cuerpo central en un foco. <b>Kepler 2:</b> el radio vector barre áreas iguales en tiempos iguales, así que la velocidad es máxima en el perihelio: v_p/v_a = r_a/r_p = ${fmtS(r.vp / r.va)}. <b>Kepler 3:</b> T² = 4π²a³/(GM) con a = (r_p + r_a)/2 = ${fmtS(r.a)} m.</p>`);
-    o.means.push(`<p>La energía total de un satélite en órbita es <b>E = Ek + Ep = −GMm/(2${c ? 'r' : 'a'})</b> = ${fmtS(r.Et)} J, negativa porque está ligado. Si pierde energía por rozamiento, E se hace más negativa: el radio disminuye y la velocidad <b>aumenta</b>.</p>`);
+    o.means.push(`<p>El <b>momento angular</b> L = m·r·v = ${fmtS(r.L)} kg·m²/s se conserva (la fuerza es central y su momento respecto del centro es cero), por eso la velocidad areolar dA/dt = L/2m = ${fmtS(r.areal)} m²/s es constante. La energía total de un satélite en órbita es <b>E = Ek + Ep = −GMm/(2${c ? 'r' : 'a'})</b> = ${fmtS(r.Et)} J, negativa porque está ligado. Si pierde energía por rozamiento, E se hace más negativa: el radio disminuye y la velocidad <b>aumenta</b>.</p>`);
     return o;
   }
   const Ev = r.Et; const tipo = r.type === 'lig' ? 'Ligado (círculo o elipse)' : r.type === 'par' ? 'Parábola (escape justo)' : 'Hipérbola (escapa)';
   o.rows.push(row('Velocidad de escape desde ese punto', fmtS(r.ve), 'm/s', true), row('Velocidad de una órbita circular a esa distancia', fmtS(r.vc), 'm/s'), row('Energía total por kg: E/m = ½v² − GM/r', fmtS(r.Et), 'J/kg', true));
   o.rows2.push(row('Ek/m = ½v²', fmtS(r.Ek), 'J/kg'), row('Ep/m = −GM/r', fmtS(r.Ep), 'J/kg'), row('Energía total del cuerpo E', fmtS(r.Et * r.m), 'J'), row('Trayectoria', tipo, ''), row('Si se lanza en vertical, distancia máxima al centro', r.type === 'lig' ? fmtS(r.rmax) : 'no vuelve', r.type === 'lig' ? 'm' : ''), row('Cociente v/v_escape', fmtS(p.v / r.ve), ''));
+  if (r.hasF) { o.rows.push(row('Velocidad vertical mínima para llegar a esa altura', fmtS(r.vReach), 'm/s', true), row('Velocidad de lanzamiento con la energía de la órbita circular a esa altura', fmtS(r.vOrb), 'm/s', true)); o.rows2.push(row('Velocidad orbital en esa altura √(GM/r)', fmtS(r.vcf), 'm/s'), row('Energía de enlace de esa órbita −GMm/2r', fmtS(-r.mu * r.m / (2 * r.rf)), 'J')); o.means.push(`<p>Para subir hasta r<sub>f</sub> = ${fmtS(r.rf)} m conservando la energía: ½v² − GM/r = −GM/r<sub>f</sub>, de donde v = √(2GM(1/r − 1/r<sub>f</sub>)) = <b>${fmtS(r.vReach)} m/s</b>. Si además el satélite debe quedar en <b>órbita circular</b> a esa altura, su energía total debe ser −GM/2r<sub>f</sub>: v = √(GM(2/r − 1/r<sub>f</sub>)) = <b>${fmtS(r.vOrb)} m/s</b>, y allí hay que darle aún la velocidad orbital ${fmtS(r.vcf)} m/s.</p>`); }
   o.means.push(`<p>La velocidad de escape es la que da energía total cero: ½v² − GM/r = 0, es decir <b>v<sub>esc</sub> = √(2GM/r) = √2·v<sub>orbital</sub></b> = ${fmtS(r.ve)} m/s. Con E &lt; 0 el cuerpo queda ligado; con E = 0 sigue una parábola; con E &gt; 0 una hipérbola.</p>`);
   return o;
 }
