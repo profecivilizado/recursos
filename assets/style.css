@@ -422,7 +422,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 [hidden] { display: none !important; }
 
 /* Bloques desplegables (Recursos Bachillerato) */
-.block > summary { display: flex; align-items: center; gap: 16px; padding: 22px 4px; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line); }
+.block > summary { display: flex; align-items: center; gap: 16px; padding: 22px 4px; cursor: pointer; list-style: none; }
 .block > summary::-webkit-details-marker { display: none; }
 .block > summary .b-title { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .block > summary h2 { font-size: 30px; }
