@@ -382,7 +382,7 @@ function calc(p) {
   const lam = v / f, r = { v, f, lam, T: 1 / f };
   if (p.ext === 'd') { r.N = p.d / lam; r.t = p.d / v; }
   if (p.ext === 't') r.d = v * p.tt; if (p.ext === 'eco') { r.d = (v - p.ue) * p.tt / 2; r.d0 = (v + p.ue) * p.tt / 2; } if (p.ext === 'eco2') { r.d = v * (p.tt + p.tt2) / 2; r.d1 = v * p.tt / 2; r.d2 = v * p.tt2 / 2; }
-  r.em = p.med === 'em'; return r;
+  r.em = p.med === 'em'; if (r.em) { r.h = 6.626e-34; r.Eph = r.h * f; r.nr = p.nr; r.vm = v / p.nr; r.lamm = lam / p.nr; if (p.E0 > 0) r.B0 = p.E0 / v; } return r;
 }
 function colorVis(lam) { // aproximación de color por longitud de onda (nm)
   const l = lam * 1e9; let r = 0, g = 0, b = 0;
@@ -395,7 +395,7 @@ function colorVis(lam) { // aproximación de color por longitud de onda (nm)
    ===================================================================== */
 const DEF = {
   onda: { tipo: 'T', dir: 'R', u: 'cm', A: 2, lam: 40, dat: 'f', fr: 350, per: 0.01, vel: 140, wv: 10, kv: 1, fn: 'cos', fas: 'f', ph0: 0, xc: 0, tc: 0, yc: 0, sv: 'U', xp: 10, xq: 30, tm: 's', tev: 0, dtt: 0, gr: 'x' },
-  cal: { med: 's340', vc: 100, dat: 'f', fr: 450, lam: 0.756, per: 0.01, ext: 'd', d: 150, tt: 3, ue: 0, tt2: 3.5 },
+  cal: { med: 's340', vc: 100, dat: 'f', fr: 450, lam: 0.756, per: 0.01, ext: 'd', d: 150, tt: 3, ue: 0, tt2: 3.5, nr: 1, E0: 0 },
   inter: { A: 0.5, lam: 0.5, fr: 20, x1: 0.25, x2: 0.5 },
   est: { am: 'A', amp: 6, dat: 'wk', wv: 100 * Math.PI, kv: 5 * Math.PI, lam: 0.4, fr: 250, ext: 'N', L: 1, nn: 5, xq: 0.1 },
   sono: { geo: 'esf', dat: 'P', P: 40, I1: 1e-8, b1: 60, r1: 10, r2: 5, mus: 'mu', mu: 0, pc: 20, d0: 10, n: 1, A1: 0, tt: 0, S: 0, obj: 'I', bt: 0, fr2: 0.5 },
@@ -451,11 +451,16 @@ const MD = {
       F('fr', 'Frecuencia <span class="nt">f</span> (admite 3e8)', 'Hz', 1e-30, null, p => p.dat === 'f'), F('lam', 'Longitud de onda <span class="nt">λ</span> (admite 6,56e-7)', 'm', 1e-30, null, p => p.dat === 'lam'), F('per', 'Periodo <span class="nt">T</span>', 's', 1e-30, null, p => p.dat === 'T'),
       SEL('ext', 'Distancia y tiempo', [['no', 'Solo f, λ, T y v'], ['d', 'Conozco una distancia → número de ondas y tiempo'], ['t', 'Conozco el tiempo → distancia recorrida'], ['eco', 'Eco: tiempo de ida y vuelta → distancia al obstáculo'], ['eco2', 'Dos ecos (obstáculos a ambos lados) → distancia entre ellos']]),
       F('d', 'Distancia', 'm', 0, null, p => p.ext === 'd'), F('tt', 'Tiempo', 's', 0, null, p => p.ext === 't' || p.ext === 'eco' || p.ext === 'eco2'),
-      F('ue', 'Velocidad del emisor hacia el obstáculo (0 = quieto)', 'm/s', 0, null, p => p.ext === 'eco'), F('tt2', 'Tiempo del segundo eco', 's', 0, null, p => p.ext === 'eco2')],
+      F('ue', 'Velocidad del emisor hacia el obstáculo (0 = quieto)', 'm/s', 0, null, p => p.ext === 'eco'), F('tt2', 'Tiempo del segundo eco', 's', 0, null, p => p.ext === 'eco2'),
+      F('nr', 'Índice de refracción del medio por el que viaja (1 = vacío)', '', 1, null, p => p.med === 'em'), F('E0', 'Amplitud del campo eléctrico E₀ (0 = no la uso)', 'N/C', 0, null, p => p.med === 'em')],
     ex: [
       ['Ej. 13.1: sonido de 450 Hz y 150 m de distancia → 198 ondas', { med: 's340', dat: 'f', fr: 450, ext: 'd', d: 150 }],
       ['Ej. 13.2: el trueno llega 3 s después del relámpago → 1020 m', { med: 's340', dat: 'f', fr: 1000, ext: 't', tt: 3 }],
       ['Ej. 13.6: emisora de 90,8 MHz → λ = 3,3 m', { med: 'em', dat: 'f', fr: 9.08e7, ext: 'no' }],
+      ['Ej. 1 (Tema 8): luz verde de 557,7 nm → E = 3,564·10⁻¹⁹ J', { med: 'em', dat: 'lam', lam: 5.577e-7, ext: 'no' }],
+      ['P9 (Tema 8): luz de 589 nm en el hielo (n = 1,31) → v = 2,29·10⁸ m/s, λ = 450 nm', { med: 'em', dat: 'lam', lam: 5.89e-7, ext: 'no', nr: 1.31 }],
+      ['P15 (Tema 8): luz de 620 nm en diamante (n = 2,38) → v = 1,26·10⁸ m/s, λ = 261 nm', { med: 'em', dat: 'lam', lam: 6.2e-7, ext: 'no', nr: 2.38 }],
+      ['P3 (Tema 8): onda de 1 MHz con E₀ = 8 N/C → B₀ = 2,67·10⁻⁸ T', { med: 'em', dat: 'f', fr: 1e6, ext: 'no', E0: 8 }],
       ['P4: luz de 656 nm → f = 4,57·10¹⁴ Hz', { med: 'em', dat: 'lam', lam: 6.56e-7, ext: 'no' }],
       ['P5a: sonido de 256 Hz con v = 330 m/s', { med: 's330', dat: 'f', fr: 256, ext: 'no' }],
       ['P5b: sonido de 25 kHz con v = 330 m/s', { med: 's330', dat: 'f', fr: 25000, ext: 'no' }],
@@ -589,7 +594,9 @@ function results() {
     if (r.N !== undefined) o.rows2.push(row(`Número de ondas en ${fmtS(p.d)} m`, fmtS(r.N), ''), row('Tiempo en recorrer esa distancia', fmtS(r.t), 's', true));
     if (r.d !== undefined) { o.rows2.push(row(p.ext === 'eco2' ? 'Distancia entre los obstáculos v·(t₁+t₂)/2' : p.ext === 'eco' ? (p.ue > 0 ? 'Distancia al obstáculo al recibir el eco (v−u)·t/2' : 'Distancia al obstáculo v·t/2') : 'Distancia recorrida v·t', fmtS(r.d), 'm', true));
       if (p.ext === 'eco' && p.ue > 0) o.rows2.push(row('Distancia al emitir el sonido (v+u)·t/2', fmtS(r.d0), 'm')); if (p.ext === 'eco2') o.rows2.push(row('Distancia al primer obstáculo v·t₁/2', fmtS(r.d1), 'm'), row('Distancia al segundo obstáculo v·t₂/2', fmtS(r.d2), 'm')); }
-    if (r.em) o.rows2.push(row('Región del espectro', region(r.lam), ''));
+    if (r.em) { o.rows2.push(row('Región del espectro', region(r.lam), ''), row('Energía de un fotón E = h·f', fmtS(r.Eph), 'J', true), row('Energía de un fotón', fmtS(r.Eph / 1.602e-19), 'eV'));
+      if (r.nr > 1) o.rows2.push(row(`Velocidad en el medio c/n (n = ${fmtS(r.nr)})`, fmtS(r.vm), 'm/s', true), row('Longitud de onda en el medio λ₀/n', fmtS(r.lamm), 'm', true), row('Frecuencia en el medio (no cambia)', fmtS(r.f), 'Hz'));
+      if (r.B0) o.rows2.push(row('Amplitud del campo magnético B₀ = E₀/c', fmtS(r.B0), 'T', true)); }
     else o.rows2.push(row('Zona del sonido', r.f < 20 ? 'infrasonidos (< 20 Hz)' : r.f <= 20000 ? 'audible (20 Hz – 20 kHz)' : 'ultrasonidos (> 20 kHz)', ''));
     o.means.push(`<p>Para ${med}: v = f·λ y f = 1/T. Con v = ${fmtS(r.v)} m/s: λ = v/f = ${fmtS(r.v)}/${fmtS(r.f)} = <b>${fmtS(r.lam)} m</b>.</p>`);
     if (r.N !== undefined) o.means.push(`<p>Número de ondas = d/λ = ${fmtS(p.d)}/${fmtS(r.lam)} = <b>${fmtS(r.N)}</b>. Tiempo = d/v = ${fmtS(r.t)} s.</p>`);

@@ -106,7 +106,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Ondas</div>
     <h1>Reflexión y refracción <span class="eq">n₁ sen θ₁ = n₂ sen θ₂</span></h1>
-    <p>Un rayo llega a la frontera entre dos medios: mira el rayo reflejado, el refractado y cómo cambian los frentes de onda. Prueba la reflexión total interna y el desplazamiento del rayo en un bloque de caras paralelas.</p>
+    <p>Un rayo llega a la frontera entre dos medios: mira el rayo reflejado, el refractado y cómo cambian los frentes de onda. Prueba la reflexión total interna, el desplazamiento del rayo en un bloque de caras paralelas, el prisma óptico y la dispersión de la luz.</p>
   </header>
 
   <div class="main">
@@ -307,12 +307,34 @@ function bloque(p) {
   return { t1, t2, e, d, L, n: p.n, n0: p.n0 };
 }
 
+/* ---------- Prisma ---------- */
+function prisma(p) {
+  if (!(p.n > 0 && p.n0 > 0 && p.phi > 0 && p.phi < 180 && p.th1 >= 0 && p.th1 < 90)) return { err: 'Revisa los datos: índices positivos, ángulo del prisma entre 0° y 180° e incidencia menor de 90°.' };
+  const i = p.th1 * D2, phi = p.phi * D2, s1 = p.n0 * Math.sin(i) / p.n; if (s1 > 1) return { err: 'La luz sufre reflexión total en la primera cara: no entra en el prisma.' };
+  const r = Math.asin(s1), r2 = phi - r, nr = p.n / p.n0, thc = nr > 1 ? Math.asin(1 / nr) : NaN;
+  const out = { i, phi, r, r2, n: p.n, n0: p.n0, nr, thc };
+  const s2 = nr * Math.sin(r2);
+  if (Math.abs(r2) >= Math.PI / 2 || s2 > 1 + 1e-12) { out.tir = true; out.ip = NaN; out.dev = NaN; }
+  else { out.tir = false; out.ip = Math.asin(Math.min(1, s2)); out.dev = i + out.ip - phi; }
+  const sm = nr * Math.sin(phi / 2); out.dmin = sm <= 1 ? 2 * Math.asin(sm) - phi : NaN; out.imin = sm <= 1 ? Math.asin(sm) : NaN;
+  return out;
+}
+/* ---------- Dispersión ---------- */
+function disp(p) {
+  if (!(p.nR > 0 && p.nA > 0 && p.th1 >= 0 && p.th1 < 90 && p.lR > 0 && p.lA > 0)) return { err: 'Revisa los datos: índices y longitudes de onda positivos e incidencia menor de 90°.' };
+  const i = p.th1 * D2, rR = Math.asin(Math.sin(i) / p.nR), rA = Math.asin(Math.sin(i) / p.nA);
+  const col = (n, l, r) => ({ n, l, r, v: C0 / n, f: C0 / (l * 1e-9), lg: l / n });
+  return { i, R: col(p.nR, p.lR, rR), A: col(p.nA, p.lA, rA), sep: Math.abs(rR - rA) };
+}
+
 /* =====================================================================
    MODOS
    ===================================================================== */
 const DEF = {
   snell: { dat: 'n', n1: 1, n2: 1.5, v1: 3, v2: 2, th1: 40, lam1: 600 },
-  bloque: { n0: 1, n: 1.45, th1: 40, e: 4 }
+  bloque: { n0: 1, n: 1.45, th1: 40, e: 4, lam0: 0 },
+  prisma: { n0: 1, n: 1.5, phi: 60, th1: 45 },
+  disp: { nR: 1.612, nA: 1.671, th1: 30, lR: 656.3, lA: 486.1 }
 };
 const MD = {
   snell: {
@@ -334,12 +356,39 @@ const MD = {
   },
   bloque: {
     name: 'Bloque de caras paralelas: desplazamiento del rayo',
-    fields: [F('n0', 'Índice del medio exterior', '', 0.01), F('n', 'Índice del bloque <span class="nt">n</span>', '', 0.01), F('th1', 'Ángulo de incidencia <span class="nt">θ₁</span>', '°', 0, 89.99), F('e', 'Espesor del bloque', 'cm', 1e-6)],
+    fields: [F('n0', 'Índice del medio exterior', '', 0.01), F('n', 'Índice del bloque <span class="nt">n</span>', '', 0.01), F('th1', 'Ángulo de incidencia <span class="nt">θ₁</span>', '°', 0, 89.99), F('e', 'Espesor del bloque', 'cm', 1e-6), F('lam0', 'Longitud de onda en el vacío (0 = no la uso)', 'nm', 0)],
     ex: [
       ['P12: bloque de vidrio n = 1,45 y 4,00 cm, con 40° → d ≈ 1,06 cm', { n0: 1, n: 1.45, th1: 40, e: 4 }],
       ['Con incidencia normal el rayo no se desvía', { n0: 1, n: 1.5, th1: 0, e: 4 }],
       ['Incidencia rasante (80°): el desplazamiento es grande', { n0: 1, n: 1.5, th1: 80, e: 4 }],
-      ['Mismo bloque con un vidrio muy denso (n = 2,4)', { n0: 1, n: 2.4, th1: 40, e: 4 }]
+      ['Mismo bloque con un vidrio muy denso (n = 2,4)', { n0: 1, n: 2.4, th1: 40, e: 4 }],
+      ['Ej. 7: lámina de 8,2 cm, n = 1,61, con 30° → d = 1,8 cm, camino 8,6 cm', { n0: 1, n: 1.61, th1: 30, e: 8.2 }],
+      ['P19: lámina de 1,5 cm, n = 1,58, con 30° → camino 1,6 cm, d = 0,32 cm', { n0: 1, n: 1.58, th1: 30, e: 1.5 }],
+      ['P21: lámina de 4,1 cm, n = 1,50, con 20°', { n0: 1, n: 1.5, th1: 20, e: 4.1 }],
+      ['P8 y P31 del tema: lámina de 0,500 cm (n = 1,48) a incidencia normal → t = 2,46·10⁻¹¹ s', { n0: 1, n: 1.48, th1: 0, e: 0.5 }],
+      ['P31: lámina de 8,1 mm, n = 1,58, 585 nm de luz → 2,2·10⁴ longitudes de onda', { n0: 1, n: 1.58, th1: 0, e: 0.81, lam0: 585 }]
+    ]
+  },
+  prisma: {
+    name: 'Prisma óptico: desviación del rayo',
+    fields: [F('n0', 'Índice del medio exterior', '', 0.01), F('n', 'Índice del prisma <span class="nt">n</span>', '', 0.01), F('phi', 'Ángulo del prisma <span class="nt">φ</span>', '°', 1, 120), F('th1', 'Ángulo de incidencia <span class="nt">i</span>', '°', 0, 89.99)],
+    ex: [
+      ['P22: prisma de 40°, n = 1,51, con 45° → i′ = 18,4° y δ = 23,4°', { n0: 1, n: 1.51, phi: 40, th1: 45 }],
+      ['P20 (actividades finales): prisma de 40°, n = 1,50, con 45° → i′ = 18°, δ = 23°', { n0: 1, n: 1.5, phi: 40, th1: 45 }],
+      ['P21 (actividades finales): prisma de 30°, n = 1,52, incidencia normal → δ = 19,5°', { n0: 1, n: 1.52, phi: 30, th1: 0 }],
+      ['Ej. 8: prisma de 60°, n = √2, incidencia normal → reflexión total en la 2.ª cara', { n0: 1, n: 1.41421356, phi: 60, th1: 0 }],
+      ['P32: primer prisma de 60° con n = √2 y 30° (el libro acopla un segundo prisma igual)', { n0: 1, n: 1.41421356, phi: 60, th1: 30 }],
+      ['Desviación mínima: prisma de 60° y n = 1,5 con i = 48,6°', { n0: 1, n: 1.5, phi: 60, th1: 48.59 }]
+    ]
+  },
+  disp: {
+    name: 'Dispersión: dos colores en un vidrio',
+    fields: [F('nR', 'Índice del vidrio para el color 1 (rojo) <span class="nt">n₁</span>', '', 0.01), F('nA', 'Índice del vidrio para el color 2 (azul) <span class="nt">n₂</span>', '', 0.01), F('th1', 'Ángulo de incidencia desde el aire', '°', 0, 89.99), F('lR', 'λ del color 1 en el vacío', 'nm', 1e-6), F('lA', 'λ del color 2 en el vacío', 'nm', 1e-6)],
+    ex: [
+      ['P29: luz blanca con 30° en vidrio (n = 1,612 rojo y 1,671 azul) → 0,66° entre ellos', { nR: 1.612, nA: 1.671, th1: 30, lR: 656.3, lA: 486.1 }],
+      ['Misma luz, con 60° de incidencia: se separan más', { nR: 1.612, nA: 1.671, th1: 60, lR: 656.3, lA: 486.1 }],
+      ['Incidencia normal: no hay separación', { nR: 1.612, nA: 1.671, th1: 0, lR: 656.3, lA: 486.1 }],
+      ['Diamante (n = 2,41 para el rojo y 2,46 para el violeta) con 45°', { nR: 2.41, nA: 2.46, th1: 45, lR: 700, lA: 400 }]
     ]
   }
 };
@@ -347,8 +396,9 @@ const st = { sc: 'snell', par: {}, u: 0, playing: false };
 for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
 let R = null;
 const par = () => st.par[st.sc];
-function solve() { const p = par(); R = st.sc === 'snell' ? snell(p) : bloque(p); return R; }
-const hintTxt = () => st.sc === 'snell' ? 'Cambia el ángulo de incidencia o los medios y observa el rayo reflejado, el refractado y cómo cambia la separación entre los frentes de onda. Con n₁ > n₂ y ángulos grandes aparece la reflexión total.' : 'El rayo sale paralelo al incidente, pero desplazado una distancia d: depende del espesor, del índice y del ángulo.';
+function solve() { const p = par(); R = ({ snell, bloque, prisma, disp })[st.sc](p); return R; }
+const HINT2 = { prisma: 'Mueve el ángulo de incidencia: la desviación δ baja hasta un mínimo (rayo simétrico dentro del prisma) y luego vuelve a subir. Con ángulos grandes, o con n alto, aparece la reflexión total en la segunda cara.', disp: 'El índice del vidrio es distinto para cada color: el azul (n mayor) se desvía más que el rojo. Con incidencia normal no hay separación.' };
+const hintTxt = () => HINT2[st.sc] || (st.sc === 'snell' ? 'Cambia el ángulo de incidencia o los medios y observa el rayo reflejado, el refractado y cómo cambia la separación entre los frentes de onda. Con n₁ > n₂ y ángulos grandes aparece la reflexión total.' : 'El rayo sale paralelo al incidente, pero desplazado una distancia d: depende del espesor, del índice y del ángulo.');
 const deg = r => fmtS(r / D2);
 
 function results() {
@@ -358,14 +408,29 @@ function results() {
     if (r.tir) { o.rows.push(row('Ángulo refractado θ₂', 'no hay: reflexión total', '', true)); o.status = 'Reflexión total interna: θ₁ es mayor que el ángulo crítico y toda la luz se refleja.'; o.cls = 'ok'; }
     else o.rows.push(row('Ángulo refractado θ₂', deg(r.t2), '°', true));
     o.rows.push(row('Ángulo reflejado', deg(r.t1), '°')); if (!r.tir) o.rows.push(row('Longitud de onda en el medio 2', fmtS(r.lam2), 'nm', true));
-    o.rows2.push(row('Velocidad v₁ / v₂', `${fmtS(r.v1 / 1e8)} / ${fmtS(r.v2 / 1e8)}`, '10⁸ m/s'), row('Índices n₁ / n₂', `${fmtS(r.n1)} / ${fmtS(r.n2)}`, ''), row('Frecuencia f (no cambia)', fmtS(r.f), 'Hz'), row('Ángulo crítico (de 1 a 2)', isNaN(r.thc) ? 'no existe (n₁ ≤ n₂)' : deg(r.thc), isNaN(r.thc) ? '' : '°', !isNaN(r.thc)));
+    o.rows2.push(row('Velocidad v₁ / v₂', `${fmtS(r.v1 / 1e8)} / ${fmtS(r.v2 / 1e8)}`, '10⁸ m/s'), row('Índices n₁ / n₂', `${fmtS(r.n1)} / ${fmtS(r.n2)}`, ''), row('Frecuencia f (no cambia)', fmtS(r.f), 'Hz'), row('Ángulo crítico (de 1 a 2)', isNaN(r.thc) ? 'no existe (n₁ ≤ n₂)' : deg(r.thc), isNaN(r.thc) ? '' : '°', !isNaN(r.thc)), row('Ángulo de Brewster (reflejado ⟂ refractado)', deg(Math.atan(r.n2 / r.n1)), '°'));
     if (!r.tir) o.rows2.push(row('Desviación del rayo θ₁ − θ₂', fmtS((r.t1 - r.t2) / D2), '°'));
     o.means.push(`<p><b>Ley de Snell:</b> sen θ₁ / v₁ = sen θ₂ / v₂, o con índices n₁·sen θ₁ = n₂·sen θ₂ (n = c/v). Aquí: sen θ₂ = ${fmtS(r.n1)}·sen ${fmtS(p.th1)}° / ${fmtS(r.n2)} = ${fmtS(r.n1 / r.n2 * Math.sin(r.t1))}${r.tir ? ' &gt; 1: no existe θ₂' : ` ⇒ θ₂ = <b>${deg(r.t2)}°</b>`}.</p>`);
     o.means.push(`<p>Al cambiar de medio la <b>frecuencia no cambia</b> (cuentan los mismos frentes de onda por segundo en la frontera); cambian la velocidad y la longitud de onda: λ₂ = λ₁·v₂/v₁ = λ₁·n₁/n₂ = <b>${fmtS(r.lam2)} nm</b>. ${r.n2 > r.n1 ? 'El medio 2 es más lento: el rayo se <b>acerca a la normal</b>.' : r.n2 < r.n1 ? 'El medio 2 es más rápido: el rayo se <b>aleja de la normal</b>.' : 'Los dos medios son iguales: no hay desviación.'}</p>`);
     o.means.push(`<p>El rayo reflejado cumple la ley de la reflexión: ángulo de incidencia = ángulo de reflexión, y los dos rayos y la normal están en el mismo plano.${isNaN(r.thc) ? '' : ` Pasando de n = ${fmtS(r.n1)} a n = ${fmtS(r.n2)}, si θ₁ supera el <b>ángulo crítico</b> θc = arcsen(n₂/n₁) = ${deg(r.thc)}° no hay rayo refractado: reflexión total interna (la que mantiene la luz dentro de una fibra óptica).`}</p>`);
+  } else if (st.sc === 'prisma') {
+    o.rows.push(row('Ángulo de refracción en la 1.ª cara r', deg(r.r), '°'), row('Ángulo de incidencia en la 2.ª cara r′ = φ − r', deg(r.r2), '°'));
+    if (r.tir) { o.rows.push(row('Ángulo de emergencia i′', 'no hay: reflexión total', '', true)); o.status = `Reflexión total en la segunda cara: r′ = ${deg(r.r2)}° supera el ángulo límite ${isNaN(r.thc) ? '' : deg(r.thc) + '°'} y el rayo no sale por ella.`; o.cls = 'ok'; }
+    else o.rows.push(row('Ángulo de emergencia i′', deg(r.ip), '°', true), row('Desviación δ = i + i′ − φ', deg(r.dev), '°', true));
+    o.rows2.push(row('Ángulo límite vidrio → exterior', isNaN(r.thc) ? 'no existe' : deg(r.thc), isNaN(r.thc) ? '' : '°'), row('Desviación mínima δm = 2·i − φ', isNaN(r.dmin) ? 'no existe' : deg(r.dmin), isNaN(r.dmin) ? '' : '°'), row('Incidencia para la desviación mínima', isNaN(r.imin) ? '—' : deg(r.imin), isNaN(r.imin) ? '' : '°'));
+    o.means.push(`<p>Primera cara: n₀·sen i = n·sen r ⇒ sen r = ${fmtS(r.n0 * Math.sin(r.i) / r.n)} ⇒ r = <b>${deg(r.r)}°</b>. Las normales de las dos caras forman el ángulo del prisma, de modo que φ = r + r′ ⇒ r′ = ${deg(r.phi)}° − ${deg(r.r)}° = <b>${deg(r.r2)}°</b>.</p>`);
+    o.means.push(r.tir ? `<p>Segunda cara: n·sen r′ = ${fmtS(r.n * Math.sin(r.r2))} es mayor que n₀ = ${fmtS(r.n0)}, así que no existe i′: hay <b>reflexión total</b> (r′ &gt; ángulo límite).</p>` : `<p>Segunda cara: n·sen r′ = n₀·sen i′ ⇒ i′ = <b>${deg(r.ip)}°</b>. El rayo gira en total δ = i + i′ − φ = ${deg(r.i)}° + ${deg(r.ip)}° − ${deg(r.phi)}° = <b>${deg(r.dev)}°</b> hacia la base.</p>`);
+    o.means.push('<p>La desviación es mínima cuando el rayo recorre el prisma paralelo a la base: i = i′, r = r′ = φ/2 y δm = 2·i − φ. La gráfica muestra δ en función de i.</p>');
+  } else if (st.sc === 'disp') {
+    const q = (c, nm) => `${nm}: r = ${deg(c.r)}°, v = ${fmtS(c.v / 1e8)}·10⁸ m/s, f = ${fmtS(c.f)} Hz, λ = ${fmtS(c.lg)} nm`;
+    o.rows.push(row('Ángulo refractado color 1 (rojo)', deg(r.R.r), '°'), row('Ángulo refractado color 2 (azul)', deg(r.A.r), '°'), row('Ángulo entre los dos rayos', deg(r.sep), '°', true));
+    o.rows2.push(row('Velocidad en el vidrio 1 / 2', `${fmtS(r.R.v / 1e8)} / ${fmtS(r.A.v / 1e8)}`, '10⁸ m/s'), row('Frecuencia 1 / 2 (no cambia)', `${fmtS(r.R.f)} / ${fmtS(r.A.f)}`, 'Hz', true), row('Longitud de onda en el vidrio 1 / 2', `${fmtS(r.R.lg)} / ${fmtS(r.A.lg)}`, 'nm', true));
+    o.means.push(`<p>Cada color tiene su propio índice: sen r = sen i / n. Color 1: sen r₁ = ${fmtS(Math.sin(r.i) / r.R.n)} ⇒ r₁ = <b>${deg(r.R.r)}°</b>. Color 2: sen r₂ = ${fmtS(Math.sin(r.i) / r.A.n)} ⇒ r₂ = <b>${deg(r.A.r)}°</b>. Su diferencia es <b>${deg(r.sep)}°</b>.</p>`);
+    o.means.push(`<p>En el vacío ambos colores van a c, pero en el vidrio el de mayor índice es más lento y se desvía más. Lo que no cambia al entrar es la frecuencia f = c/λ₀; la longitud de onda baja a λ = λ₀/n.</p>`);
   } else {
     o.rows.push(row('Ángulo dentro del bloque θ₂', deg(r.t2), '°'), row('Desplazamiento lateral d', fmtS(r.d * 100), 'cm', true), row('Ángulo de salida', deg(r.t1), '°'));
-    o.rows2.push(row('Camino dentro del bloque', fmtS(r.L * 100), 'cm'), row('Velocidad de la luz en el bloque', fmtS(C0 / r.n / 1e8), '10⁸ m/s'));
+    o.rows2.push(row('Camino dentro del bloque', fmtS(r.L * 100), 'cm'), row('Velocidad de la luz en el bloque', fmtS(C0 / r.n / 1e8), '10⁸ m/s'), row('Tiempo en atravesarlo (camino / v)', fmtS(r.L * r.n / C0), 's', true));
+    if (p.lam0 > 0) o.rows2.push(row('Longitudes de onda dentro del bloque', fmtS(r.L * r.n / (p.lam0 * 1e-9 * r.n0)), '', true));
     o.means.push(`<p>En la cara de entrada: n₀·sen θ₁ = n·sen θ₂ ⇒ sen θ₂ = ${fmtS(r.n0 * Math.sin(r.t1) / r.n)} ⇒ θ₂ = <b>${deg(r.t2)}°</b>. En la cara de salida el ángulo dentro es el mismo (caras paralelas), así que al salir se cumple n·sen θ₂ = n₀·sen θ₃ y <b>θ₃ = θ₁</b>: el rayo emergente es paralelo al incidente.</p>`);
     o.means.push(`<p>Desplazamiento: el rayo recorre e/cos θ₂ dentro del bloque y se ha desviado θ₁ − θ₂ respecto a su dirección original, de modo que d = e·sen(θ₁ − θ₂)/cos θ₂ = ${fmtS(r.e * 100)}·sen(${deg(r.t1 - r.t2)}°)/cos(${deg(r.t2)}°) = <b>${fmtS(r.d * 100)} cm</b>.</p>`);
   }
@@ -416,9 +481,52 @@ function drawBloque() {
   const dp = Math.abs(off) * Math.cos(r.t1); label(x, `d = ${fmtS(r.d * 100)} cm`, xo + 14, yo + 30, cm, 'left', 12);
   { const ox = off * Math.cos(r.t1), fx = xo - ox * Math.cos(r.t1), fy = yo + ox * Math.sin(r.t1); line(x, xo, yo, fx, fy, cm, 2.6); } label(x, `θ₁ = ${deg(r.t1)}°`, xe - 60, ye - 14, cA, 'right', 11); label(x, `θ₂ = ${deg(r.t2)}°`, xe + 14, ye + 28, cB, 'left', 11);
 }
-function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } if (st.sc === 'snell') drawSnell(); else drawBloque(); }
+function drawPrisma() {
+  const c = $('c0'), r = R, { x, w, h } = prep(c, () => 290), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Prisma óptico (sección): el rayo se desvía hacia la base', 8, 14);
+  const hp = r.phi / 2, S = Math.min(210, 0.44 * w / (2 * Math.sin(hp)), 200 / Math.cos(hp)), ap = [w * 0.5, 44];
+  const uL = [-Math.sin(hp), Math.cos(hp)], uR = [Math.sin(hp), Math.cos(hp)], nL = [-Math.cos(hp), -Math.sin(hp)], nR = [Math.cos(hp), -Math.sin(hp)];
+  const P = [ap, [ap[0] + S * uL[0], ap[1] + S * uL[1]], [ap[0] + S * uR[0], ap[1] + S * uR[1]]];
+  x.fillStyle = cB; x.globalAlpha = Math.min(0.35, 0.06 + 0.1 * (r.nr - 1)); x.beginPath(); x.moveTo(...P[0]); x.lineTo(...P[1]); x.lineTo(...P[2]); x.closePath(); x.fill(); x.globalAlpha = 1;
+  x.strokeStyle = ink; x.lineWidth = 2; x.stroke();
+  const A = [ap[0] + 0.5 * S * uL[0], ap[1] + 0.5 * S * uL[1]], Nin = [-nL[0], -nL[1]], up = [-uL[0], -uL[1]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1], add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1]];
+  const d0 = add([Nin[0] * Math.cos(r.i), Nin[1] * Math.cos(r.i)], up, Math.sin(r.i)), d1 = add([Nin[0] * Math.cos(r.r), Nin[1] * Math.cos(r.r)], up, Math.sin(r.r));
+  x.setLineDash([4, 4]); line(x, A[0] - nL[0] * 60, A[1] - nL[1] * 60, A[0] + nL[0] * 60, A[1] + nL[1] * 60, mu, 1); x.setLineDash([]);
+  arrow(x, A[0] - d0[0] * 90, A[1] - d0[1] * 90, A[0], A[1], cA, 3);
+  // segunda cara
+  const t = dot([P[0][0] - A[0], P[0][1] - A[1]], nR) / dot(d1, nR), B = add(A, d1, t);
+  line(x, A[0], A[1], B[0], B[1], cB, 3);
+  x.setLineDash([4, 4]); line(x, B[0] - nR[0] * 60, B[1] - nR[1] * 60, B[0] + nR[0] * 60, B[1] + nR[1] * 60, mu, 1); x.setLineDash([]);
+  const cn = dot(d1, nR), tg = add(d1, nR, -cn), tg2 = [tg[0] * r.nr, tg[1] * r.nr], m2 = tg2[0] * tg2[0] + tg2[1] * tg2[1];
+  if (m2 <= 1) { const k = Math.sqrt(1 - m2), d2 = add(tg2, nR, k); arrow(x, B[0], B[1], B[0] + d2[0] * 110, B[1] + d2[1] * 110, cA, 3);
+    // prolongación del incidente (para ver la desviación)
+    x.setLineDash([6, 4]); line(x, B[0], B[1], B[0] + d0[0] * 90, B[1] + d0[1] * 90, mu, 1.2); x.setLineDash([]);
+    label(x, `i′ = ${deg(r.ip)}°`, B[0] + 14, B[1] + 52, cA, 'left', 11); label(x, `δ = ${deg(r.dev)}°`, w - 10, 40, cm, 'right', 12); }
+  else { const dd = add(d1, nR, -2 * cn), L2 = 70; arrow(x, B[0], B[1], B[0] + dd[0] * L2, B[1] + dd[1] * L2, cm, 3); label(x, 'reflexión total', B[0] + 12, B[1] - 14, cm, 'left', 12); }
+  label(x, `i = ${deg(r.i)}°`, A[0] - 70, A[1] + 34, cA, 'right', 11); label(x, `r = ${deg(r.r)}°`, A[0] + 14, A[1] + 26, cB, 'left', 11);
+  label(x, `φ = ${deg(r.phi)}°`, ap[0], ap[1] + 50, ink, 'center', 11); label(x, `n = ${fmtS(r.n)}`, ap[0], P[1][1] - 12, ink, 'center', 11);
+}
+function drawDisp() {
+  const c = $('c0'), r = R, { x, w, h } = prep(c, () => 290), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cx = w / 2, cy = 140, Rc = '#d6402f', Bc = '#2f6fdb';
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Luz blanca que entra en un vidrio: cada color se refracta distinto', 8, 14);
+  x.fillStyle = cB; x.globalAlpha = 0.2; x.fillRect(0, cy, w, h - cy); x.globalAlpha = 1; line(x, 0, cy, w, cy, ink, 2.4); x.setLineDash([5, 4]); line(x, cx, 30, cx, h - 8, mu, 1.2); x.setLineDash([]);
+  label(x, 'aire', 8, 40, ink, 'left', 11); label(x, 'vidrio', 8, h - 12, ink, 'left', 11);
+  const di = [Math.sin(r.i), Math.cos(r.i)]; arrow(x, cx - di[0] * 100, cy - di[1] * 100, cx - di[0] * 4, cy - di[1] * 4, ink, 3);
+  const L = 150; const rm = (r.R.r + r.A.r) / 2, K = 10; [[r.R, Rc], [r.A, Bc]].forEach(([q, col]) => { const a = rm + K * (q.r - rm); arrow(x, cx, cy, cx + Math.sin(a) * L, cy + Math.cos(a) * L, col, 2.6); });
+  label(x, 'separación angular exagerada ×10 para que se vea', w - 10, h - 12, mu, 'right', 10);
+  label(x, `rojo: ${deg(r.R.r)}°`, cx - 90, cy + 92, Rc, 'right', 11); label(x, `azul: ${deg(r.A.r)}°`, cx + 90, cy + 112, Bc, 'left', 11);
+  label(x, `i = ${deg(r.i)}°`, cx - 100, cy - 24, ink, 'right', 11); label(x, `Δ = ${deg(r.sep)}°`, w - 10, 40, ink, 'right', 12);
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ snell: drawSnell, bloque: drawBloque, prisma: drawPrisma, disp: drawDisp })[st.sc](); }
 function drawPlotMain() {
-  const c = $('c1'), p = par(), r = R; if (!r || r.err) { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  const c = $('c1'), p = par(), r = R; if (!r || r.err) { c.parentElement.hidden = true; return; }
+  if (st.sc === 'disp') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  if (st.sc === 'prisma') {
+    const pts = []; for (let k = 0; k <= 180; k++) { const a = 89.9 * k / 180, q = prisma({ ...p, th1: a }); if (q.err || q.tir) continue; pts.push([a, q.dev / D2]); }
+    const ys = pts.map(q => q[1]), y0 = Math.min(...ys, r.tir ? 1e9 : r.dev / D2), y1 = Math.max(...ys, r.tir ? -1e9 : r.dev / D2);
+    plotN(c, { title: 'Desviación δ frente al ángulo de incidencia i (solo donde el rayo sale)', xl: 'i (°)', yl: 'δ (°)', xmin: 0, xmax: 90, ymin: Math.floor(Math.max(0, y0 - 5) / 5) * 5, ymax: Math.ceil((y1 + 5) / 5) * 5, series: [{ c: '--B', pts }], mk: r.tir ? [] : [{ x: r.i / D2, y: r.dev / D2, c: '--A' }], vl: isNaN(r.imin) ? [] : [{ x: r.imin / D2, c: '--meet', t: 'mínima' }] }); return;
+  }
   if (st.sc === 'snell') {
     const pts = [], N = 180; for (let i = 0; i <= N; i++) { const a = 89.9 * i / N, s = r.n1 / r.n2 * Math.sin(a * D2); if (s <= 1) pts.push([a, Math.asin(s) / D2]); else { pts.push([a, 90]); break; } }
     const vl = isNaN(r.thc) ? [] : [{ x: r.thc / D2, c: '--meet', t: 'θc' }];
