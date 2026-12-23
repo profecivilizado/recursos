@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Partículas en campos eléctricos y magnéticos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Electromagnetismo</div>
+    <h1>Partículas en campos <span class="eq">R = mv/qB</span></h1>
+    <p>Trayectorias de partículas cargadas en un campo eléctrico uniforme (parábolas), en un campo magnético (circunferencias) y en campos cruzados (selector de velocidades).</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (4 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const TAU = 2 * Math.PI, QE = 1.6e-19, MP = 1.67e-27, ME = 9.11e-31;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const NEG = -1e30;
+const lineD = (x, x1, y1, x2, y2, col, lw = 2) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
+const dot = (x, cx, cy, r, col, a = 1) => { x.fillStyle = col; x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.globalAlpha = 1; };
+function symb(x, cx, cy, r, col, out) { x.strokeStyle = col; x.lineWidth = 1.6; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); if (out) dot(x, cx, cy, r * 0.28, col); else { x.beginPath(); const d = r * 0.78; x.moveTo(cx - d / 1.4, cy - d / 1.4); x.lineTo(cx + d / 1.4, cy + d / 1.4); x.moveTo(cx + d / 1.4, cy - d / 1.4); x.lineTo(cx - d / 1.4, cy + d / 1.4); x.stroke(); } }
+const PART = { p: ['protón', QE, MP], e: ['electrón', -QE, ME], a: ['partícula alfa', 2 * QE, 4 * MP], x: ['partícula', 0, 0] };
+const partOf = p => p.part === 'x' ? { nm: 'partícula', q: p.q, m: p.m } : { nm: PART[p.part][0], q: PART[p.part][1], m: PART[p.part][2] };
+const PSEL = SEL('part', 'Partícula', [['p', 'Protón'], ['e', 'Electrón'], ['a', 'Partícula alfa (+2e, 4m_p)'], ['x', 'Otra: indico carga y masa']]);
+const PF = [PSEL, F('q', 'Carga <span class="nt">q</span>', 'C', NEG, null, p => p.part === 'x'), F('m', 'Masa <span class="nt">m</span>', 'kg', 1e-60, null, p => p.part === 'x')];
+
+/* ---------- eléctrico (analítico) ---------- */
+function calcEl(p) {
+  const t = partOf(p); if (!(t.q !== 0 && t.m > 0)) return { err: 'La carga debe ser distinta de cero y la masa positiva.' };
+  const V = p.V, d = p.d / 100, L = p.L / 100, y0 = p.y0 / 100, th = p.th * Math.PI / 180; if (!(V > 0 && d > 0 && L > 0)) return { err: 'V, d y L deben ser positivos.' };
+  if (!(y0 >= 0 && y0 <= d)) return { err: 'La partícula debe entrar entre las placas (0 ≤ altura ≤ d).' }; if (!(p.v >= 0)) return { err: 'La velocidad no puede ser negativa.' };
+  const E = V / d, sg = p.sup === '+' ? 1 : -1, ay = -sg * t.q * E / t.m, vx = p.v * Math.cos(th), vy0 = p.v * Math.sin(th);
+  if (vx < 0 || (vx === 0 && ay === 0)) return { err: 'La partícula debe entrar hacia la derecha (ángulo entre −90° y 90°).' };
+  const yat = tt => y0 + vy0 * tt + 0.5 * ay * tt * tt;
+  let tEnd = vx > 0 ? L / vx : Infinity, hit = null;
+  const roots = yv => { const A = 0.5 * ay, Bq = vy0, C = y0 - yv, r = []; if (Math.abs(A) < 1e-300) { if (Bq !== 0) r.push(-C / Bq); } else { const D = Bq * Bq - 4 * A * C; if (D >= 0) { r.push((-Bq - Math.sqrt(D)) / (2 * A), (-Bq + Math.sqrt(D)) / (2 * A)); } } return r.filter(x => x > 1e-18); };
+  [[d, 'sup'], [0, 'inf']].forEach(([yv, nm]) => { roots(yv).forEach(tt => { if (tt < tEnd) { tEnd = tt; hit = nm; } }); });
+  if (!isFinite(tEnd)) return { err: 'La partícula no llega a ninguna parte: aumenta la velocidad.' };
+  const vyE = vy0 + ay * tEnd, vE = Math.hypot(vx, vyE), N = 240, pts = []; for (let i = 0; i <= N; i++) { const tt = tEnd * i / N; pts.push([vx * tt, yat(tt)]); }
+  let ymax = null; if (ay < 0 && vy0 > 0) { const tm = vy0 / -ay; if (tm < tEnd) ymax = { y: yat(tm), x: vx * tm }; } else if (ay > 0 && vy0 < 0) { /* mínimo */ }
+  return { t, E, ay, vx, vy0, y0, d, L, tEnd, hit, vyE, vE, dEk: 0.5 * t.m * (vE * vE - p.v * p.v), pts, ymax, yEnd: yat(tEnd), sg, th };
+}
+/* ---------- magnético (analítico) ---------- */
+function calcMg(p) {
+  const t = partOf(p); if (!(t.q !== 0 && t.m > 0)) return { err: 'La carga debe ser distinta de cero y la masa positiva.' };
+  const aq = Math.abs(t.q), bz = p.dir === 'i' ? -1 : 1; let v = p.v, B = p.B, Rr = p.R;
+  if (p.inc === 'R') { if (p.vsrc === 'V') { if (!(p.V > 0)) return { err: 'El potencial acelerador debe ser positivo.' }; v = Math.sqrt(2 * aq * p.V / t.m); } if (!(v > 0 && B > 0)) return { err: 'v y B deben ser positivos.' }; Rr = t.m * v / (aq * B); }
+  else if (p.inc === 'B') { if (!(v > 0 && Rr > 0)) return { err: 'v y R deben ser positivos.' }; B = t.m * v / (aq * Rr); }
+  else { if (!(B > 0 && Rr > 0)) return { err: 'B y R deben ser positivos.' }; v = aq * B * Rr / t.m; }
+  const T = TAU * t.m / (aq * B), w = -t.q * bz * B / t.m, th = p.th * Math.PI / 180, vxu = Math.cos(th), vyu = Math.sin(th);
+  const fx = Math.sign(t.q) * vyu * bz, fy = -Math.sign(t.q) * vxu * bz, fn = Math.hypot(fx, fy), cxo = fx / fn * Rr, cyo = fy / fn * Rr, phi0 = Math.atan2(-cyo, -cxo);
+  const N = 240, pts = []; for (let i = 0; i <= N; i++) { const ph = phi0 + Math.sign(w) * TAU * i / N; pts.push([cxo + Rr * Math.cos(ph), cyo + Rr * Math.sin(ph)]); }
+  return { t, v, B, R: Rr, T, bz, w, cx: cxo, cy: cyo, phi0, pts, sw: Math.sign(w), ccw: w > 0, Ek: 0.5 * t.m * v * v, mom: t.m * v, qm: aq / t.m };
+}
+/* ---------- campos cruzados (numérico) ---------- */
+function calcCr(p) {
+  const t = partOf(p); if (!(t.q !== 0 && t.m > 0 && p.v > 0 && p.E >= 0 && p.B >= 0)) return { err: 'Revisa los datos: v y m positivas, carga distinta de cero, E y B no negativos.' };
+  const L = p.L / 100; if (!(L > 0)) return { err: 'La longitud de la región debe ser positiva.' };
+  const sg = p.sup === '+' ? 1 : -1, Ey = -sg * p.E, bz = p.dir === 'i' ? -1 : 1, aq = t.q / t.m, Tc = p.B > 0 ? TAU * t.m / (Math.abs(t.q) * p.B) : Infinity, ttot = 6 * L / p.v, n = Math.min(120000, Math.ceil(ttot / (Math.min(Tc, ttot) / 60))), dt = ttot / n, skip = Math.max(1, Math.ceil(n / 600));
+  const acc = (vx, vy) => [aq * (vy * bz * p.B), aq * (Ey + -vx * bz * p.B)];
+  let x = 0, y = 0, vx = p.v, vy = 0, tt = 0; const pts = [[0, 0]]; let out = null;
+  for (let i = 0; i < n; i++) { const k1 = acc(vx, vy), k2 = acc(vx + k1[0] * dt / 2, vy + k1[1] * dt / 2), k3 = acc(vx + k2[0] * dt / 2, vy + k2[1] * dt / 2), k4 = acc(vx + k3[0] * dt, vy + k3[1] * dt); const ax = (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6, ay = (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6; x += vx * dt + 0.5 * ax * dt * dt; y += vy * dt + 0.5 * ay * dt * dt; vx += ax * dt; vy += ay * dt; tt += dt; if (i % skip === 0) pts.push([x, y]); if (x >= L) { out = 'der'; break; } if (x < -1e-12) { out = 'izq'; break; } }
+  pts.push([x, y]);
+  const vsel = p.B > 0 ? p.E / p.B : Infinity, Fe = -sg * t.q * p.E * 1, Fm = t.q * p.v * bz * p.B * (-1);
+  const Fey = Ey * t.q, Fmy = -t.q * p.v * bz * p.B * (-1) * (-1);
+  const fmy = t.q * (-p.v * bz * p.B), net = Fey + fmy;
+  return { t, vsel, pts, L, out, yEnd: pts[pts.length - 1][1], Fey, fmy, net, balanced: Math.abs(net) < 1e-9 * Math.max(Math.abs(Fey), Math.abs(fmy), 1e-300), tt, bz, sg, Tc };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = {
+  el: { sc: 'el', part: 'p', q: QE, m: MP, v: 0, th: 0, V: 120, d: 2, L: 12, y0: 2, sup: '+' },
+  mg: { sc: 'mg', part: 'p', q: QE, m: MP, inc: 'R', vsrc: 'v', v: 5.2e6, V: 250, B: 0.25, R: 0.2, dir: 'i', th: 0 },
+  cr: { sc: 'cr', part: 'p', q: QE, m: MP, v: 2e5, E: 2400, B: 0.012, L: 20, sup: '+', dir: 'i' }
+};
+const SUPSEL = SEL('sup', 'Placa superior', [['+', 'Positiva (el campo apunta hacia abajo)'], ['-', 'Negativa (el campo apunta hacia arriba)']]);
+const MD = {
+  el: { name: 'Movimiento en un campo eléctrico uniforme', fields: [...PF, F('v', 'Velocidad de entrada <span class="nt">v</span>', 'm/s', 0), F('th', 'Ángulo con la horizontal (+ hacia arriba)', '°', -89.9, 89.9), F('V', 'Diferencia de potencial <span class="nt">V</span>', 'V', 1e-9), F('d', 'Separación de las placas <span class="nt">d</span>', 'cm', 1e-9), F('L', 'Longitud de las placas <span class="nt">L</span>', 'cm', 1e-9), F('y0', 'Altura de entrada sobre la placa inferior', 'cm', 0), SUPSEL],
+    ex: [
+      ['Ej. 19.1: protón liberado en la placa positiva con 120 V → v = 1,5·10⁵ m/s', {}],
+      ['Ej. 19.2: electrón a 6,0·10⁶ m/s entre placas de 12 cm y 60 V → sube 4,4 cm', { part: 'e', v: 6e6, V: 60, d: 4.8, L: 12, y0: 0, th: 0 }],
+      ['Ej. 19.3: protón lanzado a 30° (60 kV, 4,8 cm, 22 cm) → máxima altura 3,8 cm', { part: 'p', v: 6e6, th: 30, V: 60000, d: 4.8, L: 22, y0: 0, sup: '+' }],
+      ['P4: protón a 1,8·10⁵ m/s con 60 V y d = 8 cm (placa superior negativa)', { part: 'p', v: 1.8e5, V: 60, d: 8, L: 24, y0: 0, th: 0, sup: '-' }],
+      ['P5a: protón a 30° con 150 V y d = 4 cm: velocidad máxima sin tocar la placa superior', { part: 'p', v: 3.38e5, th: 30, V: 150, d: 4, L: 12, y0: 0, sup: '+' }],
+      ['Partícula alfa entrando a 3·10⁵ m/s', { part: 'a', v: 3e5, V: 100, d: 3, L: 10, y0: 1.5, th: 0, sup: '-' }]
+    ] },
+  mg: { name: 'Movimiento en un campo magnético uniforme', fields: [...PF, SEL('inc', 'Qué quiero calcular', [['R', 'El radio de la trayectoria'], ['B', 'El campo magnético B'], ['v', 'La velocidad v']]), SEL('vsrc', 'Velocidad de la partícula', [['v', 'La conozco'], ['V', 'Se acelera desde el reposo con un potencial V']], p => p.inc === 'R'), F('v', 'Velocidad <span class="nt">v</span>', 'm/s', 1e-60, null, p => p.inc === 'B' || (p.inc === 'R' && p.vsrc === 'v')), F('V', 'Potencial acelerador <span class="nt">V</span>', 'V', 1e-9, null, p => p.inc === 'R' && p.vsrc === 'V'), F('B', 'Campo magnético <span class="nt">B</span>', 'T', 1e-60, null, p => p.inc !== 'B'), F('R', 'Radio <span class="nt">R</span>', 'm', 1e-60, null, p => p.inc !== 'R'), SEL('dir', 'Dirección del campo', [['i', 'Entrando en el papel ⊗'], ['o', 'Saliendo del papel ⊙']]), F('th', 'Ángulo de la velocidad inicial (0° = hacia la derecha)', '°', -180, 180)],
+    ex: [
+      ['Ej. 19.4: protón a 5,2·10⁶ m/s con B = 0,25 T → R = 0,22 m y 6,6·10⁻⁸ s por cuarto de vuelta', {}],
+      ['P8: electrón a 3,2·10⁷ m/s con B = 0,025 T', { part: 'e', v: 3.2e7, B: 0.025, dir: 'o' }],
+      ['P9: protones a 3,0·10⁷ m/s en una circunferencia de 0,75 m → B', { inc: 'B', v: 3e7, R: 0.75 }],
+      ['P10: protón en circunferencia de 12 cm con B = 0,35 T → v', { inc: 'v', B: 0.35, R: 0.12 }],
+      ['P12: electrón acelerado con 250 V y B = 11,9 mT → semicírculo en 1,5 ns', { part: 'e', inc: 'R', vsrc: 'V', V: 250, B: 0.0119, dir: 'i' }],
+      ['P13b: electrón acelerado con 490 V y B = 1,2 mT → R ≈ 6,2 cm', { part: 'e', inc: 'R', vsrc: 'V', V: 490, B: 0.0012, dir: 'i' }],
+      ['Partícula alfa a 1,0·10⁶ m/s con B = 0,5 T', { part: 'a', v: 1e6, B: 0.5 }]
+    ] },
+  cr: { name: 'Campos eléctrico y magnético cruzados (selector de velocidades)', fields: [...PF, F('v', 'Velocidad de entrada <span class="nt">v</span>', 'm/s', 1e-60), F('E', 'Campo eléctrico <span class="nt">E</span>', 'N/C', 0), F('B', 'Campo magnético <span class="nt">B</span>', 'T', 0), SUPSEL, SEL('dir', 'Dirección de B', [['i', 'Entrando en el papel ⊗'], ['o', 'Saliendo del papel ⊙']]), F('L', 'Longitud de la región <span class="nt">L</span>', 'cm', 1e-9)],
+    ex: [
+      ['P15a: electrón a 2,0·10⁵ m/s con E = 2,4·10³ N/C: B = E/v = 0,012 T → sin desviarse', { part: 'e' }],
+      ['P15b: el protón con la misma velocidad tampoco se desvía (la condición no depende de q ni de m)', { part: 'p' }],
+      ['Partícula más rápida que E/B: gana la fuerza magnética', { part: 'p', v: 3e5 }],
+      ['Partícula más lenta que E/B: gana la fuerza eléctrica', { part: 'p', v: 1e5 }],
+      ['P15c: partícula alfa con la misma velocidad: tampoco se desvía', { part: 'a' }]
+    ] }
+};
+const st = { sc: 'el', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...(MD[k].ex[0][1]) };
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = ({ el: calcEl, mg: calcMg, cr: calcCr })[st.sc](p); return R; }
+const HINT = { el: 'La partícula describe una parábola, como un proyectil: velocidad horizontal constante y aceleración a = qE/m perpendicular a las placas.', mg: 'La fuerza magnética es siempre perpendicular a la velocidad: no cambia la rapidez, solo la dirección, y la trayectoria es una circunferencia.', cr: 'Cuando la fuerza eléctrica y la magnética se equilibran (v = E/B) la partícula pasa sin desviarse, sea cual sea su carga o su masa.' };
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'el') {
+    o.rows.push(row('Campo eléctrico E = V/d', fmtS(r.E), 'N/C', true), row('Aceleración a = qE/m', fmtS(Math.abs(r.ay)), 'm/s²'), row('Fin del movimiento', r.hit ? `choca con la placa ${r.hit === 'sup' ? 'superior' : 'inferior'}` : 'sale por el extremo de las placas', '', true));
+    o.rows2.push(row('Tiempo entre las placas', fmtS(r.tEnd), 's'), row(r.hit ? 'Distancia horizontal recorrida' : 'Altura de salida sobre la placa inferior', fmtS(r.hit ? r.pts[r.pts.length - 1][0] : r.yEnd), 'm'), row('Rapidez al final', fmtS(r.vE), 'm/s', true), row('Variación de energía cinética', fmtS(r.dEk), 'J'));
+    if (r.ymax) o.rows2.push(row('Punto más alto: altura', fmtS(r.ymax.y), 'm'), row('Punto más alto: distancia horizontal', fmtS(r.ymax.x), 'm'));
+    o.means.push(`<p>Entre las placas el campo es uniforme, E = V/d, y la fuerza F = qE es constante: la partícula sigue una <b>parábola</b> (si entra perpendicular al campo o con ángulo) o una recta (si parte del reposo o entra paralela). La componente de la velocidad paralela a las placas es constante, v<sub>x</sub> = ${fmtS(r.vx)} m/s, y la otra cambia con a = qE/m = ${fmtS(r.ay)} m/s² (positiva hacia arriba).</p>`, `<p>La variación de energía cinética es el trabajo de la fuerza eléctrica: ΔEk = qΔV; partiendo del reposo de una placa a la otra, ½mv² = qV.</p>`);
+    return o;
+  }
+  if (st.sc === 'mg') {
+    o.rows.push(row('Velocidad v', fmtS(r.v), 'm/s', p.inc === 'v'), row('Campo magnético B', fmtS(r.B), 'T', p.inc === 'B'), row('Radio R = mv/(|q|B)', fmtS(r.R), 'm', p.inc === 'R'));
+    o.rows2.push(row('Periodo T = 2πm/(|q|B)', fmtS(r.T), 's', true), row('Frecuencia 1/T', fmtS(1 / r.T), 'Hz'), row('Tiempo de un cuarto de vuelta', fmtS(r.T / 4), 's'), row('Tiempo de media vuelta', fmtS(r.T / 2), 's'), row('Sentido de giro', r.ccw ? 'antihorario ↺' : 'horario ↻', ''), row('Relación carga/masa |q|/m', fmtS(r.qm), 'C/kg'), row('Energía cinética (no cambia)', fmtS(r.Ek), 'J'));
+    o.means.push(`<p>La fuerza magnética F = qvB es perpendicular a v y hace de fuerza centrípeta: qvB = mv²/R, de donde <b>R = mv/(qB)</b>. El periodo T = 2πR/v = <b>2πm/(qB)</b> no depende de la velocidad (base del ciclotrón).</p>`, `<p>Como la fuerza es siempre perpendicular al desplazamiento, <b>no realiza trabajo</b>: la rapidez y la energía cinética no cambian. ${p.vsrc === 'V' && p.inc === 'R' ? 'La velocidad sale de la aceleración con el potencial: ½mv² = |q|V.' : ''} Si la partícula pierde energía, R disminuye y la trayectoria se convierte en una espiral.</p>`);
+    return o;
+  }
+  const dd = r.balanced ? 'no se desvía' : r.net > 0 ? 'se desvía hacia arriba' : 'se desvía hacia abajo';
+  o.rows.push(row('Velocidad seleccionada v = E/B', Number.isFinite(r.vsel) ? fmtS(r.vsel) : 'sin campo B', 'm/s', true), row('La partícula', dd, '', true), row('Fuerza eléctrica qE', fmtS(r.Fey), 'N (+ hacia arriba)'));
+  o.rows2.push(row('Fuerza magnética qvB', fmtS(r.fmy), 'N (+ hacia arriba)'), row('Fuerza neta', fmtS(r.net), 'N'), row('Desviación vertical al salir de la región', fmtS(r.yEnd), 'm'), row('Salida', r.out === 'der' ? 'por el lado derecho de la región' : r.out === 'izq' ? 'vuelve por el lado izquierdo' : 'no sale en el tiempo simulado', ''));
+  o.means.push(`<p>La fuerza eléctrica es F = qE (a lo largo del campo) y la magnética F = qvB (perpendicular a v y a B). Si son iguales y opuestas, qE = qvB y <b>v = E/B</b>: la partícula sigue en línea recta. La condición no contiene ni q ni m, así que sirve para cualquier carga con esa velocidad.</p>`, `<p>Si v &gt; E/B domina la fuerza magnética y, si v &lt; E/B, la eléctrica; la trayectoria se desvía hacia ese lado.</p>`);
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function drawEl() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 260), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const X0 = 30, X1 = w - 30, W = X1 - X0, H = 150, yb = 205, sc = Math.min(W / r.L, H / r.d), Wp = r.L * sc, Hp = r.d * sc, ox = X0 + (W - Wp) / 2, top = yb - Hp, px = X => ox + X * sc, py = Y => yb - Y * sc;
+  const pos = r.sg > 0;
+  lineD(x, ox, top, ox + Wp, top, pos ? cA : cB, 5); lineD(x, ox, yb, ox + Wp, yb, pos ? cB : cA, 5); label(x, pos ? '+ + + + + + +' : '− − − − − − −', ox + Wp / 2, top - 8, pos ? cA : cB, 'center', 12); label(x, pos ? '− − − − − − −' : '+ + + + + + +', ox + Wp / 2, yb + 18, pos ? cB : cA, 'center', 12);
+  for (let i = 1; i <= 5; i++) { const X = ox + Wp * i / 6; if (pos) arrow(x, X, top + 14, X, top + Math.min(40, Hp - 8), mu); else arrow(x, X, yb - 14, X, yb - Math.min(40, Hp - 8), mu); }
+  x.strokeStyle = ink; x.lineWidth = 2.2; x.beginPath(); r.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke();
+  const k = Math.min(r.pts.length - 1, Math.round((st.u % 1) * (r.pts.length - 1))), q = r.pts[k]; dot(x, px(q[0]), py(q[1]), 7, r.t.q > 0 ? cA : cB, 1);
+  label(x, `${r.t.nm}: t = ${fmtS((st.u % 1) * r.tEnd)} s`, X0, 16, mu, 'left', 10);
+  if (r.ymax) { dot(x, px(r.ymax.x), py(r.ymax.y), 4, cm); label(x, 'punto más alto', px(r.ymax.x), py(r.ymax.y) - 8, cm, 'center', 10); }
+  if (r.hit) { const e = r.pts[r.pts.length - 1]; label(x, '✕ choca', px(e[0]), py(e[1]) + (r.hit === 'sup' ? 18 : -10), '#d1342f', 'center', 11); }
+}
+function drawMg() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 300), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const S = 280, sc = (S - 60) / (2 * r.R), ox = w / 2 - r.cx * sc, oy = 150 + r.cy * sc, px = X => ox + X * sc, py = Y => oy - Y * sc;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) symb(x, 25 + (w - 50) * i / 8, 30 + 240 * j / 6, 6, cm, r.bz > 0);
+  x.setLineDash([5, 4]); x.strokeStyle = mu; x.lineWidth = 1.2; x.beginPath(); x.arc(px(r.cx), py(r.cy), r.R * sc, 0, 7); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = ink; x.lineWidth = 2.6; x.beginPath(); const n = Math.round((st.u % 1) * 240); for (let i = 0; i <= Math.max(n, 1); i++) { const q = r.pts[i]; i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1])); } x.stroke();
+  const k = Math.max(0, Math.min(240, n)), q = r.pts[k], q2 = r.pts[Math.min(240, k + 1)] || q, ph = r.phi0 + r.sw * TAU * k / 240, vx = -r.sw * Math.sin(ph), vy = r.sw * Math.cos(ph);
+  dot(x, px(q[0]), py(q[1]), 8, r.t.q > 0 ? cA : cB, 1); const fx = r.cx - q[0], fy = r.cy - q[1], fn = Math.hypot(fx, fy) || 1;
+  arrow(x, px(q[0]), py(q[1]), px(q[0]) + vx * 46, py(q[1]) - vy * 46, ink); label(x, 'v', px(q[0]) + vx * 56, py(q[1]) - vy * 56, ink, 'center', 11);
+  arrow(x, px(q[0]), py(q[1]), px(q[0]) + fx / fn * 40, py(q[1]) - fy / fn * 40, '#d1342f'); label(x, 'F', px(q[0]) + fx / fn * 52, py(q[1]) - fy / fn * 52, '#d1342f', 'center', 11);
+  label(x, `R = ${fmtS(r.R)} m · T = ${fmtS(r.T)} s`, 8, 14, mu, 'left', 10);
+}
+function drawCr() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 260), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const xs = r.pts.map(q => q[0]), ys = r.pts.map(q => q[1]), xmaxW = Math.max(r.L, ...xs), ymaxW = Math.max(Math.abs(Math.min(...ys)), Math.abs(Math.max(...ys)), r.L * 0.1) * 1.2, sc = Math.min((w - 80) / (xmaxW * 1.1), 100 / ymaxW), ox = 40, oy = 130, px = X => ox + X * sc, py = Y => oy - Y * sc;
+  x.fillStyle = cm; x.globalAlpha = 0.08; x.fillRect(px(0), 20, r.L * sc, 220); x.globalAlpha = 1;
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 5; j++) symb(x, px(0) + 12 + (r.L * sc - 24) * i / 6, 36 + 190 * j / 4, 5, cm, r.bz > 0);
+  const eUp = r.sg < 0; for (let i = 1; i < 4; i++) { const X = px(0) + r.L * sc * i / 4; arrow(x, X, eUp ? 62 : 40, X, eUp ? 40 : 62, cA); }
+  label(x, 'E', px(0) + r.L * sc * 0.75 + 12, 52, cA, 'left', 11); label(x, `B ${r.bz > 0 ? '⊙' : '⊗'}`, px(0) + 6, 250, cm, 'left', 11);
+  lineD(x, ox, oy, px(r.L), oy, mu, 1); x.setLineDash([5, 4]);
+  x.setLineDash([]); x.strokeStyle = ink; x.lineWidth = 2.4; x.beginPath(); const n = Math.round((st.u % 1) * (r.pts.length - 1)); for (let i = 0; i <= Math.max(n, 1); i++) { const q = r.pts[i]; i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1])); } x.stroke();
+  const q = r.pts[Math.max(0, n)]; dot(x, px(q[0]), py(q[1]), 7, r.t.q > 0 ? cA : cB, 1);
+  label(x, `v = E/B = ${Number.isFinite(r.vsel) ? fmtS(r.vsel) : '—'} m/s`, 8, 14, mu, 'left', 10);
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ el: drawEl, mg: drawMg, cr: drawCr })[st.sc](); }
+function redraw() { drawScene(); const c1 = $('c1'); c1.parentElement.hidden = true; }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; if (fd.id === 'part' && e.target.value !== 'x') { const t = PART[e.target.value]; p.q = t[1]; p.m = t[2]; } buildFields(); st.u = 0; update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = HINT[st.sc];
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  if (!st.playing || !R || R.err) { lastT = 0; return; }
+  st.u += dt / 4; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (4 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (4 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; st.playing = false; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; const o = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; if (o.part !== 'x') { const t = PART[o.part]; o.q = t[1]; o.m = t[2]; } st.par[st.sc] = o; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
