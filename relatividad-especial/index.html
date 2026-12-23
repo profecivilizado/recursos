@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Relatividad especial</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Relatividad</div>
+    <h1>Relatividad especial <span class="eq">γ = 1/√(1 − v²/c²)</span></h1>
+    <p>Compara Galileo con Lorentz y calcula la dilatación del tiempo, la contracción de la longitud, la composición de velocidades y la masa y energía relativistas. Todas las magnitudes con c = 3·10⁸ m/s, como en el libro.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="cwrap"><canvas id="c0" aria-label="Dibujo de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (n === Infinity || n === -Infinity) return '∞';
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(6)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function txt(x, t, px, py, col, align = 'left', sz = 12) { x.font = mono(sz, 700); x.textAlign = align; x.fillStyle = col; x.fillText(t, px, py); }
+function line(x, x1, y1, x2, y2, col, lw = 2, dash) { x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]); }
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  line(x, x1, y1, x2, y2, col, lw, dash); x.fillStyle = col;
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plotN(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 50, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin ?? 0, x0 = o.xmin ?? 0, px = v => L + (v - x0) / (o.xmax - x0) * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv - 1e-9) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sv * 1e-6 ? 0 : v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax - x0); x.textAlign = 'center'; for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); }
+  if (y0 < 0 && o.ymax > 0) line(x, L, py(0), Rr, py(0), mu, 1);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  x.save(); x.beginPath(); x.rect(L, T - 4, Rr - L, B - T + 8); x.clip();
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 2.6; x.setLineDash(s.dash || []); x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); x.setLineDash([]); });
+  (o.vl || []).forEach(l => { line(x, px(l.x), T, px(l.x), B, tok(l.c), 1.4, [5, 4]); });
+  x.restore();
+  (o.vl || []).forEach(l => { if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  (o.mk || []).forEach(m => { if (m.x < x0 || m.x > o.xmax || m.y < y0 || m.y > o.ymax) return; x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); });
+}
+
+/* =====================================================================
+   FÍSICA (c = 3·10⁸ m/s, e = 1,6·10⁻¹⁹ C, como en el libro)
+   ===================================================================== */
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const C = 3e8, QE = 1.6e-19, M_E = 9.1e-31, M_P = 1.672e-27;
+const toB = (v, u) => u === 'c' ? v : u === 'ms' ? v / C : v / (C * 3.6);
+const fromB = (b, u) => u === 'c' ? b : u === 'ms' ? b * C : b * C * 3.6;
+const UV = { c: 'c', ms: 'm/s', kmh: 'km/h' };
+const gam = b => 1 / Math.sqrt(1 - b * b);
+const gm1 = b => { const s = Math.sqrt(1 - b * b); return b * b / (s * (1 + s)); }; // γ − 1 sin pérdida de cifras
+const bFromG = g => Math.sqrt(Math.max(0, 1 - 1 / (g * g)));
+const VSEL = SEL('vu', 'Unidad de la velocidad', [['c', 'fracción de c (β = v/c)'], ['ms', 'm/s'], ['kmh', 'km/h']]);
+const ULX = { ms: { x: 'm', t: 's', c: C }, kmh: { x: 'km', t: 'h', c: C * 3.6 }, al: { x: 'años luz', t: 'años', c: 1 } };
+const bErr = 'La velocidad debe ser menor que la de la luz (|v| < c).';
+
+/* ---------- Transformación de Lorentz de un suceso ---------- */
+function lorentz(p) {
+  const b = toB(p.v, p.vu); if (!(Math.abs(b) < 1)) return { err: bErr };
+  const u = ULX[p.ul], c = u.c, g = gam(b);
+  const xp = g * (p.x - b * c * p.t), tp = g * (p.t - b * p.x / c), xg = p.x - b * c * p.t;
+  return { ...p, b, g, c, u, xp, tp, xg, tg: p.t, s2: (c * p.t) ** 2 - p.x ** 2, s2p: (c * tp) ** 2 - xp ** 2 };
+}
+/* ---------- Dilatación del tiempo y contracción de la longitud ---------- */
+function dilat(p) {
+  let g, b;
+  if (p.given === 'v') { b = toB(p.v, p.vu); if (!(b >= 0 && b < 1)) return { err: bErr }; g = gam(b); }
+  else if (p.given === 'tt') { if (!(p.g >= 1)) return { err: 'El cociente t/t₀ (o L₀/L) debe ser mayor o igual que 1.' }; g = p.g; b = bFromG(g); }
+  else { if (!(p.pc >= 0 && p.pc < 100)) return { err: 'La contracción debe estar entre 0 % y 100 %.' }; g = 1 / (1 - p.pc / 100); b = bFromG(g); }
+  const t0 = p.tin === 'prop' ? p.t : p.t / g, t = p.tin === 'prop' ? p.t * g : p.t;
+  return { ...p, b, g, gm1: p.given === 'v' ? gm1(b) : g - 1, t0, t, L: p.L0 / g, pcc: (1 - 1 / g) * 100 };
+}
+/* ---------- Composición de velocidades ---------- */
+function veloc(p) {
+  const v = toB(p.v, p.vu), k = toB(p.dir === 'a' ? p.u : p.up, p.vu);
+  if (!(Math.abs(v) < 1 && Math.abs(k) < 1)) return { err: bErr };
+  if (p.dir === 'a') return { ...p, vb: v, ub: k, res: (k - v) / (1 - k * v), gal: k - v };
+  return { ...p, vb: v, ub: k, res: (k + v) / (1 + k * v), gal: k + v };
+}
+/* ---------- Masa, energía y cantidad de movimiento ---------- */
+function masa(p) {
+  const m0 = p.part === 'e' ? M_E : p.part === 'p' ? M_P : p.m0; if (!(m0 > 0)) return { err: 'La masa en reposo debe ser positiva.' };
+  const E0 = m0 * C * C; let g, b;
+  if (p.given === 'v') { b = toB(p.v, p.vu); if (!(b >= 0 && b < 1)) return { err: bErr }; g = gam(b); }
+  else if (p.given === 'mr') { if (!(p.mr >= 1)) return { err: 'La masa relativista no puede ser menor que la masa en reposo (m/m₀ ≥ 1).' }; g = p.mr; b = bFromG(g); }
+  else { if (!(p.Ec >= 0)) return { err: 'La energía cinética no puede ser negativa.' }; g = 1 + p.Ec * 1e6 * QE / E0; b = bFromG(g); }
+  const Ec = p.given === 'v' ? gm1(b) * E0 : (g - 1) * E0;
+  return { ...p, m0, E0, b, g, m: g * m0, E: g * E0, Ec, Ecl: 0.5 * m0 * (b * C) ** 2, pp: g * m0 * b * C };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = {
+  lorentz: { v: 0.8, vu: 'c', ul: 'al', x: 4, t: 5 },
+  dilat: { given: 'v', v: 0.75, vu: 'c', g: 2, pc: 50, t: 9, ut: 'a', tin: 'obs', L0: 1, ul: 'm' },
+  veloc: { dir: 'a', u: -0.85, up: 0.4, v: 0.75, vu: 'c' },
+  masa: { part: 'e', m0: 1e-26, given: 'v', v: 0.8, vu: 'c', mr: 2, Ec: 1 }
+};
+const OPT_T = [['s', 's'], ['h', 'horas'], ['a', 'años']], OPT_L = [['m', 'm'], ['km', 'km'], ['al', 'años luz']];
+const MD = {
+  lorentz: {
+    name: 'Transformación de Lorentz (suceso)',
+    fields: [F('v', 'Velocidad de S′ respecto a S <span class="nt">v</span>', '', -1e12, 1e12), VSEL, SEL('ul', 'Unidades del suceso', [['al', 'años luz y años'], ['ms', 'm y s'], ['kmh', 'km y h']]), F('x', 'Posición del suceso en S <span class="nt">x</span>', '', -1e15, 1e15), F('t', 'Instante del suceso en S <span class="nt">t</span>', '', -1e15, 1e15)],
+    ex: [
+      ['Ej. 1 (v ≪ c): v = 60 km/h; el helicóptero en x = 50 km a t = 0,5 h → x′ = 20 km', { v: 60, vu: 'kmh', ul: 'kmh', x: 50, t: 0.5 }],
+      ['v = 0,8 c: el suceso x = 4 años luz, t = 5 años ocurre en el origen de S′ (x′ = 0, t′ = 3 años: tiempo propio)', { v: 0.8, vu: 'c', ul: 'al', x: 4, t: 5 }],
+      ['Simultaneidad: dos relojes sincronizados a 2 años luz de distancia, a t = 0, no lo están para S′ (v = 0,6 c)', { v: 0.6, vu: 'c', ul: 'al', x: 2, t: 0 }],
+      ['Un pulso de luz (x = ct) mide lo mismo en S y en S′: x′ = ct′ para cualquier v', { v: 0.9, vu: 'c', ul: 'al', x: 3, t: 3 }]
+    ]
+  },
+  dilat: {
+    name: 'Dilatación del tiempo y contracción de la longitud',
+    fields: [
+      SEL('given', 'Dato de partida', [['v', 'Conozco la velocidad'], ['tt', 'Conozco el cociente t/t₀ (o L₀/L)'], ['pc', 'Conozco el % que se contrae la longitud']]),
+      F('v', 'Velocidad <span class="nt">v</span>', '', 0, 1e12, p => p.given === 'v'), SEL('vu', 'Unidad de la velocidad', [['c', 'fracción de c (β = v/c)'], ['ms', 'm/s'], ['kmh', 'km/h']], p => p.given === 'v'),
+      F('g', 'Cociente <span class="nt">γ = t/t₀ = L₀/L</span>', '', 1, 1e9, p => p.given === 'tt'), F('pc', 'Contracción de la longitud', '%', 0, 99.999999, p => p.given === 'pc'),
+      SEL('tin', 'El tiempo que escribo es…', [['obs', 'el que mide el observador en reposo (t)'], ['prop', 'el tiempo propio, del reloj que viaja (t₀)']]), F('t', 'Intervalo de tiempo', '', 0, 1e15), SEL('ut', 'Unidad de tiempo', OPT_T),
+      F('L0', 'Longitud propia <span class="nt">L₀</span>', '', 0, 1e15), SEL('ul', 'Unidad de longitud', OPT_L)
+    ],
+    ex: [
+      ['Ej. 4: la nave va a 0,999 c y tarda 9 años de la Tierra → 0,4 años para la tripulación', { given: 'v', v: 0.999, vu: 'c', tin: 'obs', t: 9, ut: 'a', L0: 1, ul: 'm' }],
+      ['Ej. 5: varilla de 1 m que se mueve a 0,75 c → L = 0,66 m', { given: 'v', v: 0.75, vu: 'c', tin: 'obs', t: 1, ut: 's', L0: 1, ul: 'm' }],
+      ['P1: nave a 0,2 c; B calcula 3,96 s para la tarea → la persona mide 3,88 s', { given: 'v', v: 0.2, vu: 'c', tin: 'obs', t: 3.96, ut: 's', L0: 1, ul: 'm' }],
+      ['P2: científica con 2 años propios y 15 años en la Tierra → v = 0,99 c', { given: 'tt', g: 7.5, tin: 'prop', t: 2, ut: 'a', L0: 1, ul: 'm' }],
+      ['P3: nave a 10⁸ m/s; para el astronauta pasan 1,5 h → en la Tierra 1 h 35 min', { given: 'v', v: 1e8, vu: 'ms', tin: 'prop', t: 1.5, ut: 'h', L0: 1, ul: 'm' }],
+      ['P4: gemelos: 6 años en la nave y 18 en la Tierra → v = 2,8·10⁸ m/s', { given: 'tt', g: 3, tin: 'prop', t: 6, ut: 'a', L0: 1, ul: 'm' }],
+      ['P5: tiempo en la cápsula la mitad que en la Tierra → v = 2,6·10⁸ m/s', { given: 'tt', g: 2, tin: 'prop', t: 1, ut: 'h', L0: 1, ul: 'm' }],
+      ['P6: avión a 250 m/s: la dilatación es de unas 3·10⁻¹³ (no hace falta ajustar relojes)', { given: 'v', v: 250, vu: 'ms', tin: 'prop', t: 1, ut: 'h', L0: 1, ul: 'm' }],
+      ['P7: partículas con vida media de 2·10⁻⁸ s en el laboratorio y 0,75·10⁻⁸ s en reposo → 2,78·10⁸ m/s', { given: 'tt', g: 2.66666667, tin: 'obs', t: 2e-8, ut: 's', L0: 1, ul: 'm' }],
+      ['P8: nave de 50 m a 2,4·10⁸ m/s → 30 m', { given: 'v', v: 2.4e8, vu: 'ms', tin: 'obs', t: 1, ut: 's', L0: 50, ul: 'm' }],
+      ['P9: varilla reducida a la tercera parte → v = 0,94 c', { given: 'tt', g: 3, tin: 'obs', t: 1, ut: 's', L0: 1, ul: 'm' }],
+      ['P10: nave a 0,312 c → se contrae un 5 %', { given: 'v', v: 0.312, vu: 'c', tin: 'obs', t: 1, ut: 's', L0: 1, ul: 'm' }],
+      ['P11: mundo hipotético con c = 20 m/s y v = 15 m/s (β = 0,75; la velocidad en m/s de abajo es la de nuestro mundo) → se contrae un 34 %', { given: 'v', v: 0.75, vu: 'c', tin: 'obs', t: 1, ut: 's', L0: 1, ul: 'm' }],
+      ['P12: cohete cuya longitud se contrae un 50 % → v = 2,6·10⁸ m/s', { given: 'pc', pc: 50, tin: 'obs', t: 1, ut: 's', L0: 1, ul: 'm' }],
+      ['P13: regla de 1 m que mide 0,98 m → v = 60 000 km/s', { given: 'pc', pc: 2, tin: 'obs', t: 1, ut: 's', L0: 1, ul: 'm' }],
+      ['P15: partícula a 0,5 c; diámetro de la Tierra 1,3·10⁷ m → 1,13·10⁷ m', { given: 'v', v: 0.5, vu: 'c', tin: 'obs', t: 1, ut: 's', L0: 1.3e7, ul: 'm' }]
+    ]
+  },
+  veloc: {
+    name: 'Composición (transformación) de velocidades',
+    fields: [
+      SEL('dir', '¿Qué quiero calcular?', [['a', 'u′ (velocidad en S′) conociendo u (en S)'], ['b', 'u (velocidad en S) conociendo u′ (en S′)']]),
+      F('u', 'Velocidad del cuerpo en S <span class="nt">u</span>', '', -1e12, 1e12, p => p.dir === 'a'), F('up', 'Velocidad del cuerpo en S′ <span class="nt">u′</span>', '', -1e12, 1e12, p => p.dir === 'b'),
+      F('v', 'Velocidad de S′ respecto a S <span class="nt">v</span>', '', -1e12, 1e12), VSEL
+    ],
+    ex: [
+      ['Ej. 3: nave A a 0,75 c y nave B a −0,85 c → velocidad de B respecto de A: −0,977 c', { dir: 'a', u: -0.85, v: 0.75, vu: 'c' }],
+      ['Ej. 1 (v ≪ c): helicóptero a 100 km/h y tren a 60 km/h → 40 km/h', { dir: 'a', u: 100, v: 60, vu: 'kmh' }],
+      ['Ej. 2: tren a 15 m/s y pasajero que camina a 0,40 m/s en el vagón → 15,4 m/s', { dir: 'b', up: 0.4, v: 15, vu: 'ms' }],
+      ['P17: nave a 0,15 c adelantada por otra a 0,2 c → 0,05 c', { dir: 'a', u: 0.2, v: 0.15, vu: 'c' }],
+      ['P16: cohete a 0,5 c lanza un pulso de luz (u′ ≈ c) hacia delante → u = c para la Tierra', { dir: 'b', up: 0.999999999, v: 0.5, vu: 'c' }],
+      ['P6: coche a 120 km/h adelanta a camión a 80 km/h → 40 km/h', { dir: 'a', u: 120, v: 80, vu: 'kmh' }]
+    ]
+  },
+  masa: {
+    name: 'Masa, energía y cantidad de movimiento',
+    fields: [
+      SEL('part', 'Partícula', [['e', 'Electrón (m₀ = 9,1·10⁻³¹ kg)'], ['p', 'Protón (m₀ = 1,672·10⁻²⁷ kg)'], ['x', 'Otra partícula']]), F('m0', 'Masa en reposo <span class="nt">m₀</span>', 'kg', 1e-40, 1e30, p => p.part === 'x'),
+      SEL('given', 'Dato de partida', [['v', 'Conozco la velocidad'], ['mr', 'Conozco m/m₀ (= E/E₀)'], ['Ec', 'Conozco la energía cinética']]),
+      F('v', 'Velocidad <span class="nt">v</span>', '', 0, 1e12, p => p.given === 'v'), SEL('vu', 'Unidad de la velocidad', [['c', 'fracción de c (β = v/c)'], ['ms', 'm/s'], ['kmh', 'km/h']], p => p.given === 'v'),
+      F('mr', 'Cociente <span class="nt">m/m₀</span>', '', 1, 1e9, p => p.given === 'mr'), F('Ec', 'Energía cinética (= potencial acelerador en MV si q = e)', 'MeV', 0, 1e12, p => p.given === 'Ec')
+    ],
+    ex: [
+      ['P18: electrón a 0,80 c → m = 1,5·10⁻³⁰ kg', { part: 'e', given: 'v', v: 0.8, vu: 'c' }],
+      ['P19: electrón a 0,80 c: Ec relativista 5,46·10⁻¹⁴ J frente a 2,62·10⁻¹⁴ J clásica', { part: 'e', given: 'v', v: 0.8, vu: 'c' }],
+      ['P20: electrón a 2,0·10⁸ m/s → m = 1,22·10⁻³⁰ kg, E = 1,1·10⁻¹³ J', { part: 'e', given: 'v', v: 2e8, vu: 'ms' }],
+      ['P21: masa doble → v = 0,87 c', { part: 'e', given: 'mr', mr: 2 }],
+      ['P22: electrón a 1,00·10⁸ m/s → m = 9,65·10⁻³¹ kg, E = 8,69·10⁻¹⁴ J', { part: 'e', given: 'v', v: 1e8, vu: 'ms' }],
+      ['P23: masa cinco veces la de reposo → v = 2,94·10⁸ m/s', { part: 'e', given: 'mr', mr: 5 }],
+      ['P24: energía en reposo del protón → 1,50·10⁻¹⁰ J', { part: 'p', given: 'v', v: 0, vu: 'c' }],
+      ['P25: electrón acelerado por 1,5 MV (Ec = 1,5 MeV) → v = 0,97 c, m = 3,6·10⁻³⁰ kg', { part: 'e', given: 'Ec', Ec: 1.5 }],
+      ['P26: electrón de 0 a 0,9 c → energía suministrada 0,662 MeV', { part: 'e', given: 'v', v: 0.9, vu: 'c' }],
+      ['P27: electrón a 0,85 c → E = 0,97 MeV, Ec = 0,46 MeV', { part: 'e', given: 'v', v: 0.85, vu: 'c' }],
+      ['P28: protón con energía total triple de la de reposo → v = 2,8·10⁸ m/s', { part: 'p', given: 'mr', mr: 3 }],
+      ['P29: masa cuatro veces la de reposo → v = 2,9·10⁸ m/s', { part: 'e', given: 'mr', mr: 4 }],
+      ['P30: electrón acelerado desde el reposo con 0,30 MV → m/m₀ = 1,58', { part: 'e', given: 'Ec', Ec: 0.3 }],
+      ['P31: electrón a 2,10·10⁸ m/s → m = 1,27·10⁻³⁰ kg, E = 1,15·10⁻¹³ J, ΔV = 1,25·10⁵ V', { part: 'e', given: 'v', v: 2.1e8, vu: 'ms' }],
+      ['P32: electrón a 0,8 c → m = 1,5·10⁻³⁰ kg y E = 1,36·10⁻¹³ J (0,85 MeV; el libro escribe 8,5 MeV)', { part: 'e', given: 'v', v: 0.8, vu: 'c' }]
+    ]
+  }
+};
+const st = { sc: 'lorentz', par: {} };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
+let R = null;
+const par = () => st.par[st.sc];
+const SOLVERS = { lorentz, dilat, veloc, masa };
+function solve() { R = SOLVERS[st.sc](par()); return R; }
+const HINT = {
+  lorentz: 'En el diagrama de Minkowski los ejes de S′ (en azul) se inclinan hacia la luz: eso es la relatividad de la simultaneidad. La luz (línea discontinua) queda a 45° en los dos sistemas.',
+  dilat: 'Con v < 0,1 c, γ ≈ 1 y la mecánica clásica sirve. Los efectos crecen muy deprisa cerca de c: la curva de γ se dispara.',
+  veloc: 'La velocidad de la luz no se supera nunca: aunque Galileo dé más de c (rojo), la fórmula relativista (verde) se queda siempre por debajo.',
+  masa: 'La energía en reposo E₀ = m₀c² es la base; la energía cinética es lo que se suma. Cuando v ≪ c, Ec ≈ ½m₀v². La masa crece sin límite al acercarse a c.'
+};
+const hintTxt = () => HINT[st.sc];
+
+const J = x => fmtS(x), MeV = E => fmtS(E / QE / 1e6);
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'lorentz') {
+    const x = r.u.x, t = r.u.t;
+    o.rows.push(row('Factor γ', J(r.g), '', true), row('β = v/c', J(r.b)), row('x′ (Lorentz)', J(r.xp), x, true), row('t′ (Lorentz)', J(r.tp), t, true), row('x′ (Galileo)', J(r.xg), x), row('t′ (Galileo) = t', J(r.tg), t));
+    o.rows2.push(row('(ct)² − x² en S', J(r.s2), x + '²'), row('(ct′)² − x′² en S′', J(r.s2p), x + '²'));
+    o.status = Math.abs(r.b) < 0.1 ? 'v < 0,1 c: γ ≈ 1 y la transformación de Galileo es una buena aproximación.' : 'v > 0,1 c: hay que usar la transformación de Lorentz (Galileo falla).'; o.cls = Math.abs(r.b) < 0.1 ? 'ok' : '';
+    o.means.push('<p><b>Lorentz.</b> x′ = γ(x − vt), t′ = γ(t − vx/c²), con γ = 1/√(1 − v²/c²).</p>', '<p><b>Galileo</b> (sólo si v ≪ c): x′ = x − vt, t′ = t.</p>', '<p>El intervalo (ct)² − x² vale lo mismo en los dos sistemas: es un <b>invariante</b>.</p>');
+  } else if (st.sc === 'dilat') {
+    const tu = { s: 's', h: 'h', a: 'años' }[r.ut], lu = { m: 'm', km: 'km', al: 'años luz' }[r.ul];
+    o.rows.push(row('Factor γ', J(r.g), '', true), row('β = v/c', J(r.b)), row('Velocidad v', J(r.b * C), 'm/s'), row('Tiempo propio t₀ (reloj que viaja)', J(r.t0), tu, true), row('Tiempo del observador t = γ·t₀', J(r.t), tu, true), row('Longitud propia L₀', J(r.L0), lu), row('Longitud medida L = L₀/γ', J(r.L), lu, true), row('La longitud se contrae un', J(r.pcc), '%'));
+    if (r.gm1 < 1e-3) o.rows2.push(row('γ − 1', J(r.gm1)), row('Aumento relativo del tiempo', J(r.gm1 * 100), '%'));
+    o.rows2.push(row('Diferencia t − t₀', J(r.t - r.t0), tu));
+    o.status = r.b < 0.1 ? 'v < 0,1 c: los efectos son pequeños (γ ≈ 1).' : r.b > 0.9 ? 'Cerca de c: el tiempo se dilata y la longitud se contrae de forma muy notable.' : ''; o.cls = r.b < 0.1 ? 'ok' : '';
+    o.means.push('<p><b>Dilatación del tiempo:</b> t = γ·t₀, donde t₀ es el tiempo propio (medido por quien viaja con el reloj).</p>', '<p><b>Contracción de la longitud:</b> L = L₀/γ, donde L₀ es la longitud propia (medida en el sistema en el que el objeto está en reposo).</p>', '<p>Si conoces γ: β = √(1 − 1/γ²).</p>');
+  } else if (st.sc === 'veloc') {
+    const u = p.vu, show = b => J(fromB(b, u)), uu = u === 'c' ? '' : UV[u], cu = u === 'c' ? 'c' : UV[u];
+    const lab = p.dir === 'a' ? 'u′' : 'u', rel = r.res, gal = r.gal;
+    o.rows.push(row(`${lab} relativista`, show(rel), cu, true), row(`${lab} con Galileo`, show(gal), cu), row('Diferencia', J(Math.abs(rel - gal) / Math.max(Math.abs(rel), 1e-300) * 100), '%'));
+    if (u !== 'c') o.rows2.push(row(`${lab} relativista`, J(rel), 'c'), row(`${lab} con Galileo`, J(gal), 'c'));
+    if (Math.abs(gal) > 1) { o.status = `Galileo da |${lab}| > c, imposible: la fórmula relativista corrige el resultado.`; o.cls = 'warn'; }
+    else if (Math.abs(r.vb) < 0.01 && Math.abs(r.ub) < 0.01) { o.status = 'Velocidades ≪ c: relativista y Galileo coinciden.'; o.cls = 'ok'; }
+    o.means.push(p.dir === 'a' ? '<p><b>Relativista:</b> u′ = (u − v) / (1 − u·v/c²).   <b>Galileo:</b> u′ = u − v.</p>' : '<p><b>Relativista:</b> u = (u′ + v) / (1 + u′·v/c²).   <b>Galileo:</b> u = u′ + v.</p>', '<p>Si u = c, el resultado es c para cualquier v: la luz va a c en todos los sistemas inerciales.</p>');
+  } else {
+    o.rows.push(row('Factor γ = m/m₀', J(r.g), '', true), row('β = v/c', J(r.b)), row('Velocidad v', J(r.b * C), 'm/s'), row('Masa relativista m', J(r.m), 'kg', true), row('Energía total E = mc²', J(r.E), 'J', true), row('Ec relativista (E − E₀)', J(r.Ec), 'J', true));
+    o.rows2.push(row('Energía en reposo E₀ = m₀c²', J(r.E0), 'J'), row('E₀ en MeV', MeV(r.E0), 'MeV'), row('E total en MeV', MeV(r.E), 'MeV'), row('Ec relativista en MeV', MeV(r.Ec), 'MeV'), row('Ec clásica ½m₀v²', J(r.Ecl), 'J'), row('Cantidad de movimiento p = γm₀v', J(r.pp), 'kg·m/s'), row('Potencial acelerador (q = e) ΔV = Ec/e', fmtS(r.Ec / QE), 'V'));
+    o.status = r.b < 0.1 ? 'v < 0,1 c: Ec ≈ ½m₀v² (la mecánica clásica sirve).' : ''; o.cls = r.b < 0.1 ? 'ok' : '';
+    o.means.push('<p><b>Masa relativista:</b> m = γ·m₀.  <b>Energía total:</b> E = mc².  <b>En reposo:</b> E₀ = m₀c².</p>', '<p><b>Energía cinética:</b> Ec = (m − m₀)c² = (γ − 1)m₀c². Para v ≪ c se reduce a ½m₀v².</p>', '<p>1 MeV = 1,6·10⁻¹³ J. Un electrón acelerado desde el reposo con ΔV tiene Ec = e·ΔV.</p>');
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJOS
+   ===================================================================== */
+function drawLorentz(c) {
+  const { x, w, h } = prep(c, w => Math.min(380, Math.max(300, w * 0.7))), ink = tok('--ink'), mu = tok('--muted'), A = tok('--A'), B = tok('--B'), vel = tok('--vel'), meet = tok('--meet');
+  const r = R, X = r.x, CT = r.c * r.t, b = r.b;
+  const S = Math.max(Math.abs(X), Math.abs(CT), 1e-300) * 1.35, cx = w / 2, cy = h / 2, k = Math.min(w, h) / 2 - 22 > 40 ? (Math.min(w, h) / 2 - 22) / S : 1;
+  const P = (xx, cc) => [cx + xx * k, cy - cc * k], E = S;
+  x.fillStyle = tok('--ground'); x.fillRect(0, 0, w, h);
+  // conos de luz
+  [[-1, -1, 1, 1], [-1, 1, 1, -1]].forEach(q => { const a = P(q[0] * E, q[1] * E), c2 = P(q[2] * E, q[3] * E); line(x, a[0], a[1], c2[0], c2[1], mu, 1, [4, 4]); });
+  // ejes S
+  const ax = P(-E, 0), bx = P(E, 0), ay = P(0, -E), by = P(0, E);
+  arrow(x, ax[0], ax[1], bx[0], bx[1], ink, 1.8); arrow(x, ay[0], ay[1], by[0], by[1], ink, 1.8);
+  label(x, 'x', bx[0] - 4, bx[1] - 8, ink, 'right', 12); label(x, 'ct', by[0] + 8, by[1] + 12, ink, 'left', 12);
+  // ejes S′
+  const e1 = P(-b * E, -E), e2 = P(b * E, E), f1 = P(-E, -b * E), f2 = P(E, b * E);
+  arrow(x, e1[0], e1[1], e2[0], e2[1], B, 2.2); arrow(x, f1[0], f1[1], f2[0], f2[1], B, 2.2);
+  label(x, 'ct′', e2[0] - 8, e2[1] + 14, B, 'right', 12); label(x, 'x′', f2[0] - 4, f2[1] - 10, B, 'right', 12);
+  // suceso y paralelas a los ejes primados
+  const d = 1 - b * b, lam = (b * X - CT) / d, mu2 = (b * CT - X) / d;
+  const Q1 = P(X + lam * b, CT + lam), Q2 = P(X + mu2, CT + mu2 * b), P0 = P(X, CT);
+  line(x, P0[0], P0[1], Q1[0], Q1[1], B, 1.2, [5, 4]); line(x, P0[0], P0[1], Q2[0], Q2[1], B, 1.2, [5, 4]);
+  line(x, P0[0], P0[1], P(X, 0)[0], P(X, 0)[1], A, 1.2, [3, 4]); line(x, P0[0], P0[1], P(0, CT)[0], P(0, CT)[1], A, 1.2, [3, 4]);
+  x.fillStyle = vel; x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(P0[0], P0[1], 6, 0, 7); x.fill(); x.stroke();
+  label(x, `suceso (x = ${fmtS(X)}; ct = ${fmtS(CT)})`.replace(/;/g, ','), clamp(P0[0] + 10, 10, w - 10), P0[1] - 10, vel, P0[0] > w * 0.55 ? 'right' : 'left', 11);
+  label(x, 'luz', P(E * 0.8, -E * 0.8)[0] + 6, P(E * 0.8, -E * 0.8)[1] + 4, mu, 'left', 10);
+  label(x, `S′ se mueve con β = ${fmtS(b)}`, 8, h - 8, meet, 'left', 11);
+}
+function barRow(x, w, y, v, vmax, col, t, lab) {
+  const L = 14, W = w - 28, bw = Math.max(2, v / vmax * W); x.fillStyle = col; x.fillRect(L, y, bw, 14);
+  label(x, lab, L, y - 4, tok('--muted'), 'left', 10); x.font = mono(11, 700);
+  if (L + bw + 12 + x.measureText(t).width > w - 6) txt(x, t, L + bw - 6, y + 11, '#fff', 'right', 11); else txt(x, t, L + bw + 6, y + 11, tok('--ink'), 'left', 11);
+}
+function drawDilat(c) {
+  const { x, w, h } = prep(c, () => 250), A = tok('--A'), B = tok('--B'), r = R, mu = tok('--muted');
+  x.fillStyle = tok('--ground'); x.fillRect(0, 0, w, h);
+  const tu = { s: 's', h: 'h', a: 'años' }[r.ut], lu = { m: 'm', km: 'km', al: 'años luz' }[r.ul], W = w - 28;
+  label(x, 'LONGITUD', 14, 18, mu, 'left', 11);
+  barRow(x, w, 40, r.L0, r.L0, B, `L₀ = ${fmtS(r.L0)} ${lu}`, 'propia (en el sistema del objeto)');
+  barRow(x, w, 78, r.L, r.L0, A, `L = ${fmtS(r.L)} ${lu}`, 'medida por el observador que ve pasar el objeto');
+  label(x, 'TIEMPO', 14, 130, mu, 'left', 11);
+  barRow(x, w, 152, r.t0, r.t, B, `t₀ = ${fmtS(r.t0)} ${tu}`, 'propio (reloj que viaja)');
+  barRow(x, w, 190, r.t, r.t, A, `t = ${fmtS(r.t)} ${tu}`, 'medido por el observador en reposo');
+  label(x, `γ = ${fmtS(r.g)}`, w - 10, 18, tok('--ink'), 'right', 13);
+}
+function drawVeloc(c) {
+  const { x, w, h } = prep(c, () => 210), ink = tok('--ink'), mu = tok('--muted'), A = tok('--A'), vel = tok('--vel'), B = tok('--B'), r = R;
+  x.fillStyle = tok('--ground'); x.fillRect(0, 0, w, h);
+  const L = 24, Rr = w - 24, M = 1.6, px = b => L + (clamp(b, -M, M) + M) / (2 * M) * (Rr - L), y0 = 112;
+  x.fillStyle = tok('--chip-warn'); x.fillRect(L, y0 - 28, px(-1) - L, 56); x.fillRect(px(1), y0 - 28, Rr - px(1), 56);
+  label(x, 'más rápido que la luz: imposible', L + 4, y0 + 46, A, 'left', 10); label(x, 'imposible', Rr - 4, y0 + 46, A, 'right', 10);
+  line(x, L, y0, Rr, y0, ink, 1.8);
+  [-1, -0.5, 0, 0.5, 1].forEach(t => { line(x, px(t), y0 - 6, px(t), y0 + 6, ink, 1.4); label(x, t === 0 ? '0' : (t < 0 ? '−' : '') + (Math.abs(t) === 1 ? 'c' : fmtS(Math.abs(t)) + ' c'), px(t), y0 + 22, mu, 'center', 10); });
+  const mk = (b, col, name, yy, hollow) => {
+    const X = px(b); x.lineWidth = 2.4; x.strokeStyle = col; x.fillStyle = hollow ? tok('--panel') : col; x.beginPath(); x.arc(X, y0, 7, 0, 7); x.fill(); x.stroke();
+    line(x, X, y0 - 8, X, yy + 4, col, 1.2, [3, 3]); label(x, name, clamp(X, 60, w - 60), yy, col, 'center', 11);
+  };
+  mk(r.vb, B, `v = ${fmtS(r.vb)} c (S′)`, 28); mk(r.ub, mu, `${r.dir === 'a' ? 'u' : 'u′'} = ${fmtS(r.ub)} c`, 46);
+  mk(r.gal, A, `Galileo ${fmtS(r.gal)} c`, 64, Math.abs(r.gal) > 1); mk(r.res, vel, `${r.dir === 'a' ? 'u′' : 'u'} relativista = ${fmtS(r.res)} c`, 82);
+}
+function drawMasa(c) {
+  const { x, w, h } = prep(c, () => 170), ink = tok('--ink'), mu = tok('--muted'), A = tok('--A'), B = tok('--B'), vel = tok('--vel'), r = R;
+  x.fillStyle = tok('--ground'); x.fillRect(0, 0, w, h);
+  const L = 14, W = w - 28, sc = W / r.E, e0 = r.E0 * sc, ec = r.Ec * sc;
+  label(x, 'ENERGÍA TOTAL E = γ · m₀c²', L, 20, mu, 'left', 11);
+  x.fillStyle = B; x.fillRect(L, 34, e0, 30); x.fillStyle = A; x.fillRect(L + e0, 34, Math.max(0, ec), 30);
+  if (e0 > 70) txt(x, 'E₀ = m₀c²', L + e0 / 2, 54, '#fff', 'center', 11);
+  if (ec > 40) txt(x, 'Ec', L + e0 + ec / 2, 54, '#fff', 'center', 11);
+  label(x, `E = ${MeV(r.E)} MeV`, w - 10, 82, ink, 'right', 12);
+  label(x, 'ENERGÍA CINÉTICA', L, 112, mu, 'left', 11);
+  const m = Math.max(r.Ec, r.Ecl) || 1, w1 = r.Ec / m * W, w2 = r.Ecl / m * W;
+  x.fillStyle = A; x.fillRect(L, 120, w1, 12); x.fillStyle = vel; x.fillRect(L, 138, w2, 12);
+  const put = (t, bw, yy) => { x.font = mono(11, 700); if (L + bw + 12 + x.measureText(t).width > w - 6) txt(x, t, L + bw - 6, yy, '#fff', 'right', 11); else txt(x, t, L + bw + 6, yy, ink, 'left', 11); };
+  put(`relativista ${MeV(r.Ec)} MeV`, w1, 131); put(`clásica ½m₀v² = ${MeV(r.Ecl)} MeV`, w2, 149);
+}
+function drawScene() {
+  const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; }
+  ({ lorentz: drawLorentz, dilat: drawDilat, veloc: drawVeloc, masa: drawMasa })[st.sc](c);
+}
+function plotGamma(c, r) {
+  const ym = clamp(Math.ceil(r.g * 1.25), 5, 40), pts = []; for (let i = 0; i <= 600; i++) { const b = Math.tanh(i / 600 * 5), g = gam(b); if (g <= ym * 1.05) pts.push([b, g]); }
+  plotN(c, { title: 'Factor γ = 1/√(1 − v²/c²) frente a v/c', xl: 'v/c', yl: 'γ', xmin: 0, xmax: 1, ymin: 1, ymax: ym, series: [{ c: '--B', pts }, { c: '--muted', pts: [[0, 1], [1, 1]], lw: 1.6, dash: [5, 4] }], vl: [{ x: 0.1, c: '--vel', t: '0,1 c' }], mk: [{ x: r.b, y: r.g, c: '--A' }] });
+}
+function plotVeloc(c, r) {
+  const v = r.vb, f = r.dir === 'a' ? u => (u - v) / (1 - u * v) : u => (u + v) / (1 + u * v), g = r.dir === 'a' ? u => u - v : u => u + v, pts = [], pg = [];
+  for (let i = 0; i <= 400; i++) { const u = -0.9995 + 1.999 * i / 400; pts.push([u, f(u)]); pg.push([u, g(u)]); }
+  plotN(c, { title: `Velocidad resultante frente a ${r.dir === 'a' ? 'u' : 'u′'} (con v = ${fmtS(v)} c)`, xl: `${r.dir === 'a' ? 'u' : 'u′'}/c`, yl: `${r.dir === 'a' ? 'u′' : 'u'}/c`, xmin: -1, xmax: 1, ymin: -2, ymax: 2, series: [{ c: '--A', pts: pg, lw: 2, dash: [6, 4] }, { c: '--vel', pts }], vl: [], mk: [{ x: r.ub, y: r.res, c: '--vel' }] });
+}
+function drawPlotMain() {
+  const c = $('c1'), r = R; if (!r || r.err || st.sc === 'lorentz') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  if (st.sc === 'veloc') plotVeloc(c, r); else plotGamma(c, r);
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = hintTxt();
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
