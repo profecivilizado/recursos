@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Ondas: el modelo ondulatorio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Ondas</div>
+    <h1>El modelo ondulatorio</h1>
+    <p>Una onda viajera transversal o longitudinal: cómo se mueven las partículas, qué dicen las gráficas, la relación v = f·λ y el desfase entre dos puntos. Además, una calculadora para el sonido, la luz y el eco.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (1 periodo = 3 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const TAU = 2 * Math.PI;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis, on) => ({ id, lab, sel: opts, vis, on });
+const UNI = { m: ['m', 1], cm: ['cm', 0.01], mm: ['mm', 0.001] };
+
+/* plot con eje x que admite valores negativos */
+function plotN(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 50, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin ?? 0, x0 = o.xmin ?? 0, px = v => L + (v - x0) / (o.xmax - x0) * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv - 1e-9) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sv * 1e-6 ? 0 : v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax - x0); x.textAlign = 'center'; for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); }
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.strokeStyle = mu; x.lineWidth = 1; if (y0 < 0) { x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); } if (x0 < 0) { x.beginPath(); x.moveTo(px(0), T); x.lineTo(px(0), B); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 2.6; x.setLineDash(s.dash || []); x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); x.setLineDash([]); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 60 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 60 ? 'right' : 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, cc]) => { x.fillStyle = tok(cc); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* ---------- Onda armónica viajera: y(x,t) = A·cos(kx − dir·ωt) ---------- */
+function onda(p) {
+  const sc = UNI[p.u][1], lam = p.lam * sc, A = p.A * sc; let f;
+  if (p.dat === 'f') f = p.fr; else if (p.dat === 'T') f = 1 / p.per; else f = p.vel / lam;
+  if (!(lam > 0 && A > 0 && f > 0 && isFinite(f))) return { err: 'Revisa los datos: amplitud, longitud de onda y frecuencia deben ser positivas.' };
+  const dir = p.dir === 'R' ? 1 : -1, w = TAU * f, k = TAU / lam, T = 1 / f, v = lam * f;
+  const ph = (xx, t) => k * xx - dir * w * t;
+  const y = (xx, t) => A * Math.cos(ph(xx, t)), vy = (xx, t) => dir * A * w * Math.sin(ph(xx, t));
+  const xp = p.xp * sc, xq = p.xq * sc, dx = Math.abs(xq - xp), dphi = TAU * dx / lam;
+  return { sc, lam, A, f, T, v, w, k, dir, y, vy, ph, xp, xq, dx, dphi, vmax: w * A, vmean: 4 * A * f, xmax: 3 * lam, inside: xp <= 3 * lam * (1 + 1e-9) && xq <= 3 * lam * (1 + 1e-9) };
+}
+/* ---------- Calculadora: sonido y luz ---------- */
+const MEDIOS = { s340: ['sonido en el aire', 340], s330: ['sonido en el aire', 330], agua: ['sonido en el agua', 1500], em: ['onda electromagnética en el vacío', 3e8] };
+const REG = [[1, 'ondas de radio (AM, FM, TV)'], [1e-3, 'microondas'], [7e-7, 'infrarrojo'], [4e-7, 'luz visible'], [1e-8, 'ultravioleta'], [1e-11, 'rayos X'], [0, 'rayos gamma']];
+function region(lam) { for (let i = 0; i < REG.length; i++) if (lam >= REG[i][0]) return i === 3 && lam >= 7e-7 ? REG[2][1] : REG[i][1]; return REG[6][1]; }
+function calc(p) {
+  const v = p.med === 'x' ? p.vc : MEDIOS[p.med][1]; let f;
+  if (p.dat === 'f') f = p.fr; else if (p.dat === 'T') f = 1 / p.per; else f = v / p.lam;
+  if (!(v > 0 && f > 0 && isFinite(f))) return { err: 'Revisa los datos: todos los valores deben ser positivos.' };
+  const lam = v / f, r = { v, f, lam, T: 1 / f };
+  if (p.ext === 'd') { r.N = p.d / lam; r.t = p.d / v; }
+  if (p.ext === 't') r.d = v * p.tt; if (p.ext === 'eco') { r.d = v * p.tt / 2; }
+  r.em = p.med === 'em'; return r;
+}
+function colorVis(lam) { // aproximación de color por longitud de onda (nm)
+  const l = lam * 1e9; let r = 0, g = 0, b = 0;
+  if (l < 440) { r = (440 - l) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; } else if (l < 510) { g = 1; b = (510 - l) / 20; } else if (l < 580) { r = (l - 510) / 70; g = 1; } else if (l < 645) { r = 1; g = (645 - l) / 65; } else r = 1;
+  return `rgb(${Math.round(255 * r)},${Math.round(255 * g)},${Math.round(255 * b)})`;
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = {
+  onda: { tipo: 'T', dir: 'R', u: 'cm', A: 2, lam: 40, dat: 'f', fr: 350, per: 0.01, vel: 140, xp: 10, xq: 30, gr: 'x' },
+  cal: { med: 's340', vc: 100, dat: 'f', fr: 450, lam: 0.756, per: 0.01, ext: 'd', d: 150, tt: 3 }
+};
+const MD = {
+  onda: {
+    name: 'Onda viajera: transversal y longitudinal',
+    fields: [SEL('tipo', 'Tipo de onda', [['T', 'Transversal (las partículas suben y bajan)'], ['L', 'Longitudinal (las partículas van y vienen)']]), SEL('dir', 'Sentido de propagación', [['R', 'Hacia la derecha'], ['L', 'Hacia la izquierda']]),
+      SEL('u', 'Unidad de longitud', [['m', 'metros'], ['cm', 'centímetros'], ['mm', 'milímetros']]),
+      F('A', 'Amplitud <span class="nt">A</span>', p => UNI[p.u][0], 1e-12), F('lam', 'Longitud de onda <span class="nt">λ</span>', p => UNI[p.u][0], 1e-12),
+      SEL('dat', 'Dato de la onda', [['f', 'Conozco la frecuencia f'], ['T', 'Conozco el periodo T'], ['v', 'Conozco la velocidad v']]),
+      F('fr', 'Frecuencia <span class="nt">f</span>', 'Hz', 1e-12, null, p => p.dat === 'f'), F('per', 'Periodo <span class="nt">T</span>', 's', 1e-12, null, p => p.dat === 'T'), F('vel', 'Velocidad de la onda <span class="nt">v</span>', 'm/s', 1e-12, null, p => p.dat === 'v'),
+      F('xp', 'Posición del punto <span class="nt">P</span> (rojo)', p => UNI[p.u][0], 0), F('xq', 'Posición del punto <span class="nt">Q</span> (azul)', p => UNI[p.u][0], 0),
+      SEL('gr', 'Gráfica', [['x', 'Desplazamiento frente a la posición (una «foto»)'], ['t', 'Desplazamiento frente al tiempo (de los puntos P y Q)']])],
+    ex: [
+      ['Ej. 13.4: A = 2,0 cm, λ = 0,40 m y f = 350 Hz → v = 140 m/s', { tipo: 'T', dir: 'R', u: 'cm', A: 2, lam: 40, dat: 'f', fr: 350, xp: 10, xq: 30, gr: 'x' }],
+      ['Ej. 13.3: crestas separadas 5,0 m que pasan cada 2,0 s → v = 2,5 m/s', { tipo: 'T', dir: 'R', u: 'm', A: 0.5, lam: 5, dat: 'T', per: 2, xp: 0, xq: 2.5, gr: 'x' }],
+      ['Fig. 13.7: λ = 10 cm y T = 3,0 ms → v = 33 m/s', { tipo: 'T', dir: 'R', u: 'cm', A: 1, lam: 10, dat: 'T', per: 0.003, xp: 7.5, xq: 12.5, gr: 'x' }],
+      ['Fig. 13.9 y 13.10: λ = 0,40 m, A = 4,0 cm y T = 3,33 ms → 300 Hz y 120 m/s', { tipo: 'T', dir: 'R', u: 'cm', A: 4, lam: 40, dat: 'T', per: 0.00333, xp: 10, xq: 20, gr: 't' }],
+      ['Ej. 13.5: λ = 1,5 m y v = 80 m/s → f ≈ 53 Hz', { tipo: 'T', dir: 'R', u: 'm', A: 0.004, lam: 1.5, dat: 'v', vel: 80, xp: 0.375, xq: 1.125, gr: 'x' }],
+      ['Fig. 13.14: onda longitudinal de λ = 4,0 cm (compresiones y rarefacciones)', { tipo: 'L', dir: 'R', u: 'cm', A: 0.4, lam: 4, dat: 'f', fr: 10, xp: 2, xq: 4, gr: 'x' }],
+      ['P16: sonido de λ = 0,40 m y v = 340 m/s → f = 850 Hz', { tipo: 'L', dir: 'R', u: 'cm', A: 0.01, lam: 40, dat: 'v', vel: 340, xp: 10, xq: 30, gr: 'x' }],
+      ['Fig. 13.17: dos puntos separados λ/4 → Δφ = π/2', { tipo: 'T', dir: 'R', u: 'cm', A: 4, lam: 4, dat: 'f', fr: 1, xp: 0, xq: 1, gr: 'x' }],
+      ['P13e: puntos a 0,5 m y 1,5 m con λ = 2,0 m → Δφ = π', { tipo: 'T', dir: 'R', u: 'm', A: 0.04, lam: 2, dat: 'f', fr: 0.5, xp: 0.5, xq: 1.5, gr: 'x' }],
+      ['Onda que viaja hacia la izquierda (Comprueba 2 y 3)', { tipo: 'T', dir: 'L', u: 'cm', A: 3, lam: 40, dat: 'f', fr: 1, xp: 15, xq: 35, gr: 'x' }]
+    ]
+  },
+  cal: {
+    name: 'Calculadora de ondas: sonido, luz y eco',
+    fields: [SEL('med', 'Onda y medio', [['s340', 'Sonido en el aire (v = 340 m/s)'], ['s330', 'Sonido en el aire (v = 330 m/s)'], ['agua', 'Sonido en el agua (v = 1500 m/s)'], ['em', 'Onda electromagnética (c = 3,00·10⁸ m/s)'], ['x', 'Otra onda (la velocidad la pones tú)']]),
+      F('vc', 'Velocidad de la onda <span class="nt">v</span>', 'm/s', 1e-12, null, p => p.med === 'x'),
+      SEL('dat', 'Dato de la onda', [['f', 'Conozco la frecuencia f'], ['lam', 'Conozco la longitud de onda λ'], ['T', 'Conozco el periodo T']]),
+      F('fr', 'Frecuencia <span class="nt">f</span> (admite 3e8)', 'Hz', 1e-30, null, p => p.dat === 'f'), F('lam', 'Longitud de onda <span class="nt">λ</span> (admite 6,56e-7)', 'm', 1e-30, null, p => p.dat === 'lam'), F('per', 'Periodo <span class="nt">T</span>', 's', 1e-30, null, p => p.dat === 'T'),
+      SEL('ext', 'Distancia y tiempo', [['no', 'Solo f, λ, T y v'], ['d', 'Conozco una distancia → número de ondas y tiempo'], ['t', 'Conozco el tiempo → distancia recorrida'], ['eco', 'Eco: tiempo de ida y vuelta → distancia al obstáculo']]),
+      F('d', 'Distancia', 'm', 0, null, p => p.ext === 'd'), F('tt', 'Tiempo', 's', 0, null, p => p.ext === 't' || p.ext === 'eco')],
+    ex: [
+      ['Ej. 13.1: sonido de 450 Hz y 150 m de distancia → 198 ondas', { med: 's340', dat: 'f', fr: 450, ext: 'd', d: 150 }],
+      ['Ej. 13.2: el trueno llega 3 s después del relámpago → 1020 m', { med: 's340', dat: 'f', fr: 1000, ext: 't', tt: 3 }],
+      ['Ej. 13.6: emisora de 90,8 MHz → λ = 3,3 m', { med: 'em', dat: 'f', fr: 9.08e7, ext: 'no' }],
+      ['P4: luz de 656 nm → f = 4,57·10¹⁴ Hz', { med: 'em', dat: 'lam', lam: 6.56e-7, ext: 'no' }],
+      ['P5a: sonido de 256 Hz con v = 330 m/s', { med: 's330', dat: 'f', fr: 256, ext: 'no' }],
+      ['P5b: sonido de 25 kHz con v = 330 m/s', { med: 's330', dat: 'f', fr: 25000, ext: 'no' }],
+      ['P19: radiación de fondo de 2,7 K (λmax = 2,9·10⁻³ m·K / T)', { med: 'em', dat: 'lam', lam: 1.07e-3, ext: 'no' }],
+      ['P20: Sol a 1,5·10¹¹ m → la luz tarda ≈ 500 s', { med: 'em', dat: 'lam', lam: 5e-7, ext: 'd', d: 1.5e11 }],
+      ['Eco: un sonido vuelve a los 1,5 s (v = 340 m/s)', { med: 's340', dat: 'f', fr: 1000, ext: 'eco', tt: 1.5 }]
+    ]
+  }
+};
+const st = { sc: 'onda', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = st.sc === 'onda' ? onda(p) : calc(p); return R; }
+const hintTxt = () => st.sc === 'onda' ? 'Pulsa animar o mueve «Avance»: la onda avanza, pero cada partícula solo oscila alrededor de su sitio. Compara los puntos P y Q para ver el desfase.' : 'Escribe una de las tres magnitudes de la onda (f, λ o T) y la velocidad del medio hace el resto: v = f·λ.';
+const HZ = f => f >= 1e9 ? `${fmtS(f / 1e9)} GHz` : f >= 1e6 ? `${fmtS(f / 1e6)} MHz` : f >= 1e3 ? `${fmtS(f / 1e3)} kHz` : `${fmtS(f)} Hz`;
+const LEN = l => l >= 1 ? `${fmtS(l)} m` : l >= 1e-2 ? `${fmtS(l * 100)} cm` : l >= 1e-3 ? `${fmtS(l * 1e3)} mm` : l >= 1e-6 ? `${fmtS(l * 1e6)} µm` : `${fmtS(l * 1e9)} nm`;
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'onda') {
+    const t = st.u * r.T, long = p.tipo === 'L', un = UNI[p.u][0], X = v => fmtS(v / r.sc);
+    o.rows.push(row('Velocidad v = f·λ', fmtS(r.v), 'm/s', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Periodo T', fmtS(r.T), 's'));
+    const yp = r.y(r.xp, t), vp = r.vy(r.xp, t), yq = r.y(r.xq, t), dirTxt = (v, big) => Math.abs(v) < 1e-9 * r.vmax ? 'momentáneamente en reposo' : long ? (v > 0 ? 'hacia la derecha' : 'hacia la izquierda') : (v > 0 ? 'hacia arriba' : 'hacia abajo');
+    o.rows2.push(row('Velocidad máxima de una partícula ω·A', fmtS(r.vmax), 'm/s'), row('Rapidez media de una partícula (4A/T)', fmtS(r.vmean), 'm/s'), row('Cociente v / rapidez media', fmtS(r.v / r.vmean)),
+      row(`Punto P en t = ${fmtS(t)} s: desplazamiento`, X(yp), un), row('P se mueve', dirTxt(vp)), row('Punto Q: desplazamiento', X(yq), un),
+      row('Distancia PQ', `${X(r.dx)} ${un} = ${fmtS(r.dx / r.lam)} λ`, ''), row('Desfase entre P y Q Δφ = 2π·Δx/λ', `${fmtS(r.dphi)} rad = ${fmtS(r.dphi / Math.PI)}·π`, '', true));
+    if (!r.inside) { o.status = 'Algún punto cae fuera de la zona dibujada (de 0 a 3λ): no se ve, pero el cálculo es válido.'; o.cls = 'warn'; }
+    o.means.push(`<p><b>Una onda es una perturbación que viaja</b> por un medio sin que las partículas viajen con ella: cada una oscila con MAS de frecuencia f alrededor de su posición de equilibrio. Lo que avanza es la forma de la onda (las crestas), y con ella la energía.</p>`);
+    o.means.push(`<p>En un periodo la onda avanza una longitud de onda: v = λ/T = f·λ = ${fmtS(r.lam)}·${fmtS(r.f)} = <b>${fmtS(r.v)} m/s</b>. La velocidad depende solo del medio: si cambias f, cambia λ (no v).</p>`);
+    o.means.push(long ? `<p><b>Onda longitudinal:</b> las partículas oscilan en la misma dirección en que viaja la onda. Hay <b>compresiones</b> (partículas juntas, presión alta) y <b>rarefacciones</b> (separadas, presión baja). Se dibujan en los puntos donde el desplazamiento es cero: una compresión si a su izquierda las partículas van a la derecha y a su derecha van a la izquierda. La gráfica y(x) es igual que la de una transversal.</p>` : `<p><b>Onda transversal:</b> las partículas oscilan perpendicularmente a la dirección en que viaja la onda. Para saber hacia dónde se mueve un punto, desplaza un poco la onda hacia donde viaja (línea discontinua de la gráfica): el punto pasa a la nueva altura.</p>`);
+    o.means.push(`<p>La rapidez media de una partícula en un periodo es 4A/T (recorre 4A) y su velocidad media es cero. Entre dos puntos separados Δx el desfase es Δφ = 2π·Δx/λ: a λ/2 están en oposición (π) y a una λ vuelven a estar en fase (2π).</p>`);
+  } else {
+    const med = p.med === 'x' ? 'onda de velocidad dada' : MEDIOS[p.med][0];
+    o.rows.push(row('Velocidad v', fmtS(r.v), 'm/s'), row('Frecuencia f', fmtS(r.f), 'Hz', true), row('Longitud de onda λ = v/f', fmtS(r.lam), 'm', true), row('Periodo T', fmtS(r.T), 's'));
+    if (r.N !== undefined) o.rows2.push(row(`Número de ondas en ${fmtS(p.d)} m`, fmtS(r.N), ''), row('Tiempo en recorrer esa distancia', fmtS(r.t), 's', true));
+    if (r.d !== undefined) o.rows2.push(row(p.ext === 'eco' ? 'Distancia al obstáculo v·t/2' : 'Distancia recorrida v·t', fmtS(r.d), 'm', true));
+    if (r.em) o.rows2.push(row('Región del espectro', region(r.lam), ''));
+    else o.rows2.push(row('Zona del sonido', r.f < 20 ? 'infrasonidos (< 20 Hz)' : r.f <= 20000 ? 'audible (20 Hz – 20 kHz)' : 'ultrasonidos (> 20 kHz)', ''));
+    o.means.push(`<p>Para ${med}: v = f·λ y f = 1/T. Con v = ${fmtS(r.v)} m/s: λ = v/f = ${fmtS(r.v)}/${fmtS(r.f)} = <b>${fmtS(r.lam)} m</b>.</p>`);
+    if (r.N !== undefined) o.means.push(`<p>Número de ondas = d/λ = ${fmtS(p.d)}/${fmtS(r.lam)} = <b>${fmtS(r.N)}</b>. Tiempo = d/v = ${fmtS(r.t)} s.</p>`);
+    if (r.d !== undefined) o.means.push(p.ext === 'eco' ? `<p>En un eco la onda hace el viaje de ida y vuelta: 2d = v·t, así que d = ${fmtS(r.v)}·${fmtS(p.tt)}/2 = <b>${fmtS(r.d)} m</b>.</p>` : `<p>d = v·t = ${fmtS(r.v)}·${fmtS(p.tt)} = <b>${fmtS(r.d)} m</b>. (En un trueno la luz llega «al instante»: la velocidad del sonido es la que cuenta.)</p>`);
+    if (r.em) o.means.push('<p class="note">Todas las ondas electromagnéticas viajan en el vacío a c ≈ 3,00·10⁸ m/s, sea cual sea su frecuencia. Se producen cuando se aceleran cargas eléctricas o hay transiciones de energía en moléculas, átomos o núcleos. Son transversales (campos E y B perpendiculares entre sí y a la propagación) y no necesitan medio. El sonido es longitudinal y sí lo necesita.</p>');
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function drawOnda() {
+  const c = $('c0'), p = par(), r = R, long = p.tipo === 'L', { x, w } = prep(c, () => long ? 200 : 210), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), t = st.u * r.T;
+  const X0 = 16, Wd = w - 32, px = xx => X0 + xx / r.xmax * Wd, lamPx = Wd / 3;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`${long ? 'Onda longitudinal' : 'Onda transversal'} · t = ${fmtS(t)} s (${fmtS(st.u)} T) · avanza hacia la ${r.dir > 0 ? 'derecha' : 'izquierda'}`, 8, 14);
+  const dr = r.dir > 0 ? 1 : -1; arrow(x, w / 2 - 30 * dr, 30, w / 2 + 30 * dr, 30, tok('--meet'), 2.6); label(x, 'propagación', w / 2, 46, tok('--meet'), 'center', 10);
+  const inRange = xx => xx >= -1e-12 && xx <= r.xmax * (1 + 1e-9);
+  if (!long) {
+    const cy = 124, hA = 46; line(x, X0, cy, X0 + Wd, cy, mu, 1);
+    x.strokeStyle = ink; x.lineWidth = 2.2; x.beginPath(); for (let i = 0; i <= 300; i++) { const xx = r.xmax * i / 300, yy = cy - r.y(xx, t) / r.A * hA; i ? x.lineTo(px(xx), yy) : x.moveTo(px(xx), yy); } x.stroke();
+    for (let i = 0; i <= 24; i++) { const xx = r.xmax * i / 24; x.fillStyle = mu; x.beginPath(); x.arc(px(xx), cy - r.y(xx, t) / r.A * hA, 2.6, 0, 7); x.fill(); }
+    [[r.xp, cA, 'P'], [r.xq, cB, 'Q']].forEach(([xx, col, nm], i) => { if (!inRange(xx)) return; const yy = cy - r.y(xx, t) / r.A * hA; x.setLineDash([3, 3]); line(x, px(xx), cy - hA - 8, px(xx), cy + hA + 8, col, 1.2); x.setLineDash([]); x.fillStyle = col; x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(xx), yy, 6, 0, 7); x.fill(); x.stroke(); label(x, nm, px(xx), cy + hA + 20, col, 'center', 11); if (i === 0) { const vv = r.vy(xx, t) / r.vmax * 32; if (Math.abs(vv) > 2) arrow(x, px(xx), yy, px(xx), yy - vv, col, 3); } });
+    x.setLineDash([]); line(x, px(0), cy + hA + 6, px(r.lam), cy + hA + 6, mu, 1); line(x, px(0), cy + hA + 1, px(0), cy + hA + 11, mu, 1); line(x, px(r.lam), cy + hA + 1, px(r.lam), cy + hA + 11, mu, 1); label(x, 'λ', px(r.lam / 2), cy + hA + 20, mu, 'center', 11);
+  } else {
+    const rows = [92, 112, 132, 152], dmax = Math.min(0.1 * lamPx, 20), N = 36;
+    rows.forEach(cy => { for (let i = 0; i <= N; i++) { const xx = r.xmax * i / N, sh = r.y(xx, t) / r.A * dmax; x.fillStyle = mu; x.globalAlpha = 0.75; x.beginPath(); x.arc(px(xx) + sh, cy, 3.2, 0, 7); x.fill(); x.globalAlpha = 1; } });
+    [[r.xp, cA, 'P'], [r.xq, cB, 'Q']].forEach(([xx, col, nm]) => { if (!inRange(xx)) return; const sh = r.y(xx, t) / r.A * dmax; x.setLineDash([3, 3]); line(x, px(xx), 76, px(xx), 168, col, 1.1); x.setLineDash([]); rows.forEach(cy => { x.fillStyle = col; x.strokeStyle = tok('--panel'); x.lineWidth = 1.5; x.beginPath(); x.arc(px(xx) + sh, cy, 4.8, 0, 7); x.fill(); x.stroke(); }); label(x, nm, px(xx), 186, col, 'center', 11); });
+    const ph0 = -r.dir * r.w * t; // fase en x = 0
+    for (let n = -4; n < 8; n++) for (const [a, nm] of [[Math.PI / 2, 'C'], [3 * Math.PI / 2, 'R']]) { const xx = (a + n * TAU - ph0) / r.k; if (xx >= 0 && xx <= r.xmax) label(x, nm, px(xx), 72, nm === 'C' ? tok('--A') : tok('--B'), 'center', 11); }
+    label(x, 'C = centro de compresión · R = centro de rarefacción (desplazamientos exagerados)', 8, 196, mu, 'left', 10);
+  }
+}
+function drawEsp() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 130), ink = tok('--ink'), mu = tok('--muted'), X0 = 16, Wd = w - 32;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left';
+  if (r.em) {
+    x.fillText('Espectro electromagnético (escala logarítmica de la frecuencia)', 8, 14);
+    const lo = 5, hi = 23, px = lf => X0 + (lf - lo) / (hi - lo) * Wd, bands = [[5, 'radio'], [9, 'micro-ondas'], [12, 'infrarrojo'], [14.6, ''], [15, 'UV'], [16.5, 'rayos X'], [19, 'rayos γ']];
+    const edge = [5, 9, 11.4, 14.15, 14.88, 16.5, 19.4, 23], names = ['ondas de radio', 'microondas', 'infrarrojo', 'visible', 'ultravioleta', 'rayos X', 'rayos gamma'], alt = [0.14, 0.26, 0.14, 0, 0.1, 0.22, 0.12];
+    const cols = ['--A', '--B', '--vel', null, '--meet', '--A', '--B'];
+    names.forEach((nm, i) => { const a = px(edge[i]), b = px(edge[i + 1]); if (i === 3) { const g = x.createLinearGradient(b, 0, a, 0); [0, 0.2, 0.4, 0.6, 0.8, 1].forEach((s, k) => g.addColorStop(s, colorVis(7e-7 - s * 3e-7))); x.fillStyle = g; x.globalAlpha = 1; } else { x.fillStyle = tok(cols[i]); x.globalAlpha = 0.28; } x.fillRect(a, 40, b - a, 34); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 1; x.strokeRect(a, 40, b - a, 34); if (i !== 3) { x.font = mono(10, 600); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(b - a > 60 ? nm : ['', '', '', '', 'UV', 'X', 'γ'][i], (a + b) / 2, 60); } });
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'center'; for (let lf = 6; lf <= 22; lf += 2) { const a = px(lf); line(x, a, 74, a, 80, mu, 1); x.fillText('10' + String(lf).split('').map(ch => ({ '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' })[ch]).join(''), a, 92); }
+    x.textAlign = 'right'; x.fillText('f (Hz)', w - 6, 106);
+    const lf = clamp(Math.log10(r.f), lo, hi), mx = px(lf); arrow(x, mx, 120, mx, 80, tok('--meet'), 3); label(x, `${HZ(r.f)} · λ = ${LEN(r.lam)}`, mx, 126, tok('--meet'), mx < 150 ? 'left' : mx > w - 150 ? 'right' : 'center', 11);
+  } else {
+    x.fillText('Sonido (escala logarítmica de la frecuencia)', 8, 14);
+    const lo = 0, hi = 6, px = lf => X0 + (lf - lo) / (hi - lo) * Wd, e = [0, Math.log10(20), Math.log10(20000), 6], nm = ['infrasonidos', 'audible', 'ultrasonidos'], cs = ['--B', '--A', '--vel'];
+    nm.forEach((n, i) => { const a = px(e[i]), b = px(e[i + 1]); x.fillStyle = tok(cs[i]); x.globalAlpha = 0.28; x.fillRect(a, 40, b - a, 34); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 1; x.strokeRect(a, 40, b - a, 34); x.font = mono(10, 600); x.fillStyle = ink; x.textAlign = 'center'; x.fillText(b - a > 80 ? n : n.slice(0, 5) + '.', (a + b) / 2, 60); });
+    x.font = mono(10); x.fillStyle = mu; x.textAlign = 'center'; [['1', 0], ['20', Math.log10(20)], ['1 kHz', 3], ['20 kHz', Math.log10(20000)], ['1 MHz', 6]].forEach(([t, lf]) => { const a = px(lf); line(x, a, 74, a, 80, mu, 1); x.fillText(t, clamp(a, 16, w - 20), 92); });
+    x.textAlign = 'right'; x.fillText('f (Hz)', w - 6, 106);
+    const lf = clamp(Math.log10(r.f), lo, hi), mx = px(lf); arrow(x, mx, 120, mx, 80, tok('--meet'), 3); label(x, `${HZ(r.f)} · λ = ${LEN(r.lam)}`, mx, 126, tok('--meet'), mx < 150 ? 'left' : mx > w - 150 ? 'right' : 'center', 11);
+  }
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } if (st.sc === 'onda') drawOnda(); else drawEsp(); }
+function drawPlotMain() {
+  const c = $('c1'), p = par(), r = R; if (!r || r.err || st.sc !== 'onda') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  const un = UNI[p.u][0], N = 240, t = st.u * r.T, s = r.sc, long = p.tipo === 'L';
+  if (p.gr === 'x') {
+    const pts = tt => { const a = []; for (let i = 0; i <= N; i++) { const xx = r.xmax * i / N; a.push([xx / s, r.y(xx, tt) / s]); } return a; };
+    const mk = []; if (r.xp <= r.xmax * (1 + 1e-9)) mk.push({ x: r.xp / s, y: r.y(r.xp, t) / s, c: '--A', t: 'P' }); if (r.xq <= r.xmax * (1 + 1e-9)) mk.push({ x: r.xq / s, y: r.y(r.xq, t) / s, c: '--B', t: 'Q' });
+    plotN(c, { title: 'Desplazamiento y frente a la posición x (una «foto» de la onda)', xl: `x (${un})`, yl: `y (${un})`, xmin: 0, xmax: r.xmax / s, ymin: -r.A / s * 1.3, ymax: r.A / s * 1.55, series: [{ c: '--ink', pts: pts(t + r.T / 8), dash: [6, 4], lw: 1.8 }, { c: '--meet', pts: pts(t) }], leg: [['ahora', '--meet'], ['un poco después', '--ink']], mk });
+  } else {
+    const T2 = 2 * r.T, pts = xx => { const a = []; for (let i = 0; i <= N; i++) { const tt = T2 * i / N; a.push([tt, r.y(xx, tt) / s]); } return a; };
+    plotN(c, { title: 'Desplazamiento y frente al tiempo en los puntos P y Q', xl: 't (s)', yl: `y (${un})`, xmin: 0, xmax: T2, ymin: -r.A / s * 1.3, ymax: r.A / s * 1.55, series: [{ c: '--A', pts: pts(r.xp) }, { c: '--B', pts: pts(r.xq) }], leg: [['P', '--A'], ['Q', '--B']], mk: [{ x: t, y: r.y(r.xp, t) / s, c: '--A' }, { x: t, y: r.y(r.xq, t) / s, c: '--B' }], vl: [{ x: r.T, c: '--meet' }] });
+  }
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${typeof fd.u === 'function' ? fd.u(p) : fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('ctl').hidden = st.sc !== 'onda'; $('hint').textContent = hintTxt();
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  if (!st.playing || !R || R.err || st.sc !== 'onda') { lastT = 0; return; }
+  st.u += dt / 3; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (1 periodo = 3 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (1 periodo = 3 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; st.playing = false; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
