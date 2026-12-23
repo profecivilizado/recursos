@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Inducción electromagnética</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Electromagnetismo</div>
+    <h1>Inducción electromagnética <span class="eq">ε = −N·dΦ/dt</span></h1>
+    <p>Ley de Faraday–Lenz con flujo variable, fem instantánea cuando B depende del tiempo, varilla móvil (fem de movimiento), generador de corriente alterna, transformadores y pérdidas en el transporte de energía.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (4 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="1000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <div class="cwrap"><canvas id="c2" aria-label="Segunda gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plotG(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 220 : 210), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 64, Rr = w - 14, T = 24, B = h - 30, px = v => L + (v - o.xmin) / (o.xmax - o.xmin) * (Rr - L), py = v => B - (v - o.ymin) / (o.ymax - o.ymin) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sx = nice(o.xmax - o.xmin); x.textAlign = 'center'; for (let v = Math.ceil(o.xmin / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); x.strokeStyle = ln; x.beginPath(); x.moveTo(px(v), B); x.lineTo(px(v), T); x.stroke(); }
+  x.textAlign = 'right'; x.fillStyle = mu; [o.ymin, o.ymax].forEach(v => x.fillText(fmtS(v), L - 4, py(v) + 4));
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, B); x.lineTo(Rr, B); x.moveTo(L, T); x.lineTo(L, B); x.stroke(); x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4);
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 3; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); });
+}
+const lineD = (x, x1, y1, x2, y2, col, lw = 2) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
+const dot = (x, cx, cy, r, col, a = 1) => { x.fillStyle = col; x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.globalAlpha = 1; };
+function symb(x, cx, cy, r, col, out) { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); if (out) dot(x, cx, cy, r * 0.28, col); else { x.beginPath(); const d = r * 0.65 / Math.SQRT2 * 1.2; x.moveTo(cx - d, cy - d); x.lineTo(cx + d, cy + d); x.moveTo(cx + d, cy - d); x.lineTo(cx - d, cy + d); x.stroke(); } }
+
+/* =====================================================================
+   FÍSICA · INDUCCIÓN ELECTROMAGNÉTICA
+   ===================================================================== */
+const TAU = 2 * Math.PI;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const BIG = 1e12;
+const BDIR = SEL('bd', 'Campo B respecto a la espira', [['out', 'Sale del papel (⊙)'], ['in', 'Entra en el papel (⊗)']]);
+
+/* sentido de la corriente inducida según el signo de la variación de flujo (la normal es la dirección de B) */
+function sentido(dPhi, bd) {
+  if (!(Math.abs(dPhi) > 0)) return null;
+  const hor = (dPhi > 0) === (bd === 'out');
+  return hor ? 'horario' : 'antihorario';
+}
+const cs = a => { const c = Math.cos(a * D2R); return Math.abs(c) < 1e-12 ? 0 : c; };
+
+/* ---------- 1 · variación del flujo (fem media) ---------- */
+function calcFaraday(p) {
+  if (!(p.dt > 0)) return { err: 'El intervalo de tiempo debe ser positivo.' };
+  const S = p.S * 1e-4, ph = (B, a) => B * S * cs(a);
+  const f0 = ph(p.B0, p.a0), f1 = ph(p.B1, p.a1), dN = p.N * (f1 - f0), eps = -dN / p.dt;
+  return { f0, f1, N: p.N, dN, eps, I: p.R > 0 ? eps / p.R : null, sent: sentido(dN, p.bd), p, S };
+}
+/* ---------- 2 · fem instantánea B(t) ---------- */
+function calcInstante(p) {
+  const S = p.S * 1e-4, c = cs(p.a), Bt = p.B0 + p.b1 * p.t + p.b2 * p.t * p.t, dB = p.b1 + 2 * p.b2 * p.t;
+  const phi = Bt * S * c, dphi = dB * S * c, eps = -p.N * dphi, tm = p.t > 0 ? p.t : 1;
+  return { Bt, dB, phi, dphi, eps, I: p.R > 0 ? eps / p.R : null, sent: sentido(dphi, p.bd), S, c, tm, N: p.N, p };
+}
+/* ---------- 3 · varilla móvil ---------- */
+function calcVarilla(p) {
+  const tri = p.g === 'tri', sa = tri ? 1 : Math.sin(p.a * D2R);
+  let l = p.l, x = null;
+  if (tri) { x = p.v * p.t; l = x * Math.tan(p.ang * D2R); }
+  const eps = p.B * l * p.v * sa, I = p.R > 0 ? eps / p.R : null, Fm = I != null ? p.B * I * l : null;
+  return { tri, l, x, eps, I, Fm, P: I != null ? eps * I : null, sa, p, dphi: eps };
+}
+/* ---------- 4 · generador de corriente alterna ---------- */
+function calcAlterna(p) {
+  const S = p.S * 1e-4, w = p.un === 'Hz' ? TAU * p.vel : p.un === 'rpm' ? TAU * p.vel / 60 : p.vel;
+  if (!(w > 0)) return { err: 'La velocidad de giro debe ser positiva.' };
+  const f = w / TAU, T = 1 / f, ph0 = p.a0 * D2R, NBS = p.N * p.B * S;
+  const th = p.t * w + ph0, em = NBS * w, phi = Math.abs(Math.cos(th)) < 1e-12 ? 0 : NBS * Math.cos(th), eps = Math.abs(Math.sin(th)) < 1e-12 ? 0 : em * Math.sin(th);
+  return { S, w, f, T, NBS, phi, eps, em, Imax: p.R > 0 ? em / p.R : null, Ief: p.R > 0 ? em / p.R / Math.SQRT2 : null, Eef: em / Math.SQRT2, Pm: p.R > 0 ? em * em / 2 / p.R : null, q: 2 * em / Math.PI, th, p };
+}
+/* ---------- 5 · transformador ---------- */
+function calcTrafo(p) {
+  const inc = p.inc; let Vp = p.Vp, Vs = p.Vs, Np = p.Np, Ns = p.Ns;
+  const pos = v => v > 0;
+  if (inc === 'Vs') { if (![Vp, Np, Ns].every(pos)) return { err: 'Faltan datos positivos.' }; Vs = Vp * Ns / Np; }
+  else if (inc === 'Vp') { if (![Vs, Np, Ns].every(pos)) return { err: 'Faltan datos positivos.' }; Vp = Vs * Np / Ns; }
+  else if (inc === 'Ns') { if (![Vp, Vs, Np].every(pos)) return { err: 'Faltan datos positivos.' }; Ns = Np * Vs / Vp; }
+  else if (inc === 'Np') { if (![Vp, Vs, Ns].every(pos)) return { err: 'Faltan datos positivos.' }; Np = Ns * Vp / Vs; }
+  else { if (![Vp, Vs].every(pos)) return { err: 'Faltan datos positivos.' }; Np = Ns = null; }
+  const rz = Vs / Vp; let Pw, Ip, Is;
+  if (p.dato === 'P') { Pw = p.P; Ip = Pw / Vp; Is = Pw / Vs; }
+  else if (p.dato === 'Ip') { Ip = p.Ip; Pw = Ip * Vp; Is = Pw / Vs; }
+  else { Is = p.Is; Pw = Is * Vs; Ip = Pw / Vp; }
+  return { inc, Vp, Vs, Np, Ns, rz, Pw, Ip, Is, tipo: rz > 1 ? 'elevador' : rz < 1 ? 'reductor' : 'de aislamiento', p };
+}
+/* ---------- 6 · transporte de energía ---------- */
+function calcLinea(p) {
+  const one = V => { const I = p.P / V, loss = p.R * I * I; return { V, I, loss, pct: 100 * loss / p.P, arr: p.P - loss }; };
+  return { a: one(p.V1), b: one(p.V2), p };
+}
+
+const DEF = {
+  faraday: { N: 1, S: 100, B0: 0.5, B1: 2, a0: 0, a1: 0, dt: 15, R: 0, bd: 'out' },
+  instante: { N: 1, S: 12.566, a: 30, B0: 0, b1: 0, b2: 3, t: 2, R: 0, bd: 'out' },
+  varilla: { g: 'u', B: 0.2, l: 0.1, v: 0.5, a: 90, ang: 45, t: 1, R: 0, bd: 'in' },
+  alterna: { N: 100, B: 0.5, S: 200, vel: 300, un: 'rpm', a0: 0, R: 0, t: 0 },
+  trafo: { inc: 'Vs', Vp: 3000, Vs: 125, Np: 1200, Ns: 50, dato: 'P', P: 500, Ip: 1, Is: 1 },
+  linea: { P: 1e6, R: 10, V1: 1e4, V2: 1e5 }
+};
+const isTri = p => p.g === 'tri';
+const MD = {
+  faraday: {
+    name: 'Variación del flujo: fem media y ley de Lenz',
+    fields: [
+      F('N', 'Espiras N', '', 1, BIG), F('S', 'Superficie S', 'cm²', 0, BIG),
+      F('B0', 'B inicial', 'T', 0, BIG), F('B1', 'B final', 'T', 0, BIG),
+      F('a0', 'Ángulo inicial (B–normal)', '°', -360, 360), F('a1', 'Ángulo final (B–normal)', '°', -360, 360),
+      F('dt', 'Intervalo de tiempo Δt', 's', 0, BIG), F('R', 'Resistencia (0 = no se usa)', 'Ω', 0, BIG), BDIR],
+    ex: [
+      ['Ej. 5: espira de 10 cm de lado, B de 0,5 a 2 T en 15 s', { N: 1, S: 100, B0: 0.5, B1: 2, a0: 0, a1: 0, dt: 15 }],
+      ['A.2: bobina de 5 espiras, B de 0,5 a 0,2 T en 0,1 s (módulo; el libro da el signo opuesto)', { N: 5, S: 25, B0: 0.5, B1: 0.2, a0: 0, a1: 0, dt: 0.1 }],
+      ['A.2 c): bobina que gira 90° con B = 0,5 T en 0,1 s', { N: 5, S: 25, B0: 0.5, B1: 0.5, a0: 0, a1: 90, dt: 0.1 }],
+      ['P11: 400 espiras de r = 10 cm, B de 0,8 T a 0 en 0,2 s', { N: 400, S: 314.16, B0: 0.8, B1: 0, a0: 0, a1: 0, dt: 0.2 }],
+      ['P14 a): 300 espiras de r = 5 cm, B de 0,08 T a 0 en 0,05 s', { N: 300, S: 78.54, B0: 0.08, B1: 0, a0: 0, a1: 0, dt: 0.05 }],
+      ['P14 b): gira 90° (eje perpendicular a B)', { N: 300, S: 78.54, B0: 0.08, B1: 0.08, a0: 0, a1: 90, dt: 0.05 }],
+      ['P14 d): el campo invierte su sentido', { N: 300, S: 78.54, B0: 0.08, B1: 0.08, a0: 0, a1: 180, dt: 0.05 }],
+      ['P16: solenoide de 200 vueltas, d = 8 cm, B = 0,5 T a 60° del eje, B→0 en 0,1 s', { N: 200, S: 50.265, B0: 0.5, B1: 0, a0: 60, a1: 60, dt: 0.1 }]
+    ],
+    note: 'La normal a la espira se toma en el sentido de B (ángulo 0°): el flujo es positivo cuando B atraviesa la espira en ese sentido.'
+  },
+  instante: {
+    name: 'Campo que varía con el tiempo B(t): fem instantánea',
+    fields: [
+      F('N', 'Espiras N', '', 1, BIG), F('S', 'Superficie S', 'cm²', 0, BIG), F('a', 'Ángulo (B–normal)', '°', -360, 360),
+      F('B0', 'B(0) = B₀', 'T', -BIG, BIG), F('b1', 'Coef. lineal b₁', 'T/s', -BIG, BIG), F('b2', 'Coef. cuadrático b₂', 'T/s²', -BIG, BIG),
+      F('t', 'Instante t', 's', 0, BIG), F('R', 'Resistencia (0 = no se usa)', 'Ω', 0, BIG), BDIR],
+    ex: [
+      ['P9: espira de a = 2 cm, B = 3t² T a 30° de la normal, t = 2 s', { N: 1, S: 12.566, a: 30, B0: 0, b1: 0, b2: 3, t: 2 }],
+      ['P10: 30 vueltas, r = 4 cm, B = 0,01t + 0,04t², t = 5 s', { N: 30, S: 50.265, a: 0, B0: 0, b1: 0.01, b2: 0.04, t: 5 }],
+      ['P22: r = 2 cm, B = 3t² + 4, t = 2 s', { N: 1, S: 12.566, a: 0, B0: 4, b1: 0, b2: 3, t: 2 }]
+    ],
+    note: 'B(t) = B₀ + b₁·t + b₂·t². La fem instantánea es menos la pendiente de la recta tangente a la gráfica del flujo.'
+  },
+  varilla: {
+    name: 'Varilla móvil en un campo: fem de movimiento',
+    fields: [
+      SEL('g', 'Circuito', [['u', 'Carriles paralelos (en U)'], ['tri', 'Carriles en ángulo (triángulo)']]),
+      F('B', 'Campo B', 'T', 0, BIG),
+      F('l', 'Longitud ℓ de la varilla', 'm', 0, BIG, p => !isTri(p)), F('a', 'Ángulo entre v y B', '°', 0, 180, p => !isTri(p)),
+      F('v', 'Velocidad v', 'm/s', 0, BIG),
+      F('ang', 'Ángulo α entre los carriles', '°', 1, 89, isTri), F('t', 'Instante t desde el vértice', 's', 0, BIG, isTri),
+      F('R', 'Resistencia (0 = no se usa)', 'Ω', 0, BIG), BDIR],
+    ex: [
+      ['Ej. 1: varilla de 10 cm, v = 0,5 m/s, B = 0,2 T', { g: 'u', B: 0.2, l: 0.1, v: 0.5, a: 90 }],
+      ['Ej. 1 (v a 30° de B)', { g: 'u', B: 0.2, l: 0.1, v: 0.5, a: 30 }],
+      ['Ej. 2: avión de 20 m a 720 km/h, B = 2·10⁻⁵ T a 60°', { g: 'u', B: 2e-5, l: 20, v: 200, a: 60 }],
+      ['P20: U de 20 cm, B = 0,20 T, v = 0,50 m/s', { g: 'u', B: 0.2, l: 0.2, v: 0.5, a: 90 }],
+      ['P24: ℓ = 0,1 m, B = 0,6 T, v = 20 m/s, R = 5 Ω', { g: 'u', B: 0.6, l: 0.1, v: 20, a: 90, R: 5 }],
+      ['P19: triángulo de 45°, B = 0,5 T, v = 2,3 m/s, t = 15 s, R = 5 Ω', { g: 'tri', B: 0.5, v: 2.3, ang: 45, t: 15, R: 5 }]
+    ],
+    note: 'ε = B·ℓ·v·sen α. La fuerza magnética sobre la varilla frena su movimiento (ley de Lenz): hay que empujarla con F = B·I·ℓ.'
+  },
+  alterna: {
+    name: 'Generador de corriente alterna (espira que gira)',
+    fields: [
+      F('N', 'Espiras N', '', 1, BIG), F('B', 'Campo B', 'T', 0, BIG), F('S', 'Superficie S', 'cm²', 0, BIG),
+      SEL('un', 'La velocidad de giro se da en', [['rpm', 'rpm'], ['Hz', 'Hz (vueltas/s)'], ['rad', 'rad/s']]),
+      F('vel', 'Velocidad de giro', '', 0, BIG), F('a0', 'Ángulo inicial (B–normal)', '°', -360, 360),
+      F('R', 'Resistencia (0 = no se usa)', 'Ω', 0, BIG), F('t', 'Instante t', 's', 0, BIG)],
+    ex: [
+      ['Ej. 3: 100 espiras, 200 cm², 300 rpm, B = 0,5 T', { N: 100, B: 0.5, S: 200, un: 'rpm', vel: 300, a0: 0, R: 0 }],
+      ['Ej. 4: 10 espiras, 0,09 m², 50 Hz, B = 0,5 T, R = 15 Ω', { N: 10, B: 0.5, S: 900, un: 'Hz', vel: 50, a0: 0, R: 15 }],
+      ['P5: 100 espiras de 10 cm², 360 rpm, B = 0,020 T', { N: 100, B: 0.02, S: 10, un: 'rpm', vel: 360, a0: 0, R: 0 }],
+      ['P6: espira de r = 5 cm, 60 rpm, B = 0,2 T', { N: 1, B: 0.2, S: 78.54, un: 'rpm', vel: 60, a0: 0, R: 0 }],
+      ['P7: espira de 2 cm de lado, B = 0,03 T, 60 Hz, R = 1,5 Ω (α = π/2 en t = 0)', { N: 1, B: 0.03, S: 4, un: 'Hz', vel: 60, a0: 90, R: 1.5 }],
+      ['P15: espira de r = 10 cm, 50 rpm, B = 0,3 T, t = 2 s', { N: 1, B: 0.3, S: 314.16, un: 'rpm', vel: 50, a0: 0, R: 0, t: 2 }],
+      ['P17: espira de r = 10 cm, B = 0,4 T, 20 Hz', { N: 1, B: 0.4, S: 314.16, un: 'Hz', vel: 20, a0: 0, R: 0 }],
+      ['P18: espira de r = 2 cm, B = 3,6 T, ω = 6 rad/s, R = 3 Ω, t = 3 s', { N: 1, B: 3.6, S: 12.566, un: 'rad', vel: 6, a0: 0, R: 3, t: 3 }]
+    ],
+    note: 'Φ = N·B·S·cos(ωt + α₀) y ε = N·B·S·ω·sen(ωt + α₀). Cuando el flujo es máximo, la fem es nula, y al revés.'
+  },
+  trafo: {
+    name: 'Transformador ideal',
+    fields: [
+      SEL('inc', 'Magnitud que quieres calcular', [['Vs', 'Tensión del secundario'], ['Vp', 'Tensión del primario'], ['Np', 'Espiras del primario'], ['Ns', 'Espiras del secundario'], ['rz', 'Solo la razón de transformación']]),
+      F('Vp', 'Tensión primario Vp', 'V', 0, BIG, p => p.inc !== 'Vp'), F('Vs', 'Tensión secundario Vs', 'V', 0, BIG, p => p.inc !== 'Vs'),
+      F('Np', 'Espiras primario Np', '', 0, BIG, p => p.inc !== 'Np' && p.inc !== 'rz'), F('Ns', 'Espiras secundario Ns', '', 0, BIG, p => p.inc !== 'Ns' && p.inc !== 'rz'),
+      SEL('dato', 'Dato de potencia o corriente', [['P', 'Potencia P'], ['Ip', 'Intensidad del primario'], ['Is', 'Intensidad del secundario']]),
+      F('P', 'Potencia P', 'W', 0, BIG, p => p.dato === 'P'), F('Ip', 'Intensidad Ip', 'A', 0, BIG, p => p.dato === 'Ip'), F('Is', 'Intensidad Is', 'A', 0, BIG, p => p.dato === 'Is')],
+    ex: [
+      ['Ej. 6: Vp = 3000 V, Vs = 125 V, Ns = 50 → ¿Np?, P = 500 W', { inc: 'Np', Vp: 3000, Vs: 125, Ns: 50, dato: 'P', P: 500 }],
+      ['P26: 220 V → 12 V, Np = 2200, Is = 5 A → ¿Ns?', { inc: 'Ns', Vp: 220, Vs: 12, Np: 2200, dato: 'Is', Is: 5 }],
+      ['P27: 25 A a 8000 V → 250 000 V (razón de transformación)', { inc: 'rz', Vp: 8000, Vs: 250000, dato: 'Ip', Ip: 25 }],
+      ['P28: Np = 1200, Ns = 100, Vs = 6 V → ¿Vp?', { inc: 'Vp', Vs: 6, Np: 1200, Ns: 100, dato: 'P', P: 10 }],
+      ['P29 a): 20 espiras y 50 V en el primario, 120 en el secundario', { inc: 'Vs', Vp: 50, Np: 20, Ns: 120, dato: 'P', P: 100 }],
+      ['P29 b): el mismo transformador invertido (primario de 120 espiras)', { inc: 'Vs', Vp: 50, Np: 120, Ns: 20, dato: 'P', P: 100 }],
+      ['P30 a): timbre de 12 V y 0,2 A en la red de 220 V, Ns = 20 → ¿Np?', { inc: 'Np', Vp: 220, Vs: 12, Ns: 20, dato: 'Is', Is: 0.2 }]
+    ],
+    note: 'Un transformador solo funciona con corriente alterna: con corriente continua el flujo no varía y no se induce fem en el secundario.'
+  },
+  linea: {
+    name: 'Transporte de energía: pérdidas en la línea',
+    fields: [F('P', 'Potencia transportada P', 'W', 0, BIG), F('R', 'Resistencia de la línea R', 'Ω', 0, BIG), F('V1', 'Tensión de transporte 1', 'V', 0, BIG), F('V2', 'Tensión de transporte 2', 'V', 0, BIG)],
+    ex: [
+      ['1 MW con 10 Ω: a 10 kV frente a 100 kV', { P: 1e6, R: 10, V1: 1e4, V2: 1e5 }],
+      ['Central de 100 MW a 220 kV frente a 400 kV, R = 20 Ω', { P: 1e8, R: 20, V1: 2.2e5, V2: 4e5 }],
+      ['Ponte a prueba: 400 W a 12 V frente a 220 V, R = 0,01 Ω', { P: 400, R: 0.01, V1: 12, V2: 220 }]
+    ],
+    note: 'P′ = P − R·I², con I = P/V. Al subir la tensión, la intensidad baja y las pérdidas caen con el cuadrado.'
+  }
+};
+const HINT = {
+  faraday: 'Con la ley de Faraday, ε = −N·ΔΦ/Δt: si el flujo aumenta, la corriente inducida crea un campo contrario a B (Lenz); si disminuye, un campo del mismo sentido.',
+  instante: 'Mueve la barra de avance para ver cómo cambian B y el flujo con el tiempo; el punto morado marca el instante t que has fijado.',
+  varilla: 'Mover la varilla cambia el área del circuito y, con ella, el flujo. Prueba v paralela a B (α = 0°): no hay fem.',
+  alterna: 'Arrastra la barra de avance (o pulsa Animar) para ver cómo gira la espira y cómo cambian el flujo y la fem.',
+  trafo: 'Cambia la magnitud que quieres calcular: los campos del dato desconocido se ocultan.',
+  linea: 'Con la misma potencia, el doble de tensión da la mitad de intensidad y la cuarta parte de pérdidas.'
+};
+
+const st = { sc: 'faraday', par: {}, u: 0, playing: false };
+Object.keys(MD).forEach(k => { st.par[k] = { ...DEF[k], ...(MD[k].ex[0][1]) }; });
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = ({ faraday: calcFaraday, instante: calcInstante, varilla: calcVarilla, alterna: calcAlterna, trafo: calcTrafo, linea: calcLinea })[st.sc](p); return R; }
+
+const sentTxt = s => s ? `Corriente inducida en sentido ${s}` : 'No hay corriente inducida (el flujo no varía)';
+function results() {
+  const r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (!r) return o;
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  const A = o.rows, B = o.rows2, M = o.means, sc = st.sc;
+  if (sc === 'faraday') {
+    const p = r.p;
+    A.push(row('Flujo inicial N·Φ', fmtS(r.N * r.f0), 'Wb'), row('Flujo final N·Φ', fmtS(r.N * r.f1), 'Wb'), row('Variación ΔΦ total', fmtS(r.dN), 'Wb'), row('fem media ε', fmtS(r.eps), 'V', true));
+    if (r.I != null) A.push(row('Intensidad media I', fmtS(r.I), 'A', true));
+    B.push(row('Flujo por espira Φ₁', fmtS(r.f0), 'Wb'), row('Flujo por espira Φ₂', fmtS(r.f1), 'Wb'));
+    o.status = sentTxt(r.sent); o.cls = r.sent ? 'ok' : '';
+    M.push('<p><b>Flujo:</b> Φ = B·S·cos α, en Wb = T·m².</p>', '<p><b>Faraday:</b> ε = −N·ΔΦ/Δt = −N·(Φ₂ − Φ₁)/Δt. El signo depende de la orientación que se elija para la normal; el módulo no.</p>',
+      '<p><b>Lenz:</b> la corriente inducida se opone a la variación del flujo que la causa.</p>');
+  } else if (sc === 'instante') {
+    A.push(row('B(t)', fmtS(r.Bt), 'T'), row('Flujo Φ(t) por espira', fmtS(r.phi), 'Wb', true), row('dB/dt en t', fmtS(r.dB), 'T/s'), row('fem ε(t)', fmtS(r.eps), 'V', true));
+    if (r.I != null) A.push(row('Intensidad I', fmtS(r.I), 'A'));
+    B.push(row('Flujo total N·Φ', fmtS(r.N * r.phi), 'Wb'), row('dΦ/dt por espira', fmtS(r.dphi), 'Wb/s'));
+    o.status = sentTxt(r.sent); o.cls = r.sent ? 'ok' : '';
+    M.push('<p><b>1.</b> Φ(t) = B(t)·S·cos α, con B(t) = B₀ + b₁t + b₂t².</p>', '<p><b>2.</b> ε = −N·dΦ/dt = −N·S·cos α·(b₁ + 2·b₂·t).</p>');
+  } else if (sc === 'varilla') {
+    const p = r.p;
+    if (r.tri) A.push(row('Posición x = v·t', fmtS(r.x), 'm'), row('Longitud ℓ = x·tg α', fmtS(r.l), 'm'));
+    A.push(row('fem ε = B·ℓ·v·sen α', fmtS(r.eps), 'V', true));
+    if (r.I != null) A.push(row('Intensidad I', fmtS(r.I), 'A', true));
+    if (r.Fm != null) B.push(row('Fuerza sobre la varilla B·I·ℓ', fmtS(r.Fm), 'N'), row('Potencia ε·I', fmtS(r.P), 'W'));
+    if (r.eps > 0 && p.R > 0) { o.status = `Corriente inducida en sentido ${p.bd === 'in' ? 'antihorario (varilla hacia la derecha)' : 'horario (varilla hacia la derecha)'}`; o.cls = 'ok'; }
+    else if (!(r.eps > 0)) { o.status = 'No hay fem: v y B son paralelos'; }
+    else { o.status = `Si la varilla va hacia la derecha, la corriente circula en sentido ${p.bd === 'in' ? 'antihorario' : 'horario'}`; o.cls = 'ok'; }
+    M.push('<p><b>Henry:</b> sobre las cargas de la varilla actúa F = q·v×B y aparece una fem ε = B·ℓ·v·sen α. Es lo mismo que −dΦ/dt: el área crece a ritmo ℓ·v.</p>',
+      r.tri ? '<p><b>Triángulo:</b> la longitud útil crece con el tiempo, ℓ = v·t·tg α, y ε = B·v²·t·tg α.</p>' : '<p><b>Sentido:</b> el de v×B en la varilla; coincide con el que predice la ley de Lenz (se opone al aumento de flujo).</p>');
+  } else if (sc === 'alterna') {
+    A.push(row('Flujo máximo N·B·S', fmtS(r.NBS), 'Wb'), row('fem máxima ε_máx = N·B·S·ω', fmtS(r.em), 'V', true), row('fem eficaz ε_máx/√2', fmtS(r.Eef), 'V'));
+    if (r.Imax != null) A.push(row('Intensidad máxima', fmtS(r.Imax), 'A', true), row('Intensidad eficaz', fmtS(r.Ief), 'A'));
+    B.push(row('ω', fmtS(r.w), 'rad/s'), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Periodo T', fmtS(r.T), 's'),
+      row('Φ en t', fmtS(r.phi), 'Wb'), row('ε en t', fmtS(r.eps), 'V'), row('fem media en ¼ de vuelta desde Φ máx', fmtS(r.q), 'V'));
+    if (r.Pm != null) B.push(row('Potencia media', fmtS(r.Pm), 'W'));
+    M.push('<p><b>1.</b> Φ(t) = N·B·S·cos(ωt + α₀).</p>', '<p><b>2.</b> ε = −dΦ/dt = N·B·S·ω·sen(ωt + α₀), con ω = 2π·f.</p>', '<p><b>3.</b> Valores eficaces: V_ef = V_máx/√2 e I_ef = I_máx/√2.</p>');
+  } else if (sc === 'trafo') {
+    const f = x => x == null ? '—' : fmtS(x);
+    A.push(row('Tensión primario', f(r.Vp), 'V', r.inc === 'Vp'), row('Tensión secundario', f(r.Vs), 'V', r.inc === 'Vs'));
+    if (r.inc !== 'rz') A.push(row('Espiras primario', f(r.Np), '', r.inc === 'Np'), row('Espiras secundario', f(r.Ns), '', r.inc === 'Ns'));
+    B.push(row('Razón Ns/Np = Vs/Vp', fmtS(r.rz)), row('Razón Np/Ns', fmtS(1 / r.rz)), row('Potencia', fmtS(r.Pw), 'W'), row('Intensidad primario', fmtS(r.Ip), 'A', true), row('Intensidad secundario', fmtS(r.Is), 'A', true));
+    o.status = `Transformador ${r.tipo}${r.inc === 'rz' ? ` (Ns/Np = ${fmtS(r.rz)})` : ''}`; o.cls = 'ok';
+    M.push('<p><b>1.</b> Vs/Vp = Ns/Np (la tensión es proporcional al número de espiras).</p>', '<p><b>2.</b> Sin pérdidas, Vp·Ip = Vs·Is: la intensidad es inversamente proporcional a la tensión.</p>');
+  } else if (sc === 'linea') {
+    const a = r.a, b = r.b;
+    A.push(row(`I a ${fmtS(a.V)} V`, fmtS(a.I), 'A'), row('Pérdida R·I²', fmtS(a.loss), 'W', true), row('% perdido', fmtS(a.pct), '%'));
+    B.push(row(`I a ${fmtS(b.V)} V`, fmtS(b.I), 'A'), row('Pérdida R·I²', fmtS(b.loss), 'W', true), row('% perdido', fmtS(b.pct), '%'));
+    if (a.loss >= r.p.P || b.loss >= r.p.P) { o.status = 'La pérdida supera la potencia: esa línea no puede transportarla'; o.cls = 'warn'; }
+    M.push('<p><b>1.</b> I = P/V.</p>', '<p><b>2.</b> Pérdida en la línea: R·I² = R·P²/V². Potencia que llega: P′ = P − R·I².</p>');
+  }
+  return o;
+}
+
+/* ---------------- dibujo ---------------- */
+const SQ = w => w < 480 ? 280 : 320;
+function bgrid(x, w, h, bd, col, dens) {
+  const nx = dens || 9, ny = 4;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const X = 24 + (w - 48) * i / (nx - 1), Y = 30 + (h - 110) * j / (ny - 1); symb(x, X, Y, 6, col, bd === 'out'); }
+}
+function circArrow(x, cx, cy, rx, ry, hor, col) {
+  /* flecha circular sobre una elipse: sentido horario (en pantalla) o antihorario */
+  const a0 = hor ? -2.3 : -0.84, a1 = hor ? -0.84 : -2.3;
+  x.strokeStyle = col; x.lineWidth = 3.4; x.beginPath(); x.ellipse(cx, cy, rx + 9, ry + 9, 0, a0, a1, !hor); x.stroke();
+  const ae = a1, px = cx + (rx + 9) * Math.cos(ae), py = cy + (ry + 9) * Math.sin(ae);
+  const tx = -(rx + 9) * Math.sin(ae) * (hor ? 1 : -1), ty = (ry + 9) * Math.cos(ae) * (hor ? 1 : -1), tl = Math.hypot(tx, ty) || 1;
+  const ux = tx / tl, uy = ty / tl;
+  x.fillStyle = col; x.beginPath(); x.moveTo(px + ux * 11, py + uy * 11); x.lineTo(px - uy * 6 - ux * 3, py + ux * 6 - uy * 3); x.lineTo(px + uy * 6 - ux * 3, py - ux * 6 - uy * 3); x.closePath(); x.fill();
+}
+function drawLoop(o) {
+  const c = $('c0'), { x, w, h } = prep(c, SQ), ink = tok('--ink'), mu = tok('--muted'), cB = tok('--B'), cA = tok('--A');
+  bgrid(x, w, h, o.bd, cB, w < 420 ? 7 : 9);
+  const cx = w / 2, cy = h / 2, ry = 62, rx = Math.max(3, 92 * Math.abs(Math.cos(o.alpha * D2R)));
+  x.fillStyle = 'rgba(120,140,170,.16)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill();
+  x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
+  if (o.sent) circArrow(x, cx, cy, rx, ry, o.sent === 'horario', cA);
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  label(x, o.t1, cx, h - 30, cB, 'center', 12);
+  if (o.t2) label(x, o.t2, cx, h - 12, o.sent ? cA : mu, 'center', 12);
+}
+function drawFaraday() {
+  const r = R, p = r.p, u = st.u, a = p.a0 + (p.a1 - p.a0) * u, B = p.B0 + (p.B1 - p.B0) * u;
+  drawLoop({ alpha: a, bd: p.bd, sent: r.sent, title: 'Espira vista de frente; B atraviesa su plano', t1: `B = ${fmtS(B)} T · ángulo ${fmtS(a)}°`, t2: r.sent ? `Corriente inducida: ${r.sent}` : 'Sin corriente inducida' });
+}
+function drawInstante() {
+  const r = R, p = r.p, t = st.u * 1.5 * r.tm, Bt = p.B0 + p.b1 * t + p.b2 * t * t;
+  drawLoop({ alpha: p.a, bd: p.bd, sent: r.sent, title: 'Espira vista de frente; B atraviesa su plano', t1: `t = ${fmtS(t)} s · B = ${fmtS(Bt)} T`, t2: r.sent ? `Corriente inducida en t = ${fmtS(p.t)} s: ${r.sent}` : '' });
+}
+function drawVarilla() {
+  const r = R, p = r.p, c = $('c0'), { x, w, h } = prep(c, SQ), ink = tok('--ink'), mu = tok('--muted'), cB = tok('--B'), cA = tok('--A'), cv = tok('--vel');
+  const u = st.u, L = 24, Rr = w - 24, T = 36, Bm = h - 56;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Circuito visto desde arriba; la varilla se mueve a la derecha', 8, 14);
+  bgrid(x, w, h - 30, p.bd, cB, w < 420 ? 7 : 9);
+  if (r.tri) {
+    const bx = L + 14, by = Bm, len = Rr - bx - 10, tn = Math.tan(p.ang * D2R), hmax = Math.min(len * tn, Bm - T), lenx = Math.min(len, hmax / tn);
+    const xr = bx + lenx * (0.15 + 0.85 * u), yr = by - (xr - bx) * tn;
+    lineD(x, bx, by, bx + lenx, by, ink, 4); lineD(x, bx, by, bx + lenx, by - lenx * tn, ink, 4);
+    x.fillStyle = 'rgba(223,74,28,.14)'; x.beginPath(); x.moveTo(bx, by); x.lineTo(xr, by); x.lineTo(xr, yr); x.closePath(); x.fill();
+    lineD(x, xr, by, xr, yr, cA, 6); arrow(x, xr + 4, (by + yr) / 2, xr + 44, (by + yr) / 2, cv, 3);
+    label(x, 'v', xr + 48, (by + yr) / 2 + 4, cv, 'left', 12); label(x, 'α', bx + 36, by - 6, ink, 'left', 12);
+  } else {
+    const yt = T + 14, yb = Bm - 14, xr = L + 60 + (Rr - L - 120) * u;
+    lineD(x, L + 14, yt, Rr - 6, yt, ink, 4); lineD(x, L + 14, yb, Rr - 6, yb, ink, 4); lineD(x, L + 14, yt, L + 14, yb, ink, 4);
+    x.fillStyle = 'rgba(223,74,28,.14)'; x.fillRect(L + 14, yt, xr - L - 14, yb - yt);
+    lineD(x, xr, yt, xr, yb, cA, 6); arrow(x, xr + 4, (yt + yb) / 2, xr + 46, (yt + yb) / 2, cv, 3);
+    label(x, 'v', xr + 50, (yt + yb) / 2 + 4, cv, 'left', 12); label(x, 'ℓ', xr - 10, (yt + yb) / 2 + 4, cA, 'right', 12);
+    if (r.eps > 0 && p.R > 0) { const up = p.bd === 'in'; arrow(x, xr - 18, up ? yb - 8 : yt + 8, xr - 18, up ? yt + 8 : yb - 8, cA, 2.6); }
+  }
+  label(x, `ε = ${fmtS(r.eps)} V${r.I != null ? ` · I = ${fmtS(r.I)} A` : ''}`, w / 2, h - 12, cA, 'center', 13);
+}
+function drawAlterna() {
+  const r = R, p = r.p, c = $('c0'), { x, w, h } = prep(c, SQ), ink = tok('--ink'), mu = tok('--muted'), cB = tok('--B'), cA = tok('--A'), cv = tok('--vel');
+  const t = st.u * 2 * r.T + p.t * 0, tt = st.playing || st.u > 0 ? t : p.t, th = tt * r.w + p.a0 * D2R;
+  const cx = w / 2, cy = h / 2 - 8;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Vista desde el eje de giro: la espira es el segmento oscuro', 8, 14);
+  x.fillStyle = '#c0392b'; x.fillRect(8, cy - 40, 30, 80); x.fillStyle = '#2d6cdf'; x.fillRect(w - 38, cy - 40, 30, 80);
+  x.font = mono(16, 700); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('N', 23, cy + 6); x.fillText('S', w - 23, cy + 6);
+  for (let j = -2; j <= 2; j++) arrow(x, 56, cy + j * 26, w - 58, cy + j * 26, cB, 1.6);
+  label(x, 'B', 70, cy - 60, cB, 'left', 12);
+  const Lh = Math.min(100, (w - 150) / 2), nx = Math.cos(th), ny = -Math.sin(th);
+  lineD(x, cx + ny * Lh, cy - nx * Lh, cx - ny * Lh, cy + nx * Lh, ink, 6);
+  arrow(x, cx, cy, cx + nx * 62, cy + ny * 62, cA, 2.6); label(x, 'n', cx + nx * 72, cy + ny * 72 + 4, cA, 'center', 12);
+  dot(x, cx, cy, 5, ink);
+  x.strokeStyle = cv; x.lineWidth = 1.6; x.beginPath(); x.arc(cx, cy, 34, 0, -th % TAU, th > 0); x.stroke();
+  const phi = r.NBS * Math.cos(th), eps = r.em * Math.sin(th);
+  label(x, `ángulo ${fmtS(((th / D2R) % 360 + 360) % 360)}° · Φ = ${fmtS(phi)} Wb`, w / 2, h - 30, cB, 'center', 12);
+  label(x, `ε = ${fmtS(eps)} V`, w / 2, h - 12, cA, 'center', 13);
+}
+function coil(x, cx, ytop, ybot, n, col, side) {
+  const k = Math.max(2, Math.min(14, n)), dy = (ybot - ytop) / k;
+  x.strokeStyle = col; x.lineWidth = 3;
+  for (let i = 0; i < k; i++) { const y = ytop + dy * (i + 0.5); x.beginPath(); x.ellipse(cx, y, 20, dy * 0.62, 0, side < 0 ? Math.PI / 2 : -Math.PI / 2, side < 0 ? 3 * Math.PI / 2 : Math.PI / 2, false); x.stroke(); }
+}
+function drawTrafo() {
+  const r = R, c = $('c0'), { x, w, h } = prep(c, () => 260), ink = tok('--ink'), mu = tok('--muted'), cB = tok('--B'), cA = tok('--A');
+  const cx = w / 2, T = 50, Bm = h - 56, cw = Math.min(250, w - 190);
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Dos bobinas sobre el mismo núcleo de hierro', 8, 14);
+  x.strokeStyle = '#8a95a8'; x.lineWidth = 16; x.strokeRect(cx - cw / 2, T, cw, Bm - T);
+  const m = r.Np ? Math.max(r.Np, r.Ns) : 1, np = r.Np ? Math.round(r.Np / m * 12) : 6, ns = r.Ns ? Math.round(r.Ns / m * 12) : Math.round(6 * r.rz);
+  coil(x, cx - cw / 2, T + 20, Bm - 20, np || 2, cB, -1); coil(x, cx + cw / 2, T + 20, Bm - 20, ns || 2, cA, 1);
+  label(x, 'Primario', cx - cw / 2 - 26, T - 12, cB, 'center', 12); label(x, 'Secundario', cx + cw / 2 + 26, T - 12, cA, 'center', 12);
+  label(x, `Vp = ${fmtS(r.Vp)} V`, cx - cw / 2 - 30, h / 2 - 8, cB, 'right', 12); label(x, `Ip = ${fmtS(r.Ip)} A`, cx - cw / 2 - 30, h / 2 + 10, cB, 'right', 12);
+  label(x, `Vs = ${fmtS(r.Vs)} V`, cx + cw / 2 + 30, h / 2 - 8, cA, 'left', 12); label(x, `Is = ${fmtS(r.Is)} A`, cx + cw / 2 + 30, h / 2 + 10, cA, 'left', 12);
+  if (r.Np) { label(x, `Np = ${fmtS(r.Np)}`, cx - cw / 2, Bm + 16, cB, 'center', 12); label(x, `Ns = ${fmtS(r.Ns)}`, cx + cw / 2, Bm + 16, cA, 'center', 12); }
+  label(x, `${r.tipo} · Vs/Vp = ${fmtS(r.rz)}`, cx, h - 8, ink, 'center', 13);
+}
+function drawLinea() {
+  const r = R, c = $('c0'), { x, w, h } = prep(c, () => 260), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cv = tok('--vel');
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Potencia que sale de la central: lo que llega (verde) y lo que se pierde (rojo)', 8, 14);
+  const bw = Math.min(110, (w - 80) / 2), top = 36, bh = h - 100;
+  [[r.a, w / 2 - bw - 18], [r.b, w / 2 + 18]].forEach(([d, X]) => {
+    const fl = Math.min(1, d.loss / r.p.P), hl = Math.max(fl > 0 ? 3 : 0, bh * fl);
+    x.fillStyle = cv; x.fillRect(X, top + hl, bw, bh - hl); x.fillStyle = cA; x.fillRect(X, top, bw, hl);
+    x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(X, top, bw, bh);
+    label(x, `${fmtS(d.V)} V`, X + bw / 2, top + bh + 18, ink, 'center', 13); label(x, `pierde ${fmtS(d.pct)} %`, X + bw / 2, top + bh + 36, cA, 'center', 12);
+  });
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ faraday: drawFaraday, instante: drawInstante, varilla: drawVarilla, alterna: drawAlterna, trafo: drawTrafo, linea: drawLinea })[st.sc](); }
+
+function plotT(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 210 : 200), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 66, Rr = w - 14, T = 24, B = h - 30, px = v => L + (v - o.xmin) / (o.xmax - o.xmin) * (Rr - L), py = v => B - (v - o.ymin) / (o.ymax - o.ymin) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sx = nice(o.xmax - o.xmin); x.textAlign = 'center';
+  for (let v = Math.ceil(o.xmin / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); x.strokeStyle = ln; x.beginPath(); x.moveTo(px(v), T); x.lineTo(px(v), B); x.stroke(); }
+  x.textAlign = 'right'; x.fillStyle = mu; [o.ymin, o.ymax].forEach(v => x.fillText(fmtS(v), L - 4, py(v) + 4));
+  if (o.ymin < 0 && o.ymax > 0) { x.strokeStyle = mu; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); x.fillText('0', L - 4, py(0) + 4); }
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, B); x.lineTo(Rr, B); x.moveTo(L, T); x.lineTo(L, B); x.stroke(); x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4);
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 3; x.setLineDash(s.dash || []); x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); x.setLineDash([]); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); });
+}
+const sampleF = (f, a, b, n = 160) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [t, f(t)]; });
+const padY = (lo, hi) => { if (!(hi - lo > 0)) { hi = lo + 1; } const m = (hi - lo) * 0.12; return [lo - m, hi + m]; };
+function drawPlots() {
+  const c1 = $('c1'), c2 = $('c2'), r = R; let show1 = false, show2 = false; c1.parentElement.hidden = false; c2.parentElement.hidden = false;
+  if (r && !r.err) {
+    const sc = st.sc, u = st.u;
+    if (sc === 'faraday') {
+      show1 = true; const p = r.p, f = t => { const k = t / p.dt; return r.N * (p.B0 + (p.B1 - p.B0) * k) * r.S * Math.cos((p.a0 + (p.a1 - p.a0) * k) * D2R); };
+      const pts = sampleF(f, 0, p.dt), ys = pts.map(q => q[1]), [lo, hi] = padY(Math.min(...ys), Math.max(...ys));
+      plotT(c1, { title: 'Flujo total N·Φ (Wb) frente al tiempo (s)', xl: 't (s)', xmin: 0, xmax: p.dt, ymin: lo, ymax: hi, series: [{ c: '--B', pts }, { c: '--A', lw: 1.8, dash: [6, 4], pts: [[0, r.N * r.f0], [p.dt, r.N * r.f1]] }], mk: [{ x: u * p.dt, y: f(u * p.dt), c: '--meet' }] });
+    } else if (sc === 'instante') {
+      show1 = true; const p = r.p, tmax = 1.5 * r.tm, f = t => p.N * (p.B0 + p.b1 * t + p.b2 * t * t) * r.S * r.c, pts = sampleF(f, 0, tmax);
+      const sl = -r.eps, f0 = f(p.t), tg = [[0, f0 - sl * p.t], [tmax, f0 + sl * (tmax - p.t)]], ys = pts.map(q => q[1]), [lo, hi] = padY(Math.min(...ys), Math.max(...ys));
+      plotT(c1, { title: 'Flujo total N·Φ (Wb) y tangente en t (la pendiente es −ε)', xl: 't (s)', xmin: 0, xmax: tmax, ymin: lo, ymax: hi, series: [{ c: '--B', pts }, { c: '--A', lw: 1.8, dash: [6, 4], pts: tg.map(q => [q[0], clamp(q[1], lo, hi)]) }], mk: [{ x: p.t, y: f0, c: '--meet' }, { x: u * tmax, y: f(u * tmax), c: '--vel' }] });
+    } else if (sc === 'varilla' && r.tri) {
+      show1 = true; const p = r.p, tmax = 1.5 * Math.max(p.t, 1e-9), f = t => 0.5 * p.B * p.v * p.v * t * t * Math.tan(p.ang * D2R), pts = sampleF(f, 0, tmax), hi = f(tmax) || 1;
+      plotT(c1, { title: 'Flujo Φ (Wb) desde el vértice; ε es la pendiente en t', xl: 't (s)', xmin: 0, xmax: tmax, ymin: 0, ymax: hi, series: [{ c: '--B', pts }, { c: '--A', lw: 1.8, dash: [6, 4], pts: [[0, f(p.t) - r.eps * p.t], [tmax, clamp(f(p.t) + r.eps * (tmax - p.t), 0, hi)]] }], mk: [{ x: p.t, y: f(p.t), c: '--meet' }] });
+    } else if (sc === 'alterna') {
+      show1 = show2 = true; const tmax = 2 * r.T, tt = u > 0 || st.playing ? u * tmax : r.p.t, ph = r.p.a0 * D2R;
+      const fp = t => r.NBS * Math.cos(r.w * t + ph), fe = t => r.em * Math.sin(r.w * t + ph);
+      plotT(c1, { title: 'Flujo Φ(t) (Wb) en dos periodos', xl: 't (s)', xmin: 0, xmax: tmax, ymin: -r.NBS * 1.15, ymax: r.NBS * 1.15, series: [{ c: '--B', pts: sampleF(fp, 0, tmax, 240) }], mk: [{ x: tt % tmax, y: fp(tt % tmax), c: '--meet' }] });
+      plotT(c2, { title: 'fem ε(t) (V)', xl: 't (s)', xmin: 0, xmax: tmax, ymin: -r.em * 1.15, ymax: r.em * 1.15, series: [{ c: '--A', pts: sampleF(fe, 0, tmax, 240) }], mk: [{ x: tt % tmax, y: fe(tt % tmax), c: '--meet' }] });
+    }
+  }
+  c1.parentElement.hidden = !show1; c2.parentElement.hidden = !show2;
+}
+function redraw() { drawScene(); drawPlots(); }
+
+/* ---------------- interfaz ---------------- */
+const ANIM = new Set(['faraday', 'instante', 'varilla', 'alterna']);
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); st.u = 0; update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = (md.note ? md.note + ' ' : '') + HINT[st.sc]; $('ctl').hidden = !ANIM.has(st.sc);
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  if (!st.playing || !R || R.err || !ANIM.has(st.sc)) { lastT = 0; return; }
+  st.u += dt / 4; if (st.u > 1) st.u -= 1; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (4 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (4 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; st.playing = false; $('bPlay').textContent = '▶ Animar (4 s)'; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
