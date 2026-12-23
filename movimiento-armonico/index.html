@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Movimiento armónico simple</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Oscilaciones</div>
+    <h1>Movimiento armónico simple</h1>
+    <p>Las ecuaciones x, v y a de un MAS con sus gráficas y energías, el periodo de un muelle, un péndulo o un sólido que flota, y el desfase entre dos oscilaciones.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (1 periodo = 3 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const TAU = 2 * Math.PI, G0 = 9.81;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis, on) => ({ id, lab, sel: opts, vis, on });
+const UNI = { m: ['m', 1], cm: ['cm', 0.01], mm: ['mm', 0.001] };
+const ukey = p => p.u;
+
+/* plot con eje x que admite valores negativos */
+function plotN(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 50, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin ?? 0, x0 = o.xmin ?? 0, px = v => L + (v - x0) / (o.xmax - x0) * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv - 1e-9) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sv * 1e-6 ? 0 : v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax - x0); x.textAlign = 'center'; for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); }
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.strokeStyle = mu; x.lineWidth = 1; if (y0 < 0) { x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); } if (x0 < 0) { x.beginPath(); x.moveTo(px(0), T); x.lineTo(px(0), B); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = s.lw || 2.6; x.setLineDash(s.dash || []); x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); x.setLineDash([]); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, cc]) => { x.fillStyle = tok(cc); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* ---------- Movimiento armónico simple ---------- */
+function mas(p) {
+  const sc = UNI[p.u][1]; let w, X0;
+  if (p.dat === 'T') w = TAU / p.per; else if (p.dat === 'f') w = TAU * p.fr; else if (p.dat === 'w') w = p.om; else { w = p.am / p.vm; X0 = p.vm * p.vm / p.am; }
+  if (X0 === undefined) X0 = p.x0 * sc;
+  if (!(w > 0 && X0 > 0 && isFinite(w) && isFinite(X0))) return { err: 'Revisa los datos: la amplitud y la frecuencia deben ser positivas.' };
+  const ph = p.phi * Math.PI, T = TAU / w, k = p.m * w * w;
+  const at = u => { const th = TAU * u + ph, x = X0 * Math.sin(th), v = w * X0 * Math.cos(th), a = -w * w * x; return { u, t: u * T, th, x, v, a, Ek: 0.5 * p.m * v * v, Ep: 0.5 * p.m * w * w * x * x }; };
+  const xs = p.xq * sc, out = Math.abs(xs) > X0 * (1 + 1e-9), vq = out ? NaN : w * Math.sqrt(Math.max(0, X0 * X0 - xs * xs)), E = 0.5 * p.m * w * w * X0 * X0;
+  return { sc, w, T, f: 1 / T, X0, vmax: w * X0, amax: w * w * X0, E, k, ph, at, xs, out, vq, Eq: { Ek: 0.5 * p.m * vq * vq, Ep: 0.5 * p.m * w * w * xs * xs }, phi0: Math.atan2(w * X0 * Math.sin(ph), w * X0 * Math.cos(ph)) };
+}
+/* ---------- Sistemas ---------- */
+function pendSim(L, g, th0, N) {
+  const w0 = Math.sqrt(g / L), th = th0 * Math.PI / 180;
+  let a = 1, b = Math.cos(th / 2); for (let i = 0; i < 20; i++) { const an = (a + b) / 2; b = Math.sqrt(a * b); a = an; }
+  const Tex = (TAU / w0) / a;
+  const steps = N, dt = 2 * Tex / steps, tab = [[0, th]]; let q = th, v = 0;
+  const f = (qq) => -w0 * w0 * Math.sin(qq);
+  for (let i = 1; i <= steps; i++) { const k1q = v, k1v = f(q), k2q = v + dt / 2 * k1v, k2v = f(q + dt / 2 * k1q), k3q = v + dt / 2 * k2v, k3v = f(q + dt / 2 * k2q), k4q = v + dt * k3v, k4v = f(q + dt * k3q); q += dt / 6 * (k1q + 2 * k2q + 2 * k3q + k4q); v += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); tab.push([i * dt, q]); }
+  return { w0, T0: TAU / w0, Tex, tab, th0: th };
+}
+function system(p) {
+  const s = p.sys; let r = {};
+  if (s === 'spring') { if (!(p.k > 0 && p.m > 0)) return { err: 'k y m deben ser positivas.' }; r = { keff: p.k, w: Math.sqrt(p.k / p.m), note: 'T = 2π√(m/k)' }; }
+  else if (s === 'two') { if (!(p.k > 0 && p.m > 0)) return { err: 'k y m deben ser positivas.' }; r = { keff: 2 * p.k, w: Math.sqrt(2 * p.k / p.m), note: 'dos muelles iguales: k eficaz = k₁ + k₂' }; }
+  else if (s === 'pend') { if (!(p.L > 0 && p.g > 0)) return { err: 'L y g deben ser positivas.' }; const sim = pendSim(p.L, p.g, p.th0, 600); r = { w: sim.w0, sim, note: 'T = 2π√(L/g)' }; }
+  else { if (!(p.M > 0 && p.rho > 0 && p.Ab > 0)) return { err: 'M, ρ y A deben ser positivas.' }; r = { w: Math.sqrt(p.rho * G0 * p.Ab / p.M), h: p.M / (p.rho * p.Ab), keff: p.rho * G0 * p.Ab, note: 'T = 2π√(M/(ρgA))' }; }
+  r.T = TAU / r.w; r.f = 1 / r.T; if (r.sim) { r.T = r.sim.Tex; r.f = 1 / r.T; }
+  r.A = s === 'pend' ? p.L * p.th0 * Math.PI / 180 : p.A / 100;
+  return r;
+}
+/* ---------- Desfase ---------- */
+function phase(p) {
+  if (!(p.T > 0 && p.x01 > 0 && p.x02 > 0)) return { err: 'La amplitud y el periodo deben ser positivos.' };
+  const w = TAU / p.T, d = (p.phi2 - p.phi1) * Math.PI, dn = ((d % TAU) + TAU) % TAU, dd = dn > Math.PI ? TAU - dn : dn;
+  return { w, d, dn, dd, dt: dd / TAU * p.T, lead: Math.abs(Math.sin(d)) < 1e-9 ? 0 : (dn < Math.PI ? 2 : 1) };
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = {
+  mas: { u: 'cm', x0: 4, dat: 'T', per: 2, fr: 0.5, om: 3.14, vm: 4, am: 35, phi: 0, m: 1, xq: 2, gr: 'xva' },
+  sis: { sys: 'spring', k: 240, m: 8.75, A: 5, L: 1, g: 9.81, th0: 10, M: 2, rho: 1000, Ab: 0.01 },
+  fase: { x01: 1.5, x02: 1.5, T: 1, phi1: 0, phi2: 0.5 }
+};
+const ghLab = { x: 'Desplazamiento x frente a t', v: 'Velocidad v frente a t', a: 'Aceleración a frente a t', xva: 'x, v y a juntas (cada una dividida por su máximo)', ax: 'Aceleración frente a desplazamiento', Et: 'Energías frente al tiempo', Ex: 'Energías frente al desplazamiento' };
+const MD = {
+  mas: {
+    name: 'MAS: ecuaciones, gráficas y energía',
+    fields: [SEL('u', 'Unidad de longitud para la amplitud', [['m', 'metros'], ['cm', 'centímetros'], ['mm', 'milímetros']]),
+      F('x0', 'Amplitud <span class="nt">x₀</span>', p => UNI[p.u][0], 1e-12, null, p => p.dat !== 'va'),
+      SEL('dat', 'Dato del movimiento', [['T', 'Conozco el periodo T'], ['f', 'Conozco la frecuencia f'], ['w', 'Conozco la frecuencia angular ω'], ['va', 'Conozco v máxima y a máxima']]),
+      F('per', 'Periodo <span class="nt">T</span>', 's', 1e-12, null, p => p.dat === 'T'), F('fr', 'Frecuencia <span class="nt">f</span>', 'Hz', 1e-12, null, p => p.dat === 'f'), F('om', 'Frecuencia angular <span class="nt">ω</span>', 'rad/s', 1e-12, null, p => p.dat === 'w'),
+      F('vm', 'Velocidad máxima', 'm/s', 1e-12, null, p => p.dat === 'va'), F('am', 'Aceleración máxima', 'm/s²', 1e-12, null, p => p.dat === 'va'),
+      F('phi', 'Fase inicial <span class="nt">φ</span> (x = x₀·sen(ωt + φ))', 'π rad', -4, 4), F('m', 'Masa <span class="nt">(para las energías)</span>', 'kg', 1e-12),
+      F('xq', 'Desplazamiento <span class="nt">x</span> para consultar v y energías', p => UNI[p.u][0], -1e9, null),
+      SEL('gr', 'Gráfica', Object.keys(ghLab).map(k => [k, ghLab[k]]))],
+    ex: [
+      ['Ej. 12.4: x₀ = 4,0 mm, f = 0,32 Hz, x = 4,0 mm en t = 0', { u: 'mm', x0: 4, dat: 'f', fr: 0.32, phi: 0.5, m: 1, xq: 2, gr: 'x' }],
+      ['Ej. 12.5: x₀ = 2,0 cm y T = 0,20 s', { u: 'cm', x0: 2, dat: 'T', per: 0.2, phi: 0, m: 1, xq: 1, gr: 'xva' }],
+      ['Ej. 12.3: ω = 5,0 rad/s y x₀ = 6 cm (gráfica a–x)', { u: 'cm', x0: 6, dat: 'w', om: 5, phi: 0, m: 1, xq: 3, gr: 'ax' }],
+      ['Ej. 12.8: vmax = 4,0 m/s y amax = 35 m/s²', { dat: 'va', vm: 4, am: 35, phi: 0, m: 1, xq: 0, gr: 'xva' }],
+      ['Ej. 12.7: 40 g, ω = 100 rad/s y x₀ = 2,00 cm (E = 80 mJ)', { u: 'cm', x0: 2, dat: 'w', om: 100, phi: 0, m: 0.04, xq: 2, gr: 'Ex' }],
+      ['Ej. 12.6: 0,40 kg, E = 80 mJ y x₀ = 4,0 cm', { u: 'cm', x0: 4, dat: 'w', om: 15.811, phi: 0, m: 0.4, xq: 2, gr: 'Ex' }],
+      ['Ej. 12.9: 0,25 kg, T = 0,35 s y x₀ = 14,1 cm', { u: 'cm', x0: 14.1, dat: 'T', per: 0.35, phi: 0, m: 0.25, xq: 8, gr: 'Et' }],
+      ['P21: x₀ = 5,0 cm y T = 0,25 s', { u: 'cm', x0: 5, dat: 'T', per: 0.25, phi: 0, m: 1, xq: 2, gr: 'xva' }],
+      ['P36: 0,12 kg, x₀ = 15 cm y T = 2,0 s', { u: 'cm', x0: 15, dat: 'T', per: 2, phi: 0, m: 0.12, xq: 9, gr: 'Ex' }],
+      ['P41: Ek = Ep cuando x = x₀/√2 (x₀ = 4,2 cm)', { u: 'cm', x0: 4.2, dat: 'T', per: 1, phi: 0, m: 1, xq: 2.97, gr: 'Ex' }],
+      ['Comprueba 6b: x₀ = 0,20 m, T = 1,5 s y φ = π/2', { u: 'm', x0: 0.2, dat: 'T', per: 1.5, phi: 0.5, m: 1, xq: 0.1, gr: 'x' }]
+    ]
+  },
+  sis: {
+    name: 'Sistemas que oscilan: muelle, péndulo, flotación',
+    fields: [SEL('sys', 'Sistema', [['spring', 'Masa en un muelle'], ['two', 'Masa con dos muelles iguales'], ['pend', 'Péndulo simple'], ['float', 'Sólido que flota en un líquido']]),
+      F('k', 'Constante del muelle <span class="nt">k</span>', 'N/m', 1e-9, null, p => p.sys === 'spring' || p.sys === 'two'), F('m', 'Masa <span class="nt">m</span>', 'kg', 1e-9, null, p => p.sys === 'spring' || p.sys === 'two'),
+      F('A', 'Amplitud', 'cm', 1e-9, null, p => p.sys !== 'pend'),
+      F('L', 'Longitud del hilo <span class="nt">L</span>', 'm', 1e-9, null, p => p.sys === 'pend'), F('g', 'Gravedad <span class="nt">g</span>', 'm/s²', 1e-9, null, p => p.sys === 'pend'), F('th0', 'Ángulo inicial <span class="nt">θ₀</span>', '°', 0.01, 170, p => p.sys === 'pend'),
+      F('M', 'Masa del sólido <span class="nt">M</span>', 'kg', 1e-9, null, p => p.sys === 'float'), F('rho', 'Densidad del líquido <span class="nt">ρ</span>', 'kg/m³', 1e-9, null, p => p.sys === 'float'), F('Ab', 'Sección del sólido <span class="nt">A</span>', 'm²', 1e-9, null, p => p.sys === 'float')],
+    ex: [
+      ['P7: k = 240 N/m y T = 1,2 s → m = 8,75 kg', { sys: 'spring', k: 240, m: 8.75, A: 5 }],
+      ['Comprueba 3: la mitad de masa y el doble de k → T se divide entre 2', { sys: 'spring', k: 480, m: 4.375, A: 5 }],
+      ['P16: dos muelles de 120 N/m con un bloque de 2,0 kg', { sys: 'two', k: 120, m: 2, A: 5 }],
+      ['P5: péndulo de periodo 1,0 s → L ≈ 0,25 m', { sys: 'pend', L: 0.2482, g: 9.81, th0: 5 }],
+      ['Péndulo con ángulo grande: el periodo ya no es el de la fórmula', { sys: 'pend', L: 1, g: 9.81, th0: 60 }],
+      ['P19: bloque de 2,0 kg y 0,010 m² que flota en agua', { sys: 'float', M: 2, rho: 1000, Ab: 0.01, A: 2 }]
+    ]
+  },
+  fase: {
+    name: 'Desfase entre dos oscilaciones',
+    fields: [F('x01', 'Amplitud de la oscilación 1', 'cm', 1e-9), F('x02', 'Amplitud de la oscilación 2', 'cm', 1e-9), F('T', 'Periodo de las dos', 's', 1e-9), F('phi1', 'Fase inicial <span class="nt">φ₁</span>', 'π rad', -4, 4), F('phi2', 'Fase inicial <span class="nt">φ₂</span>', 'π rad', -4, 4)],
+    ex: [
+      ['Fig. 12.12: dos picos separados 0,25 s con T = 1,0 s → Δφ = π/2', { x01: 1.5, x02: 1.5, T: 1, phi1: 0, phi2: 0.5 }],
+      ['Comprueba 5: desfase de 0,25 s con T = 2,0 s → π/4', { x01: 4, x02: 4, T: 2, phi1: 0, phi2: 0.25 }],
+      ['P10: oscilaciones en oposición (Δφ = π)', { x01: 4, x02: 4, T: 2, phi1: 0, phi2: 1 }],
+      ['Misma fase (Δφ = 0)', { x01: 3, x02: 3, T: 1.5, phi1: 0.3, phi2: 0.3 }]
+    ]
+  }
+};
+const st = { sc: 'mas', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
+let R = null;
+const par = () => st.par[st.sc];
+
+function solve() { const p = par(); R = st.sc === 'mas' ? mas(p) : st.sc === 'sis' ? system(p) : phase(p); return R; }
+const hintTxt = () => st.sc === 'mas' ? 'Cambia la amplitud, el periodo y la fase y mueve «Avance» (o pulsa animar) para ver la masa, la velocidad (rojo) y la aceleración (azul) en cada instante, y las gráficas.' : st.sc === 'sis' ? 'El periodo de un oscilador armónico depende solo de sus propiedades (m, k, L, g, ρ, A), no de la amplitud. En el péndulo con ángulos grandes deja de serlo.' : 'Dos oscilaciones con el mismo periodo pueden ir desfasadas porque empezaron a observarse en instantes distintos: Δφ = Δt/T · 2π.';
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'mas') {
+    const c = r.at(st.u), un = UNI[p.u][0], X = v => fmtS(v / r.sc);
+    o.rows.push(row('Periodo T', fmtS(r.T), 's', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Frecuencia angular ω', fmtS(r.w), 'rad/s', true));
+    if (p.dat === 'va') o.rows.push(row('Amplitud x₀ = vmax²/amax', fmtS(r.X0), 'm', true));
+    o.rows2.push(row('Velocidad máxima ω·x₀', fmtS(r.vmax), 'm/s', true), row('Aceleración máxima ω²·x₀', fmtS(r.amax), 'm/s²', true), row('Energía total ½·m·ω²·x₀²', fmtS(r.E), 'J'),
+      row(`En el instante t = ${fmtS(c.t)} s: x`, X(c.x), un), row('v', fmtS(c.v), 'm/s'), row('a', fmtS(c.a), 'm/s²'), row('Ek / Ep', `${fmtS(c.Ek)} / ${fmtS(c.Ep)}`, 'J'));
+    if (r.out) o.rows2.push(row('Para el x consultado', 'fuera de la amplitud', '')); else o.rows2.push(row(`Para x = ${fmtS(p.xq)} ${un}: |v|`, fmtS(r.vq), 'm/s', true), row('Ek / Ep', `${fmtS(r.Eq.Ek)} / ${fmtS(r.Eq.Ep)}`, 'J', true));
+    o.means.push(`<p><b>Ecuaciones:</b> x = x₀·sen(ωt + φ), v = ω·x₀·cos(ωt + φ), a = −ω²·x. Con ω = 2π/T = 2π·f = ${fmtS(r.w)} rad/s.</p>`);
+    o.means.push(`<p>v<sub>max</sub> = ω·x₀ = ${fmtS(r.w)}·${fmtS(r.X0)} = <b>${fmtS(r.vmax)} m/s</b>; a<sub>max</sub> = ω²·x₀ = <b>${fmtS(r.amax)} m/s²</b>. ${p.dat === 'va' ? 'Al dividir: ω = a<sub>max</sub>/v<sub>max</sub> y x₀ = v<sub>max</sub>²/a<sub>max</sub>.' : ''}</p>`);
+    o.means.push(`<p><b>Velocidad según el desplazamiento:</b> v = ±ω·√(x₀² − x²). Las energías son E<sub>p</sub> = ½mω²x², E<sub>k</sub> = ½mω²(x₀² − x²) y E = ½mω²x₀²: la suma es constante.</p>`);
+    const ph0 = Math.abs(p.phi % 2) < 1e-9 ? 'empieza en el centro moviéndose hacia x positivos' : Math.abs((p.phi - 0.5) % 2) < 1e-9 ? 'empieza en el extremo positivo (x = x₀)' : '';
+    if (ph0) o.means.push(`<p class="note">Con φ = ${fmtS(p.phi)}·π el oscilador ${ph0}.</p>`);
+  } else if (st.sc === 'sis') {
+    const un = 'cm';
+    o.rows.push(row('Periodo T', fmtS(r.T), 's', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Frecuencia angular ω', fmtS(r.w), 'rad/s'));
+    if (p.sys === 'pend') { const s = r.sim; o.rows2.push(row('Periodo de la fórmula 2π√(L/g)', fmtS(s.T0), 's', true), row('Periodo exacto con este ángulo', fmtS(s.Tex), 's', true), row('Diferencia', fmtS((s.Tex / s.T0 - 1) * 100), '%'));
+      o.means.push(`<p>T = 2π√(L/g) = 2π·√(${fmtS(p.L)}/${fmtS(p.g)}) = <b>${fmtS(s.T0)} s</b>. No depende de la masa de la pesa.</p>`, `<p>La fórmula supone ángulos pequeños (sen θ ≈ θ). Con θ₀ = ${fmtS(p.th0)}° el periodo real es ${fmtS(s.Tex)} s, ${fmtS((s.Tex / s.T0 - 1) * 100)} % mayor.</p>`); }
+    else if (p.sys === 'float') { o.rows2.push(row('Profundidad sumergida en equilibrio', fmtS(r.h), 'm'), row('Fuerza recuperadora por metro (ρ·g·A)', fmtS(r.keff), 'N/m'));
+      o.means.push(`<p>Al hundir el sólido una distancia x aparece una fuerza extra de empuje ρ·g·A·x hacia arriba: F = −(ρgA)·x, es decir, MAS con k = ρgA = ${fmtS(r.keff)} N/m.</p>`, `<p>T = 2π√(M/k) = 2π√(M/(ρgA)) = <b>${fmtS(r.T)} s</b>.</p>`); }
+    else { o.rows2.push(row('Constante equivalente', fmtS(r.keff), 'N/m'), row('Velocidad máxima ω·A', fmtS(r.w * r.A), 'm/s'), row('Aceleración máxima ω²·A', fmtS(r.w * r.w * r.A), 'm/s²'));
+      o.means.push(`<p>${r.note}. T = 2π√(m/k<sub>ef</sub>) = 2π·√(${fmtS(p.m)}/${fmtS(r.keff)}) = <b>${fmtS(r.T)} s</b>.</p>`);
+      if (p.sys === 'two') o.means.push('<p class="note">Tanto si los dos muelles están al mismo lado del bloque como si están a lados opuestos, cada uno aporta su fuerza recuperadora: k eficaz = 2k y el periodo es el mismo.</p>'); }
+    o.means.push('<p class="note">El periodo no depende de la amplitud: prueba a cambiarla y comprueba que T no cambia (salvo en el péndulo con ángulos grandes).</p>');
+  } else {
+    o.rows.push(row('Desfase Δφ = φ₂ − φ₁', fmtS(r.d), 'rad', true), row('En grados', fmtS(r.d / Math.PI * 180), '°'), row('Desfase entre 0 y π', fmtS(r.dd), 'rad', true));
+    o.rows2.push(row('Separación temporal entre picos Δt', fmtS(r.dt), 's', true), row('Periodo', fmtS(p.T), 's'), row('Frecuencia angular ω', fmtS(r.w), 'rad/s'));
+    o.means.push(`<p>Δφ = |φ₁ − φ₂| = ${fmtS(Math.abs(p.phi2 - p.phi1))}·π = ${fmtS(r.dd)} rad (${fmtS(r.dd / Math.PI * 180)}°).</p>`, `<p>Del retraso entre picos: Δφ = Δt/T · 2π ⇒ Δt = ${fmtS(r.dt)} s con T = ${fmtS(p.T)} s.</p>`);
+    o.means.push(r.dd < 1e-9 ? '<p>Están <b>en fase</b>: suben y bajan a la vez.</p>' : Math.abs(r.dd - Math.PI) < 1e-9 ? '<p>Están <b>en oposición de fase</b> (Δφ = π): cuando una está arriba, la otra está abajo.</p>' : `<p>La oscilación ${r.lead} va adelantada respecto a la otra (sus picos llegan antes).</p>`);
+    o.means.push('<p class="note">Un punto que gira en una circunferencia a velocidad angular ω tiene proyecciones x e y que son MAS desfasados π/2. Es el diagrama de fasores de la izquierda.</p>');
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function zig(x, xa, xb, y, n, amp, col) { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(xa, y); const L = xb - xa, s = Math.min(14, L * 0.12); x.lineTo(xa + s, y); for (let i = 0; i < n; i++) x.lineTo(xa + s + (L - 2 * s) * (i + 0.5) / n, y + (i % 2 ? amp : -amp)); x.lineTo(xb - s, y); x.lineTo(xb, y); x.stroke(); }
+function wallV(x, X, y0, y1, side, ink) { line(x, X, y0, X, y1, ink, 3); x.strokeStyle = ink; x.lineWidth = 1.3; for (let y = y0; y < y1; y += 8) { x.beginPath(); x.moveTo(X, y); x.lineTo(X + side * 8, y + 8); x.stroke(); } }
+function springScene(x, w, f, o) { // f: -1..1 posición relativa; o: {vf, af, two, vText}
+  const ink = tok('--ink'), mu = tok('--muted'), cy = 74, bw = 44, mid = w / 2, px = Math.min(130, (w - 150) / 2), cx = mid + f * px, wl = 18, wr = w - 18;
+  wallV(x, wl, cy - 34, cy + 34, 1, ink); const two = o.two === 'opp'; if (two) wallV(x, wr, cy - 34, cy + 34, -1, ink);
+  const bl = cx - bw / 2, br = cx + bw / 2;
+  if (o.two === 'par') { zig(x, wl, bl, cy - 12, 10, 7, ink); zig(x, wl, bl, cy + 12, 10, 7, ink); } else zig(x, wl, bl, cy, 10, 9, ink);
+  if (two) zig(x, br, wr, cy, 10, 9, ink);
+  line(x, mid, cy - 48, mid, cy + 48, mu, 1.4); x.setLineDash([4, 3]); x.setLineDash([]);
+  x.fillStyle = tok('--B'); x.globalAlpha = 0.28; x.fillRect(bl, cy - 20, bw, 40); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(bl, cy - 20, bw, 40);
+  line(x, mid - px, cy + 44, mid - px, cy + 58, mu, 1.4); line(x, mid + px, cy + 44, mid + px, cy + 58, mu, 1.4); label(x, '−x₀', mid - px, cy + 70, mu, 'center', 10); label(x, '0', mid, cy + 70, mu, 'center', 10); label(x, '+x₀', mid + px, cy + 70, mu, 'center', 10);
+  line(x, wl, cy + 58, wr, cy + 58, mu, 1);
+  if (o.vf !== undefined) { if (Math.abs(o.vf) > 0.03) arrow(x, cx, cy - 32, cx + o.vf * 70, cy - 32, tok('--A'), 3); if (Math.abs(o.af) > 0.03) arrow(x, cx, cy + 32, cx + o.af * 70, cy + 32, tok('--B'), 3); label(x, 'v', cx + (o.vf >= 0 ? 8 : -8) + o.vf * 70, cy - 36, tok('--A'), o.vf >= 0 ? 'left' : 'right', 11); label(x, 'a', cx + (o.af >= 0 ? 8 : -8) + o.af * 70, cy + 36, tok('--B'), o.af >= 0 ? 'left' : 'right', 11); }
+}
+function drawMas() {
+  const c = $('c0'), p = par(), { x, w } = prep(c, () => 160), r = R, q = r.at(st.u), mu = tok('--muted');
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`Masa en un muelle · t = ${fmtS(q.t)} s (${fmtS(st.u)} T) · rojo: velocidad, azul: aceleración`, 8, 14);
+  springScene(x, w, q.x / r.X0, { vf: q.v / r.vmax, af: q.a / r.amax });
+}
+function drawSis() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => p.sys === 'pend' ? 210 : 160), ink = tok('--ink'), mu = tok('--muted'), u = st.u; x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left';
+  if (p.sys === 'spring' || p.sys === 'two') { x.fillText(`${p.sys === 'two' ? 'Dos muelles' : 'Muelle'} · t = ${fmtS(u * r.T)} s`, 8, 14); springScene(x, w, Math.cos(TAU * u), { two: p.sys === 'two' ? 'opp' : '' }); }
+  else if (p.sys === 'pend') {
+    x.fillText(`Péndulo · θ₀ = ${fmtS(p.th0)}° · t = ${fmtS(u * r.T)} s`, 8, 14); const px0 = w / 2, py0 = 26, Lp = 150, tab = r.sim.tab, idx = clamp(Math.round(u * 300), 0, tab.length - 1), th = tab[idx][1];
+    line(x, px0 - 50, py0, px0 + 50, py0, ink, 4); x.setLineDash([4, 4]); line(x, px0, py0, px0, py0 + Lp + 10, mu, 1.2); x.setLineDash([]);
+    const bx = px0 + Lp * Math.sin(th), by = py0 + Lp * Math.cos(th); line(x, px0, py0, bx, by, ink, 2); x.fillStyle = tok('--B'); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.arc(bx, by, 14, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = tok('--A'); x.lineWidth = 1.6; x.beginPath(); x.arc(px0, py0, 40, Math.PI / 2 - Math.abs(th), Math.PI / 2, false); x.stroke(); label(x, `θ = ${fmtS(th * 180 / Math.PI)}°`, px0 + 48, py0 + 46, tok('--A'), 'left', 11);
+  } else {
+    x.fillText(`Flotación · t = ${fmtS(u * r.T)} s`, 8, 14); const wlv = 90, bwd = 70, y = Math.cos(TAU * u) * 22, top = wlv - 38 + y, hh = 62;
+    x.fillStyle = tok('--B'); x.globalAlpha = 0.18; x.fillRect(w / 2 - 110, wlv, 220, 66); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.moveTo(w / 2 - 110, wlv - 30); x.lineTo(w / 2 - 110, wlv + 66); x.lineTo(w / 2 + 110, wlv + 66); x.lineTo(w / 2 + 110, wlv - 30); x.stroke();
+    x.fillStyle = tok('--A'); x.globalAlpha = 0.3; x.fillRect(w / 2 - bwd / 2, top, bwd, hh); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(w / 2 - bwd / 2, top, bwd, hh);
+    x.setLineDash([5, 4]); line(x, w / 2 - 110, wlv, w / 2 + 110, wlv, tok('--vel'), 1.6); x.setLineDash([]); label(x, 'nivel del líquido', w / 2 - 106, wlv - 6, tok('--vel'), 'left', 10);
+  }
+}
+function drawPhase() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 190), ink = tok('--ink'), mu = tok('--muted'), cx = Math.min(w * 0.3, 130), cy = 100, Rr = 66;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Diagrama de fasores: la proyección sobre el eje horizontal es x', 8, 14);
+  x.strokeStyle = mu; x.lineWidth = 1.3; x.beginPath(); x.arc(cx, cy, Rr, 0, 7); x.stroke(); line(x, cx - Rr - 8, cy, cx + Rr + 8, cy, mu, 1); line(x, cx, cy - Rr - 8, cx, cy + Rr + 8, mu, 1);
+  const cols = ['--A', '--B'], th = [r.w * st.u * p.T + p.phi1 * Math.PI, r.w * st.u * p.T + p.phi2 * Math.PI];
+  th.forEach((a, i) => { const ex = cx + Rr * Math.sin(a), ey = cy - Rr * Math.cos(a); arrow(x, cx, cy, ex, ey, tok(cols[i]), 2.6); x.setLineDash([3, 3]); line(x, ex, ey, ex, cy, tok(cols[i]), 1.2); x.setLineDash([]); x.fillStyle = tok(cols[i]); x.beginPath(); x.arc(ex, cy, 4, 0, 7); x.fill(); });
+  const x0p = cx + Rr + 40, lx = x0p, wd = Math.max(80, w - lx - 20), amax = Math.max(p.x01, p.x02);
+  line(x, lx, 80, lx + wd, 80, mu, 1.2); line(x, lx, 150, lx + wd, 150, mu, 1.2); [[p.x01, 0, 80], [p.x02, 1, 150]].forEach(([A, i, yy]) => { const xv = A * Math.sin(th[i]), X = lx + wd / 2 + xv / amax * (wd / 2 - 12); x.fillStyle = tok(cols[i]); x.globalAlpha = 0.3; x.fillRect(X - 14, yy - 14, 28, 28); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(X - 14, yy - 14, 28, 28); label(x, `x${i + 1} = ${fmtS(xv)} cm`, lx, yy - 22, tok(cols[i]), 'left', 10); });
+  line(x, lx + wd / 2, 58, lx + wd / 2, 168, mu, 1);
+  label(x, `Δφ = ${fmtS(r.dd)} rad`, w - 8, 182, tok('--meet'), 'right', 11);
+}
+function drawScene() {
+  const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; }
+  if (st.sc === 'mas') drawMas(); else if (st.sc === 'sis') drawSis(); else drawPhase();
+}
+function drawPlotMain() {
+  const c = $('c1'), p = par(), r = R; if (!r || r.err) { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  const N = 200;
+  if (st.sc === 'mas') {
+    const un = UNI[p.u][0], T2 = 2 * r.T, cur = r.at(st.u), g = p.gr, pts = f => { const a = []; for (let i = 0; i <= N; i++) { const u = 2 * i / N, q = r.at(u); a.push([q.t, f(q)]); } return a; };
+    if (g === 'x' || g === 'v' || g === 'a') {
+      const f = { x: q => q.x / r.sc, v: q => q.v, a: q => q.a }[g], M = { x: r.X0 / r.sc, v: r.vmax, a: r.amax }[g], yl = { x: `x (${un})`, v: 'v (m/s)', a: 'a (m/s²)' }[g], col = { x: '--B', v: '--A', a: '--vel' }[g];
+      plotN(c, { title: ghLab[g], xl: 't (s)', yl, xmax: T2, xmin: 0, ymin: -M * 1.25, ymax: M * 1.25, series: [{ c: col, pts: pts(f) }], mk: [{ x: cur.t, y: f(cur), c: '--ink' }], vl: [{ x: r.T, c: '--meet' }] });
+    } else if (g === 'xva') {
+      plotN(c, { title: ghLab.xva, xl: 't (s)', yl: '', xmax: T2, xmin: 0, ymin: -1.25, ymax: 1.25, series: [{ c: '--B', pts: pts(q => q.x / r.X0) }, { c: '--A', pts: pts(q => q.v / r.vmax) }, { c: '--vel', pts: pts(q => q.a / r.amax) }], leg: [['x/x₀', '--B'], ['v/vmax', '--A'], ['a/amax', '--vel']], mk: [{ x: cur.t, y: cur.x / r.X0, c: '--B' }, { x: cur.t, y: cur.v / r.vmax, c: '--A' }, { x: cur.t, y: cur.a / r.amax, c: '--vel' }], vl: [{ x: r.T, c: '--meet' }] });
+    } else if (g === 'ax') {
+      const X = r.X0 / r.sc; plotN(c, { title: ghLab.ax, xl: `x (${un})`, yl: 'a (m/s²)', xmin: -X * 1.2, xmax: X * 1.2, ymin: -r.amax * 1.2, ymax: r.amax * 1.2, series: [{ c: '--B', pts: [[-X, r.w * r.w * r.X0], [X, -r.w * r.w * r.X0]] }], mk: [{ x: cur.x / r.sc, y: cur.a, c: '--ink' }] });
+    } else if (g === 'Et') {
+      plotN(c, { title: ghLab.Et, xl: 't (s)', yl: 'E (J)', xmax: T2, xmin: 0, ymin: 0, ymax: r.E * 1.25, series: [{ c: '--B', pts: pts(q => q.Ep) }, { c: '--A', pts: pts(q => q.Ek) }, { c: '--ink', pts: [[0, r.E], [T2, r.E]], lw: 1.8, dash: [6, 4] }], leg: [['Ep', '--B'], ['Ek', '--A'], ['E total', '--ink']], mk: [{ x: cur.t, y: cur.Ep, c: '--B' }, { x: cur.t, y: cur.Ek, c: '--A' }] });
+    } else {
+      const X = r.X0 / r.sc, sx = []; for (let i = 0; i <= N; i++) sx.push(-X + 2 * X * i / N);
+      const mk = [{ x: cur.x / r.sc, y: cur.Ep, c: '--B' }, { x: cur.x / r.sc, y: cur.Ek, c: '--A' }]; if (!r.out) { mk.push({ x: p.xq, y: r.Eq.Ep, c: '--B', t: 'Ep' }, { x: p.xq, y: r.Eq.Ek, c: '--A', t: 'Ek' }); }
+      plotN(c, { title: ghLab.Ex, xl: `x (${un})`, yl: 'E (J)', xmin: -X * 1.1, xmax: X * 1.1, ymin: 0, ymax: r.E * 1.25, series: [{ c: '--B', pts: sx.map(v => [v, 0.5 * p.m * r.w * r.w * (v * r.sc) ** 2]) }, { c: '--A', pts: sx.map(v => [v, 0.5 * p.m * r.w * r.w * (r.X0 ** 2 - (v * r.sc) ** 2)]) }, { c: '--ink', pts: [[-X, r.E], [X, r.E]], lw: 1.8, dash: [6, 4] }], leg: [['Ep', '--B'], ['Ek', '--A'], ['E total', '--ink']], mk });
+    }
+  } else if (st.sc === 'sis') {
+    const T2 = 2 * r.T, pts = [], pts2 = []; let M;
+    if (p.sys === 'pend') { const s = r.sim; M = s.th0 * 180 / Math.PI; s.tab.forEach((q, i) => { if (i % 3 === 0) { pts.push([q[0], q[1] * 180 / Math.PI]); pts2.push([q[0], M * Math.cos(s.w0 * q[0])]); } });
+      plotN(c, { title: 'Ángulo frente al tiempo: péndulo real y fórmula de ángulos pequeños', xl: 't (s)', yl: 'θ (°)', xmax: s.tab[s.tab.length - 1][0], xmin: 0, ymin: -M * 1.25, ymax: M * 1.25, series: [{ c: '--B', pts: pts2, dash: [6, 4] }, { c: '--A', pts }], leg: [['fórmula', '--B'], ['péndulo real', '--A']], mk: [{ x: st.u * r.T, y: s.tab[clamp(Math.round(st.u * 300), 0, s.tab.length - 1)][1] * 180 / Math.PI, c: '--ink' }] });
+    } else { M = p.A; for (let i = 0; i <= N; i++) { const t = T2 * i / N; pts.push([t, M * Math.cos(r.w * t)]); } plotN(c, { title: 'Desplazamiento frente al tiempo', xl: 't (s)', yl: 'x (cm)', xmax: T2, xmin: 0, ymin: -M * 1.25, ymax: M * 1.25, series: [{ c: '--B', pts }], mk: [{ x: st.u * r.T, y: M * Math.cos(TAU * st.u), c: '--ink' }], vl: [{ x: r.T, c: '--meet' }] }); }
+  } else {
+    const T2 = 2 * p.T, f = (A, ph) => { const a = []; for (let i = 0; i <= N; i++) { const t = T2 * i / N; a.push([t, A * Math.sin(r.w * t + ph * Math.PI)]); } return a; }, M = Math.max(p.x01, p.x02), t = st.u * p.T;
+    plotN(c, { title: 'Las dos oscilaciones', xl: 't (s)', yl: 'x (cm)', xmax: T2, xmin: 0, ymin: -M * 1.3, ymax: M * 1.3, series: [{ c: '--A', pts: f(p.x01, p.phi1) }, { c: '--B', pts: f(p.x02, p.phi2) }], leg: [['1', '--A'], ['2', '--B']], mk: [{ x: t, y: p.x01 * Math.sin(r.w * t + p.phi1 * Math.PI), c: '--A' }, { x: t, y: p.x02 * Math.sin(r.w * t + p.phi2 * Math.PI), c: '--B' }] });
+  }
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${typeof fd.u === 'function' ? fd.u(p) : fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { const old = p[fd.id]; p[fd.id] = e.target.value; if (fd.id === 'sys' || fd.id === 'dat') st.u = 0; buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = hintTxt();
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
+  if (!st.playing || !R || R.err) { lastT = 0; return; }
+  st.u += dt / 3; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (1 periodo = 3 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (1 periodo = 3 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
