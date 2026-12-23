@@ -17,7 +17,6 @@
       <ul class="menu">
         <li><a href="index.html">Inicio</a></li>
         <li><a href="sobre-mi.html">Sobre mí</a></li>
-        <li><a href="simuladores.html">Simuladores</a></li>
         <li><a href="recursos-eso.html">Recursos ESO</a></li>
         <li><a href="recursos-bachillerato.html" aria-current="page">Recursos Bachillerato</a></li>
         <li><a href="otros-recursos.html">Otros recursos</a></li>
@@ -33,20 +32,263 @@
         <p class="eyebrow">Recursos Bachillerato</p>
         <h1>Recursos interactivos.</h1>
         <p class="lead">Despliega lo que necesites.</p>
+        <div class="topics"><a class="topic" style="padding:8px 16px" href="#mecanica">Mecánica</a><a class="topic" style="padding:8px 16px" href="#calor">Calor y termodinámica</a><a class="topic" style="padding:8px 16px" href="#ondas">Ondas y óptica</a><a class="topic" style="padding:8px 16px" href="#electromagnetismo">Electromagnetismo</a><a class="topic" style="padding:8px 16px" href="#moderna">Física moderna</a><a class="topic" style="padding:8px 16px" href="#informatica">Informática</a></div>
       </div>
     </section>
 
-    <section class="alt" style="padding-top:56px">
+    <section class="alt" id="mecanica" style="padding-block:48px">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2>Mecánica</h2>
+          <p>Cinemática, dinámica, energía, choques, fluidos y gravitación.</p>
+        </div>
+      </div>
       <div class="wrap resources">
-        <details class="resource" id="optica-espejos-lentes">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Espejos y lentes</h3></span></summary>
+        <details class="resource" id="movimiento-rectilineo">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Movimiento rectilíneo (MRU, MRUA y caída libre)</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Espejos cóncavo, convexo y plano y lentes convergente y divergente. Arrastra el objeto, el centro C o el foco F′: los rayos principales construyen la imagen y se calcula con las normas DIN.</p>
+            <p class="muted">Uno o dos móviles en horizontal o en vertical: MRU, MRUA, frenadas, caída libre y lanzamientos hacia arriba o hacia abajo. Observador en el punto de salida o en otro punto, encuentros y alcances, gráficas x–t, v–t y a–t, resolución paso a paso y cálculo de cualquier dato a partir de otro.</p>
             <div class="embed-wrap">
-              <iframe src="optica-espejos-lentes/index.html?embed" data-autoheight
-                title="Simulador de espejos y lentes" allowfullscreen loading="lazy"></iframe>
+              <iframe src="movimiento-rectilineo/index.html?embed" data-autoheight
+                title="Simulador de movimiento rectilíneo" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="optica-espejos-lentes/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="movimiento-rectilineo/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="tiro-parabolico">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Tiro parabólico</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Los tres casos: desde el suelo, horizontal desde una altura y oblicuo desde una altura. Calcula el tiempo en llegar al suelo, alcance, altura máxima y velocidad final, o halla v₀, θ o h a partir de otro dato.</p>
+            <div class="embed-wrap">
+              <iframe src="tiro-parabolico/index.html?embed" data-autoheight
+                title="Simulador de tiro parabólico" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="tiro-parabolico/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="movimiento-circular">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Movimiento circular</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Periodo, frecuencia, velocidad angular, velocidad lineal y aceleración centrípeta enlazados (escribe cualquiera y se calculan las demás), con el triángulo de Δv. Y las fuerzas que lo producen: masa atada a una cuerda, coche en una curva, círculo vertical, péndulo cónico y persona pegada a la pared de un cilindro que gira. Incluye los ejemplos del tema: Tierra, ecuador, estrella de neutrones.</p>
+            <div class="embed-wrap">
+              <iframe src="movimiento-circular/index.html?embed" data-autoheight
+                title="Simulador de movimiento circular" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="movimiento-circular/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="dinamica-plano">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Dinámica en el plano</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Uno o dos cuerpos (en contacto, unidos por una cuerda o por una polea) sobre superficie horizontal o inclinada, con o sin rozamiento; también la máquina de Atwood y el ascensor con báscula, y la gráfica del rozamiento según la fuerza aplicada. Elige la incógnita y obtén el diagrama de fuerzas con su descomposición y la resolución paso a paso.</p>
+            <div class="embed-wrap">
+              <iframe src="dinamica-plano/index.html?embed" data-autoheight
+                title="Simulador de dinámica en el plano" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="dinamica-plano/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="energia-mecanica">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Energía mecánica</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Mueve el cursor por el camino y mira cómo se reparten la energía cinética, la potencial gravitatoria, la elástica y la térmica, con barras en el cursor y gráfica a lo largo del recorrido. Situaciones: tobogán que puedes redibujar, péndulo, muelle (inclinado, horizontal o vertical), bucle y lanzamiento desde una mesa. Con rozamiento opcional, y con la rapidez mínima para llegar al final, la compresión máxima del muelle o la altura mínima para dar la vuelta al bucle.</p>
+            <div class="embed-wrap">
+              <iframe src="energia-mecanica/index.html?embed" data-autoheight
+                title="Simulador de energía mecánica" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="energia-mecanica/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="potencia-rendimiento">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Potencia y rendimiento</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">La potencia como P = F·v = E/t y el reparto entre lo útil y lo que se pierde, con un diagrama de flujo (de Sankey) y su gráfica. Situaciones: un vehículo en una cuesta (potencia del motor y rapidez máxima), dos cuerpos que suben la misma altura (potencia útil y rendimiento), un plano inclinado con rozamiento y tres casos de masa variable: cinta con grava, carro bajo la lluvia y chorro de agua o dron.</p>
+            <div class="embed-wrap">
+              <iframe src="potencia-rendimiento/index.html?embed" data-autoheight
+                title="Simulador de potencia y rendimiento" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="potencia-rendimiento/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="colisiones">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Colisiones y explosiones</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Lanza el choque y mira cómo cambian las velocidades, con barras del momento lineal y de la energía cinética antes y después. Tres situaciones: choque en una dimensión con coeficiente de restitución (de los bloques que se pegan al choque elástico), explosión de un cuerpo en dos piezas, y choque en dos dimensiones de una bola contra otra en reposo, con el diagrama de momentos. Puedes verlo desde el laboratorio o desde el centro de masas.</p>
+            <div class="embed-wrap">
+              <iframe src="colisiones/index.html?embed" data-autoheight
+                title="Simulador de colisiones y explosiones" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="colisiones/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="fluidos">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Flotación y caída en un líquido</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Dos pestañas. <b>Flotación:</b> peso, empuje de Arquímedes y fracción sumergida; si flota, si se hunde, y el peso aparente de un cuerpo colgado de un dinamómetro. <b>Caída en un líquido:</b> esfera con rozamiento viscoso de Stokes, velocidad terminal, tiempo característico y gráfica v–t, con el número de Reynolds para saber cuándo el modelo es válido.</p>
+            <div class="embed-wrap">
+              <iframe src="fluidos/index.html?embed" data-autoheight
+                title="Simulador de flotación y caída en un líquido" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="fluidos/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="gravitacion">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Gravitación</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Fuerza, campo y potencial gravitatorios de uno o varios cuerpos (también dentro de un planeta, con superposición en el plano), órbitas circulares y elípticas con las leyes de Kepler (animadas), momento angular y velocidad areolar, lanzamiento horizontal, trabajo de cambio de órbita, y energía y velocidad de escape.</p>
+            <div class="embed-wrap">
+              <iframe src="gravitacion/index.html?embed" data-autoheight
+                title="Simulador de gravitación: campo, potencial, órbitas y velocidad de escape" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="gravitacion/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="pendiente-area">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Pendiente y área de una gráfica</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Dibuja una gráfica arrastrando sus puntos y mira su área acumulada y su pendiente. Cambia el contexto y cambia lo que significan: v–t (desplazamiento y aceleración), s–t, a–t, F–x de un muelle (trabajo y constante k), F–t (impulso), I–t (carga), V–x (campo eléctrico) y p–V (trabajo de un gas). Con modo predicción para dibujar primero en papel.</p>
+            <div class="embed-wrap">
+              <iframe src="pendiente-area/index.html?embed" data-autoheight
+                title="Simulador de pendiente y área de una gráfica" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="pendiente-area/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="calor" style="padding-block:48px">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2>Calor y termodinámica</h2>
+          <p>Calorimetría, transmisión del calor, gases y clima.</p>
+        </div>
+      </div>
+      <div class="wrap resources">
+        <details class="resource" id="calorimetria">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Calorimetría y cambios de estado</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Calor, temperatura y cambios de estado: la curva de calentamiento con potencia constante (Q = m·c·ΔT y Q = m·L, con su meseta), las mezclas en un calorímetro con hielo, agua y vapor (la energía que pierden unos la ganan otros) y la ley de enfriamiento de Newton.</p>
+            <div class="embed-wrap">
+              <iframe src="calorimetria/index.html?embed" data-autoheight
+                title="Simulador de calorimetría y cambios de estado" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="calorimetria/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="transferencia-calor">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Transferencia de calor y radiación</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Conducción a través de paredes de una o varias capas (P = k·A·ΔT/L), cuerpos reales con emisividad y potencia neta, radiación del cuerpo negro con las leyes de Stefan–Boltzmann y de Wien, y su aplicación a las estrellas: luminosidad y brillo aparente.</p>
+            <div class="embed-wrap">
+              <iframe src="transferencia-calor/index.html?embed" data-autoheight
+                title="Simulador de conducción, radiación del cuerpo negro y estrellas" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="transferencia-calor/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="gases-ideales">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Gases ideales</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Un cilindro con pistón y partículas para ver las leyes de Boyle, Charles y Gay-Lussac y la ecuación de estado P·V = n·R·T con sus gráficas; la teoría cinética (distribución de velocidades, energía cinética media y energía interna); moles y número de partículas; y dos depósitos unidos por una válvula.</p>
+            <div class="embed-wrap">
+              <iframe src="gases-ideales/index.html?embed" data-autoheight
+                title="Simulador de gases ideales" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="gases-ideales/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="balance-tierra">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Balance de energía y efecto invernadero</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Constante solar, intensidad media S/4 (el factor 4), albedo y temperatura de equilibrio de un planeta, con un control de efecto invernadero; albedo medio de una región y diagramas de flujo de energía entre la superficie y las nubes y la atmósfera.</p>
+            <div class="embed-wrap">
+              <iframe src="balance-tierra/index.html?embed" data-autoheight
+                title="Simulador del balance de energía de un planeta y efecto invernadero" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="balance-tierra/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="alt" id="ondas" style="padding-block:48px">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2>Ondas y óptica</h2>
+          <p>Movimiento armónico, ondas, sonido, luz, lentes e interferencias.</p>
+        </div>
+      </div>
+      <div class="wrap resources">
+        <details class="resource" id="movimiento-armonico">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Movimiento armónico simple</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Ecuaciones de posición, velocidad y aceleración de un MAS con sus gráficas y energías (la amplitud y la fase se pueden obtener de x(0) y v(0) o de la energía, y el periodo de k y m), fuerza recuperadora, instante de primer paso por una posición, el periodo de un muelle, un péndulo o un sólido que flota, y el desfase entre dos oscilaciones con el diagrama de fasores.</p>
+            <div class="embed-wrap">
+              <iframe src="movimiento-armonico/index.html?embed" data-autoheight
+                title="Simulador de movimiento armónico simple" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="movimiento-armonico/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="amortiguamiento-resonancia">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Amortiguamiento y resonancia: el columpio</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Un columpio que oscila como un MAS. Elige el tipo de amortiguamiento (ligero, crítico o fuerte), aplícale una fuerza periódica y descubre cuándo entra en resonancia; con la gráfica del movimiento y la curva de amplitud frente a frecuencia.</p>
+            <div class="embed-wrap">
+              <iframe src="amortiguamiento-resonancia/index.html?embed" data-autoheight
+                title="Simulador de amortiguamiento y resonancia" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="amortiguamiento-resonancia/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="modelo-ondulatorio">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>El modelo ondulatorio</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Onda viajera transversal o longitudinal con el movimiento de las partículas, las gráficas y–x e y–t, v = f·λ y el desfase entre dos puntos; la función de onda y(x,t) con fase inicial, velocidad y aceleración de las partículas; la interferencia de dos ondas, las ondas estacionarias (nodos y vientres), la intensidad con atenuación, absorción y decibelios, la velocidad del sonido en gases, sólidos y líquidos; y una calculadora para el sonido, la luz y el eco.</p>
+            <div class="embed-wrap">
+              <iframe src="modelo-ondulatorio/index.html?embed" data-autoheight
+                title="Simulador de ondas viajeras y calculadora de ondas" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="modelo-ondulatorio/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="ondas-estacionarias">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Ondas estacionarias</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Armónicos en cuerdas y tubos (extremos fijos, libres, abiertos o cerrados) con nodos y vientres animados, y la columna de aire que resuena con un diapasón.</p>
+            <div class="embed-wrap">
+              <iframe src="ondas-estacionarias/index.html?embed" data-autoheight
+                title="Simulador de ondas estacionarias en cuerdas y tubos" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="ondas-estacionarias/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+          </div>
+        </details>
+
+        <details class="resource" id="efecto-doppler">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Efecto Doppler</h3></span></summary>
+          <div class="resource-body">
+            <p class="muted">Frentes de onda con fuente y observadores en movimiento (sonido) y corrimiento al rojo o al azul de la luz. Cambia las velocidades y mira cómo varía la frecuencia o la longitud de onda; incluye ejercicios con solución paso a paso.</p>
+            <div class="embed-wrap">
+              <iframe src="efecto-doppler/index.html?embed" data-autoheight
+                title="Simulador del efecto Doppler" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a class="btn-link open-full" href="efecto-doppler/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
 
@@ -86,171 +328,15 @@
           </div>
         </details>
 
-        <details class="resource" id="movimiento-rectilineo">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Movimiento rectilíneo (MRU, MRUA y caída libre)</h3></span></summary>
+        <details class="resource" id="difraccion-rendijas">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Difracción con rendijas</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Uno o dos móviles en horizontal o en vertical: MRU, MRUA, frenadas, caída libre y lanzamientos hacia arriba o hacia abajo. Observador en el punto de salida o en otro punto, encuentros y alcances, gráficas x–t, v–t y a–t, resolución paso a paso y cálculo de cualquier dato a partir de otro.</p>
+            <p class="muted">Patrón de intensidad y franjas en la pantalla para una rendija, dos rendijas con anchura y varias rendijas o redes de difracción; ángulos de los máximos, órdenes visibles y órdenes que faltan.</p>
             <div class="embed-wrap">
-              <iframe src="movimiento-rectilineo/index.html?embed" data-autoheight
-                title="Simulador de movimiento rectilíneo" allowfullscreen loading="lazy"></iframe>
+              <iframe src="difraccion-rendijas/index.html?embed" data-autoheight
+                title="Simulador de difracción con rendijas y redes" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="movimiento-rectilineo/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="tiro-parabolico">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Tiro parabólico</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Los tres casos: desde el suelo, horizontal desde una altura y oblicuo desde una altura. Calcula el tiempo en llegar al suelo, alcance, altura máxima y velocidad final, o halla v₀, θ o h a partir de otro dato.</p>
-            <div class="embed-wrap">
-              <iframe src="tiro-parabolico/index.html?embed" data-autoheight
-                title="Simulador de tiro parabólico" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="tiro-parabolico/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="movimiento-circular">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Movimiento circular</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Periodo, frecuencia, velocidad angular, velocidad lineal y aceleración centrípeta enlazados (escribe cualquiera y se calculan las demás), con el triángulo de Δv. Y las fuerzas que lo producen: masa atada a una cuerda, coche en una curva, círculo vertical, péndulo cónico y persona pegada a la pared de un cilindro que gira. Incluye los ejemplos del tema: Tierra, ecuador, estrella de neutrones.</p>
-            <div class="embed-wrap">
-              <iframe src="movimiento-circular/index.html?embed" data-autoheight
-                title="Simulador de movimiento circular" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="movimiento-circular/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="fluidos">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Flotación y caída en un líquido</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Dos pestañas. <b>Flotación:</b> peso, empuje de Arquímedes y fracción sumergida; si flota, si se hunde, y el peso aparente de un cuerpo colgado de un dinamómetro. <b>Caída en un líquido:</b> esfera con rozamiento viscoso de Stokes, velocidad terminal, tiempo característico y gráfica v–t, con el número de Reynolds para saber cuándo el modelo es válido.</p>
-            <div class="embed-wrap">
-              <iframe src="fluidos/index.html?embed" data-autoheight
-                title="Simulador de flotación y caída en un líquido" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="fluidos/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="energia-mecanica">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Energía mecánica</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Mueve el cursor por el camino y mira cómo se reparten la energía cinética, la potencial gravitatoria, la elástica y la térmica, con barras en el cursor y gráfica a lo largo del recorrido. Situaciones: tobogán que puedes redibujar, péndulo, muelle (inclinado, horizontal o vertical), bucle y lanzamiento desde una mesa. Con rozamiento opcional, y con la rapidez mínima para llegar al final, la compresión máxima del muelle o la altura mínima para dar la vuelta al bucle.</p>
-            <div class="embed-wrap">
-              <iframe src="energia-mecanica/index.html?embed" data-autoheight
-                title="Simulador de energía mecánica" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="energia-mecanica/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="colisiones">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Colisiones y explosiones</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Lanza el choque y mira cómo cambian las velocidades, con barras del momento lineal y de la energía cinética antes y después. Tres situaciones: choque en una dimensión con coeficiente de restitución (de los bloques que se pegan al choque elástico), explosión de un cuerpo en dos piezas, y choque en dos dimensiones de una bola contra otra en reposo, con el diagrama de momentos. Puedes verlo desde el laboratorio o desde el centro de masas.</p>
-            <div class="embed-wrap">
-              <iframe src="colisiones/index.html?embed" data-autoheight
-                title="Simulador de colisiones y explosiones" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="colisiones/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="potencia-rendimiento">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Potencia y rendimiento</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">La potencia como P = F·v = E/t y el reparto entre lo útil y lo que se pierde, con un diagrama de flujo (de Sankey) y su gráfica. Situaciones: un vehículo en una cuesta (potencia del motor y rapidez máxima), dos cuerpos que suben la misma altura (potencia útil y rendimiento), un plano inclinado con rozamiento y tres casos de masa variable: cinta con grava, carro bajo la lluvia y chorro de agua o dron.</p>
-            <div class="embed-wrap">
-              <iframe src="potencia-rendimiento/index.html?embed" data-autoheight
-                title="Simulador de potencia y rendimiento" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="potencia-rendimiento/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="calorimetria">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Calorimetría y cambios de estado</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Calor, temperatura y cambios de estado: la curva de calentamiento con potencia constante (Q = m·c·ΔT y Q = m·L, con su meseta), las mezclas en un calorímetro con hielo, agua y vapor (la energía que pierden unos la ganan otros) y la ley de enfriamiento de Newton.</p>
-            <div class="embed-wrap">
-              <iframe src="calorimetria/index.html?embed" data-autoheight
-                title="Simulador de calorimetría y cambios de estado" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="calorimetria/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="transferencia-calor">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Transferencia de calor y radiación</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Conducción a través de paredes de una o varias capas (P = k·A·ΔT/L), cuerpos reales con emisividad y potencia neta, radiación del cuerpo negro con las leyes de Stefan–Boltzmann y de Wien, y su aplicación a las estrellas: luminosidad y brillo aparente.</p>
-            <div class="embed-wrap">
-              <iframe src="transferencia-calor/index.html?embed" data-autoheight
-                title="Simulador de conducción, radiación del cuerpo negro y estrellas" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="transferencia-calor/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="balance-tierra">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Balance de energía y efecto invernadero</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Constante solar, intensidad media S/4 (el factor 4), albedo y temperatura de equilibrio de un planeta, con un control de efecto invernadero; albedo medio de una región y diagramas de flujo de energía entre la superficie y las nubes y la atmósfera.</p>
-            <div class="embed-wrap">
-              <iframe src="balance-tierra/index.html?embed" data-autoheight
-                title="Simulador del balance de energía de un planeta y efecto invernadero" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="balance-tierra/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="gases-ideales">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Gases ideales</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Un cilindro con pistón y partículas para ver las leyes de Boyle, Charles y Gay-Lussac y la ecuación de estado P·V = n·R·T con sus gráficas; la teoría cinética (distribución de velocidades, energía cinética media y energía interna); moles y número de partículas; y dos depósitos unidos por una válvula.</p>
-            <div class="embed-wrap">
-              <iframe src="gases-ideales/index.html?embed" data-autoheight
-                title="Simulador de gases ideales" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="gases-ideales/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="circuitos-cc">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Circuitos de corriente continua</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Resistencia de un hilo y curvas I–V de resistores, lámparas, termistores y LDR; circuitos con resistores en serie y en paralelo y una pila real (con lámparas fundidas o cortocircuitos); divisor de potencial y voltímetros y amperímetros no ideales.</p>
-            <div class="embed-wrap">
-              <iframe src="circuitos-cc/index.html?embed" data-autoheight
-                title="Simulador de circuitos de corriente continua" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="circuitos-cc/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="movimiento-armonico">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Movimiento armónico simple</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Ecuaciones de posición, velocidad y aceleración de un MAS con sus gráficas y energías (la amplitud y la fase se pueden obtener de x(0) y v(0) o de la energía, y el periodo de k y m), fuerza recuperadora, instante de primer paso por una posición, el periodo de un muelle, un péndulo o un sólido que flota, y el desfase entre dos oscilaciones con el diagrama de fasores.</p>
-            <div class="embed-wrap">
-              <iframe src="movimiento-armonico/index.html?embed" data-autoheight
-                title="Simulador de movimiento armónico simple" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="movimiento-armonico/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="modelo-ondulatorio">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>El modelo ondulatorio</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Onda viajera transversal o longitudinal con el movimiento de las partículas, las gráficas y–x e y–t, v = f·λ y el desfase entre dos puntos; la función de onda y(x,t) con fase inicial, velocidad y aceleración de las partículas; la interferencia de dos ondas, las ondas estacionarias (nodos y vientres), la intensidad con atenuación, absorción y decibelios, la velocidad del sonido en gases, sólidos y líquidos; y una calculadora para el sonido, la luz y el eco.</p>
-            <div class="embed-wrap">
-              <iframe src="modelo-ondulatorio/index.html?embed" data-autoheight
-                title="Simulador de ondas viajeras y calculadora de ondas" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="modelo-ondulatorio/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="difraccion-rendijas/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
 
@@ -266,39 +352,49 @@
           </div>
         </details>
 
-        <details class="resource" id="difraccion-rendijas">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Difracción con rendijas</h3></span></summary>
+        <details class="resource" id="optica-espejos-lentes">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Espejos y lentes</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Patrón de intensidad y franjas en la pantalla para una rendija, dos rendijas con anchura y varias rendijas o redes de difracción; ángulos de los máximos, órdenes visibles y órdenes que faltan.</p>
+            <p class="muted">Espejos cóncavo, convexo y plano y lentes convergente y divergente. Arrastra el objeto, el centro C o el foco F′: los rayos principales construyen la imagen y se calcula con las normas DIN.</p>
             <div class="embed-wrap">
-              <iframe src="difraccion-rendijas/index.html?embed" data-autoheight
-                title="Simulador de difracción con rendijas y redes" allowfullscreen loading="lazy"></iframe>
+              <iframe src="optica-espejos-lentes/index.html?embed" data-autoheight
+                title="Simulador de espejos y lentes" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="difraccion-rendijas/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="optica-espejos-lentes/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
 
-        <details class="resource" id="ondas-estacionarias">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Ondas estacionarias</h3></span></summary>
+        <details class="resource" id="dioptrios-lentes">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Dioptrios, lentes y ojo</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Armónicos en cuerdas y tubos (extremos fijos, libres, abiertos o cerrados) con nodos y vientres animados, y la columna de aire que resuena con un diapasón.</p>
+            <p class="muted">Imagen que da un dioptrio esférico o plano (profundidad aparente), una lente delgada (por radios, focal o potencia), dos lentes seguidas y la lente correctora de un ojo miope, hipermétrope o présbita, con el convenio de signos DIN.</p>
             <div class="embed-wrap">
-              <iframe src="ondas-estacionarias/index.html?embed" data-autoheight
-                title="Simulador de ondas estacionarias en cuerdas y tubos" allowfullscreen loading="lazy"></iframe>
+              <iframe src="dioptrios-lentes/index.html?embed" data-autoheight
+                title="Simulador de dioptrios, lentes y ojo" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="ondas-estacionarias/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="dioptrios-lentes/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
+      </div>
+    </section>
 
-        <details class="resource" id="gravitacion">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Gravitación</h3></span></summary>
+    <section id="electromagnetismo" style="padding-block:48px">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2>Electromagnetismo</h2>
+          <p>Corriente continua, campos, partículas e inducción.</p>
+        </div>
+      </div>
+      <div class="wrap resources">
+        <details class="resource" id="circuitos-cc">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Circuitos de corriente continua</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Fuerza, campo y potencial gravitatorios de uno o varios cuerpos (también dentro de un planeta, con superposición en el plano), órbitas circulares y elípticas con las leyes de Kepler (animadas), momento angular y velocidad areolar, lanzamiento horizontal, trabajo de cambio de órbita, y energía y velocidad de escape.</p>
+            <p class="muted">Resistencia de un hilo y curvas I–V de resistores, lámparas, termistores y LDR; circuitos con resistores en serie y en paralelo y una pila real (con lámparas fundidas o cortocircuitos); divisor de potencial y voltímetros y amperímetros no ideales.</p>
             <div class="embed-wrap">
-              <iframe src="gravitacion/index.html?embed" data-autoheight
-                title="Simulador de gravitación: campo, potencial, órbitas y velocidad de escape" allowfullscreen loading="lazy"></iframe>
+              <iframe src="circuitos-cc/index.html?embed" data-autoheight
+                title="Simulador de circuitos de corriente continua" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="gravitacion/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="circuitos-cc/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
 
@@ -326,30 +422,6 @@
           </div>
         </details>
 
-        <details class="resource" id="atomo-bohr">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Átomo de Bohr y espectros</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Órbitas y energías del modelo de Bohr, transiciones entre niveles con la longitud de onda y el color del fotón, y excitación del átomo con fotones y electrones.</p>
-            <div class="embed-wrap">
-              <iframe src="atomo-bohr/index.html?embed" data-autoheight
-                title="Simulador del átomo de Bohr y espectros" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="atomo-bohr/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="fisica-nuclear">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Física nuclear</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Defecto de masa y energía de enlace, desintegraciones α, β y γ, ley de desintegración con vida media y fondo, radio nuclear, fisión (energía por reacción, combustible y centrales) y reacciones nucleares con fusión y E = mc².</p>
-            <div class="embed-wrap">
-              <iframe src="fisica-nuclear/index.html?embed" data-autoheight
-                title="Simulador de física nuclear" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="fisica-nuclear/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
         <details class="resource" id="induccion-electromagnetica">
           <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Inducción electromagnética</h3></span></summary>
           <div class="resource-body">
@@ -361,19 +433,17 @@
             <a class="btn-link open-full" href="induccion-electromagnetica/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
+      </div>
+    </section>
 
-        <details class="resource" id="dioptrios-lentes">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Dioptrios, lentes y ojo</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Imagen que da un dioptrio esférico o plano (profundidad aparente), una lente delgada (por radios, focal o potencia), dos lentes seguidas y la lente correctora de un ojo miope, hipermétrope o présbita, con el convenio de signos DIN.</p>
-            <div class="embed-wrap">
-              <iframe src="dioptrios-lentes/index.html?embed" data-autoheight
-                title="Simulador de dioptrios, lentes y ojo" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="dioptrios-lentes/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
+    <section class="alt" id="moderna" style="padding-block:48px">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2>Física moderna</h2>
+          <p>Relatividad, física cuántica, átomo de Bohr y física nuclear.</p>
+        </div>
+      </div>
+      <div class="wrap resources">
         <details class="resource" id="relatividad-especial">
           <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Relatividad especial</h3></span></summary>
           <div class="resource-body">
@@ -398,54 +468,40 @@
           </div>
         </details>
 
-        <details class="resource" id="pendiente-area">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Pendiente y área de una gráfica</h3></span></summary>
+        <details class="resource" id="atomo-bohr">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Átomo de Bohr y espectros</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Dibuja una gráfica arrastrando sus puntos y mira su área acumulada y su pendiente. Cambia el contexto y cambia lo que significan: v–t (desplazamiento y aceleración), s–t, a–t, F–x de un muelle (trabajo y constante k), F–t (impulso), I–t (carga), V–x (campo eléctrico) y p–V (trabajo de un gas). Con modo predicción para dibujar primero en papel.</p>
+            <p class="muted">Órbitas y energías del modelo de Bohr, transiciones entre niveles con la longitud de onda y el color del fotón, y excitación del átomo con fotones y electrones.</p>
             <div class="embed-wrap">
-              <iframe src="pendiente-area/index.html?embed" data-autoheight
-                title="Simulador de pendiente y área de una gráfica" allowfullscreen loading="lazy"></iframe>
+              <iframe src="atomo-bohr/index.html?embed" data-autoheight
+                title="Simulador del átomo de Bohr y espectros" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="pendiente-area/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="atomo-bohr/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
 
-        <details class="resource" id="dinamica-plano">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Dinámica en el plano</h3></span></summary>
+        <details class="resource" id="fisica-nuclear">
+          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Física nuclear</h3></span></summary>
           <div class="resource-body">
-            <p class="muted">Uno o dos cuerpos (en contacto, unidos por una cuerda o por una polea) sobre superficie horizontal o inclinada, con o sin rozamiento; también la máquina de Atwood y el ascensor con báscula, y la gráfica del rozamiento según la fuerza aplicada. Elige la incógnita y obtén el diagrama de fuerzas con su descomposición y la resolución paso a paso.</p>
+            <p class="muted">Defecto de masa y energía de enlace, desintegraciones α, β y γ, ley de desintegración con vida media y fondo, radio nuclear, fisión (energía por reacción, combustible y centrales) y reacciones nucleares con fusión y E = mc².</p>
             <div class="embed-wrap">
-              <iframe src="dinamica-plano/index.html?embed" data-autoheight
-                title="Simulador de dinámica en el plano" allowfullscreen loading="lazy"></iframe>
+              <iframe src="fisica-nuclear/index.html?embed" data-autoheight
+                title="Simulador de física nuclear" allowfullscreen loading="lazy"></iframe>
             </div>
-            <a class="btn-link open-full" href="dinamica-plano/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
+            <a class="btn-link open-full" href="fisica-nuclear/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
           </div>
         </details>
+      </div>
+    </section>
 
-        <details class="resource" id="efecto-doppler">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Efecto Doppler</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Frentes de onda con fuente y observadores en movimiento (sonido) y corrimiento al rojo o al azul de la luz. Cambia las velocidades y mira cómo varía la frecuencia o la longitud de onda; incluye ejercicios con solución paso a paso.</p>
-            <div class="embed-wrap">
-              <iframe src="efecto-doppler/index.html?embed" data-autoheight
-                title="Simulador del efecto Doppler" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="efecto-doppler/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
-        <details class="resource" id="amortiguamiento-resonancia">
-          <summary><span class="r-title"><span class="tag">Física · Simulador</span><h3>Amortiguamiento y resonancia: el columpio</h3></span></summary>
-          <div class="resource-body">
-            <p class="muted">Un columpio que oscila como un MAS. Elige el tipo de amortiguamiento (ligero, crítico o fuerte), aplícale una fuerza periódica y descubre cuándo entra en resonancia; con la gráfica del movimiento y la curva de amplitud frente a frecuencia.</p>
-            <div class="embed-wrap">
-              <iframe src="amortiguamiento-resonancia/index.html?embed" data-autoheight
-                title="Simulador de amortiguamiento y resonancia" allowfullscreen loading="lazy"></iframe>
-            </div>
-            <a class="btn-link open-full" href="amortiguamiento-resonancia/index.html" target="_blank" rel="noopener">Abrir en una pestaña nueva</a>
-          </div>
-        </details>
-
+    <section id="informatica" style="padding-block:48px">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2>Informática</h2>
+          <p>Simuladores y prácticas de informática y redes.</p>
+        </div>
+      </div>
+      <div class="wrap resources">
         <details class="resource" id="simulador-cmd">
           <summary><span class="r-title"><span class="tag">Redes · Simulador</span><h3>Simulador de CMD: redes y conectividad</h3></span></summary>
           <div class="resource-body">
