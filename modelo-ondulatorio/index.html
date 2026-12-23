@@ -106,7 +106,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Ondas</div>
     <h1>El modelo ondulatorio</h1>
-    <p>Una onda viajera transversal o longitudinal: cómo se mueven las partículas, qué dicen las gráficas, la relación v = f·λ y el desfase entre dos puntos. Además, una calculadora para el sonido, la luz y el eco.</p>
+    <p>Una onda viajera transversal o longitudinal: cómo se mueven las partículas, qué dicen las gráficas, la relación v = f·λ y el desfase entre dos puntos. Además: la función de onda con fase, la interferencia, las ondas estacionarias, la intensidad en decibelios, la velocidad del sonido y una calculadora para el sonido, la luz y el eco.</p>
   </header>
 
   <div class="main">
@@ -292,16 +292,84 @@ function plotN(c, o) {
   if (o.leg) { let lx = L + 8; o.leg.forEach(([t, cc]) => { x.fillStyle = tok(cc); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
 }
 
-/* ---------- Onda armónica viajera: y(x,t) = A·cos(kx − dir·ωt) ---------- */
+/* ---------- Onda armónica viajera: y(x,t) = A·cos(ωt − dir·kx + φ) ---------- */
+const nrm = a => { a = a - TAU * Math.ceil((a - Math.PI - 1e-9) / TAU); return Math.abs(a) < 1e-9 ? 0 : a; };
 function onda(p) {
-  const sc = UNI[p.u][1], lam = p.lam * sc, A = p.A * sc; let f;
-  if (p.dat === 'f') f = p.fr; else if (p.dat === 'T') f = 1 / p.per; else f = p.vel / lam;
-  if (!(lam > 0 && A > 0 && f > 0 && isFinite(f))) return { err: 'Revisa los datos: amplitud, longitud de onda y frecuencia deben ser positivas.' };
-  const dir = p.dir === 'R' ? 1 : -1, w = TAU * f, k = TAU / lam, T = 1 / f, v = lam * f;
-  const ph = (xx, t) => k * xx - dir * w * t;
-  const y = (xx, t) => A * Math.cos(ph(xx, t)), vy = (xx, t) => dir * A * w * Math.sin(ph(xx, t));
+  const sc = UNI[p.u][1], A = p.A * sc; let lam, f, w, k;
+  if (p.dat === 'wk') { w = p.wv; k = p.kv; lam = TAU / k; f = w / TAU; }
+  else { lam = p.lam * sc; if (p.dat === 'f') f = p.fr; else if (p.dat === 'T') f = 1 / p.per; else f = p.vel / lam; }
+  if (!(lam > 0 && A > 0 && f > 0 && isFinite(f) && isFinite(lam))) return { err: 'Revisa los datos: amplitud, longitud de onda y frecuencia deben ser positivas.' };
+  const dir = p.dir === 'R' ? 1 : -1; w = TAU * f; k = TAU / lam; const T = 1 / f, v = lam * f;
+  let phi;
+  if (p.fas === 'c') {
+    const y0 = p.yc * sc;
+    if (Math.abs(y0) > A * (1 + 1e-9)) return { err: 'La elongación de la condición no puede ser mayor que la amplitud.' };
+    const th = Math.acos(clamp(y0 / A, -1, 1)) * (p.sv === 'U' ? -1 : 1);
+    phi = nrm(th - w * p.tc + dir * k * p.xc * sc);
+  } else phi = nrm(p.ph0 * Math.PI - (p.fn === 'sen' ? Math.PI / 2 : 0));
+  const ph = (xx, t) => k * xx - dir * (w * t + phi), zs = (v, m) => Math.abs(v) < 1e-12 * m ? 0 : v;
+  const y = (xx, t) => zs(A * Math.cos(ph(xx, t)), A), vy = (xx, t) => zs(dir * A * w * Math.sin(ph(xx, t)), A * w), ay = (xx, t) => zs(-w * w * A * Math.cos(ph(xx, t)), A * w * w);
   const xp = p.xp * sc, xq = p.xq * sc, dx = Math.abs(xq - xp), dphi = TAU * dx / lam;
-  return { sc, lam, A, f, T, v, w, k, dir, y, vy, ph, xp, xq, dx, dphi, vmax: w * A, vmean: 4 * A * f, xmax: 3 * lam, inside: xp <= 3 * lam * (1 + 1e-9) && xq <= 3 * lam * (1 + 1e-9) };
+  return { sc, lam, A, f, T, v, w, k, dir, phi, y, vy, ay, ph, xp, xq, dx, dphi, vmax: w * A, amax: w * w * A, vmean: 4 * A * f, xmax: 3 * lam, inside: xp <= 3 * lam * (1 + 1e-9) && xq <= 3 * lam * (1 + 1e-9) };
+}
+/* ---------- Interferencia de dos ondas coherentes ---------- */
+function inter(p) {
+  const A = p.A, lam = p.lam, f = p.fr;
+  if (!(A > 0 && lam > 0 && f > 0)) return { err: 'Revisa los datos: amplitud, longitud de onda y frecuencia deben ser positivas.' };
+  const w = TAU * f, k = TAU / lam, dx = p.x2 - p.x1, q = dx / lam, nr = Math.round(q), nh = Math.round(q - 0.5);
+  const tipo = Math.abs(q - nr) < 1e-4 ? 'constructiva' : Math.abs(q - 0.5 - nh) < 1e-4 ? 'destructiva' : 'intermedia';
+  let Ar = Math.abs(2 * A * Math.cos(Math.PI * q)); if (tipo === 'destructiva') Ar = 0; else if (tipo === 'constructiva') Ar = 2 * A;
+  return { A, lam, f, w, k, T: 1 / f, v: lam * f, dx, q, tipo, Ar, dphi: TAU * Math.abs(q), x1: p.x1, x2: p.x2, y1: t => A * Math.cos(w * t - k * p.x1), y2: t => A * Math.cos(w * t - k * p.x2) };
+}
+/* ---------- Onda estacionaria: y = 2A·sen(kx)·cos(ωt) ---------- */
+function est(p) {
+  let w, k; if (p.dat === 'wk') { w = p.wv; k = p.kv; } else { w = TAU * p.fr; k = TAU / p.lam; }
+  if (!(w > 0 && k > 0 && p.amp > 0 && p.L > 0 && isFinite(w) && isFinite(k))) return { err: 'Revisa los datos: amplitud, ω, k y la longitud de la zona deben ser positivos.' };
+  const lam = TAU / k, f = w / TAU, A = p.am === 'V' ? p.amp / 2 : p.amp, fijo = p.ext === 'N';
+  const env = x => { const e = 2 * A * Math.abs(fijo ? Math.sin(k * x) : Math.cos(k * x)); return e < 1e-12 * A ? 0 : e; }, nodo = n => fijo ? n * lam / 2 : (2 * n + 1) * lam / 4, vien = n => fijo ? (2 * n + 1) * lam / 4 : n * lam / 2;
+  const nodes = [], ants = []; for (let n = 0; n < 400 && nodo(n) <= p.L * (1 + 1e-9); n++) nodes.push(nodo(n)); for (let n = 0; n < 400 && vien(n) <= p.L * (1 + 1e-9); n++) ants.push(vien(n));
+  const nn = Math.max(1, Math.round(p.nn));
+  return { w, k, lam, f, T: 1 / f, v: lam * f, A, fijo, env, nodes, ants, nn, xn: nodo(nn - 1), xv: vien(nn - 1), L: p.L, y: (x, t) => { const e = env(x) * Math.cos(w * t) * ((fijo ? Math.sin(k * x) : Math.cos(k * x)) < 0 ? -1 : 1); return Math.abs(e) < 1e-12 * A ? 0 : e; } };
+}
+/* ---------- Intensidad, atenuación y decibelios ---------- */
+function sono(p) {
+  const I0 = 1e-12, esf = p.geo === 'esf', n = p.n; let mu = p.mu;
+  if (!(n >= 1)) return { err: 'El número de focos debe ser 1 o más.' };
+  if (p.mus === 'pc') { if (!(p.pc > 0 && p.pc < 100 && p.d0 > 0)) return { err: 'El porcentaje absorbido debe estar entre 0 y 100 y la distancia ser positiva.' }; mu = -Math.log(1 - p.pc / 100) / p.d0; }
+  let I1, r1 = p.r1, P = NaN, g;
+  if (esf && p.dat === 'P') { if (!(p.P > 0)) return { err: 'La potencia del foco debe ser positiva.' }; P = p.P; g = r => P / (4 * Math.PI * r * r) * Math.exp(-mu * r); }
+  else {
+    if (!esf && p.dat === 'P') return { err: 'Una onda plana no tiene un foco con potencia: usa la intensidad o el nivel en el origen.' };
+    I1 = p.dat === 'b1' ? I0 * Math.pow(10, p.b1 / 10) : p.I1; if (!(I1 > 0)) return { err: 'La intensidad de referencia debe ser positiva.' };
+    if (esf) { if (!(r1 > 0)) return { err: 'La distancia r₁ debe ser positiva.' }; P = I1 * 4 * Math.PI * r1 * r1; g = r => I1 * (r1 / r) ** 2 * Math.exp(-mu * (r - r1)); }
+    else { r1 = 0; g = r => I1 * Math.exp(-mu * r); }
+  }
+  const tot = r => n * g(r), lev = r => 10 * Math.log10(tot(r) / I0);
+  const solve = (fn, target) => { let lo = 1e-9, hi = 1e15; if (!(fn(lo) > target && fn(hi) < target)) return NaN; for (let i = 0; i < 300; i++) { const m = Math.sqrt(lo * hi); if (fn(m) > target) lo = m; else hi = m; } return Math.sqrt(lo * hi); };
+  let r2 = p.r2, note = '';
+  if (p.obj === 'rb') { r2 = solve(lev, p.bt); if (!isFinite(r2)) return { err: 'No hay ninguna distancia con ese nivel: o ya se supera en el foco, o la onda nunca baja tanto.' }; }
+  else if (p.obj === 'rf') {
+    if (esf && p.dat === 'P') return { err: 'Para la fracción de intensidad necesito una intensidad de referencia: elige «intensidad» o «nivel» a una distancia r₁.' };
+    if (!(p.fr2 > 0 && p.fr2 < 1)) return { err: 'La fracción debe estar entre 0 y 1 (0,5 = la mitad).' };
+    const ref = tot(esf ? r1 : 1e-9) * p.fr2; r2 = solve(tot, ref); if (!isFinite(r2)) return { err: 'No se alcanza esa fracción: revisa el coeficiente de absorción.' };
+  } else if (!(r2 > 0)) return { err: 'La distancia debe ser positiva.' };
+  const rref = esf && !isNaN(I1) ? r1 : (esf ? NaN : 0);
+  return { esf, mu, n, I1, r1, P, g, tot, lev, r2, I2: tot(r2), b2: lev(r2), rref, I0, A2: (p.A1 > 0 && !isNaN(rref)) ? p.A1 * Math.sqrt(g(r2) / g(esf ? r1 : 1e-9)) : NaN };
+}
+/* ---------- Velocidad del sonido en gases, sólidos y líquidos ---------- */
+function vs(p) {
+  const Rg = 8.314462618;
+  if (p.med === 'gas') {
+    const Tk = p.T + 273.15; if (!(Tk > 0)) return { err: 'La temperatura debe estar por encima del cero absoluto.' };
+    if (p.inv === 'T2') { if (!(p.v1 > 0)) return { err: 'La velocidad conocida debe ser positiva.' }; const T2k = p.T2 + 273.15; if (!(T2k > 0)) return { err: 'La temperatura debe estar por encima del cero absoluto.' }; return { med: 'gas', inv: 'T2', v: p.v1 * Math.sqrt(T2k / Tk), v1: p.v1, Tk, T2k }; }
+    if (!(p.gam > 1)) return { err: 'El coeficiente adiabático γ debe ser mayor que 1.' };
+    if (p.inv === 'M') { if (!(p.v1 > 0)) return { err: 'La velocidad conocida debe ser positiva.' }; return { med: 'gas', inv: 'M', v: p.v1, M: p.gam * Rg * Tk / (p.v1 * p.v1), Tk }; }
+    if (!(p.Mg > 0)) return { err: 'La masa molar debe ser positiva.' };
+    return { med: 'gas', inv: 'v', v: Math.sqrt(p.gam * Rg * Tk / (p.Mg * 1e-3)), Tk, M: p.Mg * 1e-3 };
+  }
+  if (!(p.rho > 0)) return { err: 'La densidad debe ser positiva.' };
+  const K = p.med === 'sol' ? p.J : p.B; if (!(K > 0)) return { err: 'El módulo elástico debe ser positivo.' };
+  return { med: p.med, v: Math.sqrt(K / p.rho), K };
 }
 /* ---------- Calculadora: sonido y luz ---------- */
 const MEDIOS = { s340: ['sonido en el aire', 340], s330: ['sonido en el aire', 330], agua: ['sonido en el agua', 1500], em: ['onda electromagnética en el vacío', 3e8] };
@@ -313,7 +381,7 @@ function calc(p) {
   if (!(v > 0 && f > 0 && isFinite(f))) return { err: 'Revisa los datos: todos los valores deben ser positivos.' };
   const lam = v / f, r = { v, f, lam, T: 1 / f };
   if (p.ext === 'd') { r.N = p.d / lam; r.t = p.d / v; }
-  if (p.ext === 't') r.d = v * p.tt; if (p.ext === 'eco') { r.d = v * p.tt / 2; }
+  if (p.ext === 't') r.d = v * p.tt; if (p.ext === 'eco') { r.d = (v - p.ue) * p.tt / 2; r.d0 = (v + p.ue) * p.tt / 2; } if (p.ext === 'eco2') { r.d = v * (p.tt + p.tt2) / 2; r.d1 = v * p.tt / 2; r.d2 = v * p.tt2 / 2; }
   r.em = p.med === 'em'; return r;
 }
 function colorVis(lam) { // aproximación de color por longitud de onda (nm)
@@ -326,18 +394,30 @@ function colorVis(lam) { // aproximación de color por longitud de onda (nm)
    MODOS
    ===================================================================== */
 const DEF = {
-  onda: { tipo: 'T', dir: 'R', u: 'cm', A: 2, lam: 40, dat: 'f', fr: 350, per: 0.01, vel: 140, xp: 10, xq: 30, gr: 'x' },
-  cal: { med: 's340', vc: 100, dat: 'f', fr: 450, lam: 0.756, per: 0.01, ext: 'd', d: 150, tt: 3 }
+  onda: { tipo: 'T', dir: 'R', u: 'cm', A: 2, lam: 40, dat: 'f', fr: 350, per: 0.01, vel: 140, wv: 10, kv: 1, fn: 'cos', fas: 'f', ph0: 0, xc: 0, tc: 0, yc: 0, sv: 'U', xp: 10, xq: 30, tm: 's', tev: 0, dtt: 0, gr: 'x' },
+  cal: { med: 's340', vc: 100, dat: 'f', fr: 450, lam: 0.756, per: 0.01, ext: 'd', d: 150, tt: 3, ue: 0, tt2: 3.5 },
+  inter: { A: 0.5, lam: 0.5, fr: 20, x1: 0.25, x2: 0.5 },
+  est: { am: 'A', amp: 6, dat: 'wk', wv: 100 * Math.PI, kv: 5 * Math.PI, lam: 0.4, fr: 250, ext: 'N', L: 1, nn: 5, xq: 0.1 },
+  sono: { geo: 'esf', dat: 'P', P: 40, I1: 1e-8, b1: 60, r1: 10, r2: 5, mus: 'mu', mu: 0, pc: 20, d0: 10, n: 1, A1: 0, tt: 0, S: 0, obj: 'I', bt: 0, fr2: 0.5 },
+  vs: { med: 'gas', inv: 'v', gam: 1.4, Mg: 28.8, T: 25, v1: 200, T2: 20, J: 9e10, B: 2.2e9, rho: 2700 }
 };
 const MD = {
   onda: {
     name: 'Onda viajera: transversal y longitudinal',
     fields: [SEL('tipo', 'Tipo de onda', [['T', 'Transversal (las partículas suben y bajan)'], ['L', 'Longitudinal (las partículas van y vienen)']]), SEL('dir', 'Sentido de propagación', [['R', 'Hacia la derecha'], ['L', 'Hacia la izquierda']]),
       SEL('u', 'Unidad de longitud', [['m', 'metros'], ['cm', 'centímetros'], ['mm', 'milímetros']]),
-      F('A', 'Amplitud <span class="nt">A</span>', p => UNI[p.u][0], 1e-12), F('lam', 'Longitud de onda <span class="nt">λ</span>', p => UNI[p.u][0], 1e-12),
-      SEL('dat', 'Dato de la onda', [['f', 'Conozco la frecuencia f'], ['T', 'Conozco el periodo T'], ['v', 'Conozco la velocidad v']]),
+      F('A', 'Amplitud <span class="nt">A</span>', p => UNI[p.u][0], 1e-12), F('lam', 'Longitud de onda <span class="nt">λ</span>', p => UNI[p.u][0], 1e-12, null, p => p.dat !== 'wk'),
+      SEL('dat', 'Dato de la onda', [['f', 'Conozco la frecuencia f'], ['T', 'Conozco el periodo T'], ['v', 'Conozco la velocidad v'], ['wk', 'Conozco ω y k (de la ecuación de la onda)']]),
       F('fr', 'Frecuencia <span class="nt">f</span>', 'Hz', 1e-12, null, p => p.dat === 'f'), F('per', 'Periodo <span class="nt">T</span>', 's', 1e-12, null, p => p.dat === 'T'), F('vel', 'Velocidad de la onda <span class="nt">v</span>', 'm/s', 1e-12, null, p => p.dat === 'v'),
+      F('wv', 'Frecuencia angular <span class="nt">ω</span>', 'rad/s', 1e-12, null, p => p.dat === 'wk'), F('kv', 'Número de onda <span class="nt">k</span>', 'rad/m', 1e-12, null, p => p.dat === 'wk'),
+      SEL('fn', 'Función de la ecuación', [['cos', 'Coseno: y = A·cos(ωt ∓ kx + φ)'], ['sen', 'Seno: y = A·sen(ωt ∓ kx + φ)']]),
+      SEL('fas', 'Fase inicial φ', [['f', 'Conozco φ'], ['c', 'La deduzco de una condición (elongación y sentido de movimiento en un punto e instante)']]),
+      F('ph0', 'Fase inicial <span class="nt">φ</span> (en múltiplos de π)', 'π rad', -1e9, null, p => p.fas === 'f'),
+      F('xc', 'Posición del punto de la condición', p => UNI[p.u][0], 0, null, p => p.fas === 'c'), F('tc', 'Instante de la condición', 's', -1e9, null, p => p.fas === 'c'), F('yc', 'Elongación en esa posición e instante', p => UNI[p.u][0], -1e12, null, p => p.fas === 'c'),
+      SEL('sv', 'En ese instante la partícula', [['U', 'va hacia arriba / la derecha (velocidad positiva)'], ['D', 'va hacia abajo / la izquierda (velocidad negativa)']], p => p.fas === 'c'),
       F('xp', 'Posición del punto <span class="nt">P</span> (rojo)', p => UNI[p.u][0], 0), F('xq', 'Posición del punto <span class="nt">Q</span> (azul)', p => UNI[p.u][0], 0),
+      SEL('tm', 'Instante de evaluación', [['s', 'El que marca el deslizador «Avance»'], ['f', 'Fijar el instante t']]), F('tev', 'Instante <span class="nt">t</span>', 's', 0, null, p => p.tm === 'f'),
+      F('dtt', 'Intervalo de tiempo Δt para el desfase en un punto (0 = no)', 's', 0),
       SEL('gr', 'Gráfica', [['x', 'Desplazamiento frente a la posición (una «foto»)'], ['t', 'Desplazamiento frente al tiempo (de los puntos P y Q)']])],
     ex: [
       ['Ej. 13.4: A = 2,0 cm, λ = 0,40 m y f = 350 Hz → v = 140 m/s', { tipo: 'T', dir: 'R', u: 'cm', A: 2, lam: 40, dat: 'f', fr: 350, xp: 10, xq: 30, gr: 'x' }],
@@ -349,7 +429,18 @@ const MD = {
       ['P16: sonido de λ = 0,40 m y v = 340 m/s → f = 850 Hz', { tipo: 'L', dir: 'R', u: 'cm', A: 0.01, lam: 40, dat: 'v', vel: 340, xp: 10, xq: 30, gr: 'x' }],
       ['Fig. 13.17: dos puntos separados λ/4 → Δφ = π/2', { tipo: 'T', dir: 'R', u: 'cm', A: 4, lam: 4, dat: 'f', fr: 1, xp: 0, xq: 1, gr: 'x' }],
       ['P13e: puntos a 0,5 m y 1,5 m con λ = 2,0 m → Δφ = π', { tipo: 'T', dir: 'R', u: 'm', A: 0.04, lam: 2, dat: 'f', fr: 0.5, xp: 0.5, xq: 1.5, gr: 'x' }],
-      ['Onda que viaja hacia la izquierda (Comprueba 2 y 3)', { tipo: 'T', dir: 'L', u: 'cm', A: 3, lam: 40, dat: 'f', fr: 1, xp: 15, xq: 35, gr: 'x' }]
+      ['Onda que viaja hacia la izquierda (Comprueba 2 y 3)', { tipo: 'T', dir: 'L', u: 'cm', A: 3, lam: 40, dat: 'f', fr: 1, xp: 15, xq: 35, gr: 'x' }],
+      ['Tema 7 Ej. 3: A = 8 cm, λ = 20 cm, f = 8 Hz y y(0,0) = 0 subiendo → φ = −π/2', { tipo: 'T', dir: 'R', u: 'cm', A: 8, lam: 20, dat: 'f', fr: 8, fas: 'c', xc: 0, tc: 0, yc: 0, sv: 'U', xp: 5, xq: 15, gr: 'x' }],
+      ['Tema 7 Ej. 4: y = 0,40·cos(100t − 0,5x) → y(0,2 m; 0,5 s) = 0,37 m y v = 14,3 m/s', { tipo: 'T', dir: 'R', u: 'm', A: 0.4, dat: 'wk', wv: 100, kv: 0.5, xp: 0.2, xq: 3.14, tm: 'f', tev: 0.5, gr: 'x' }],
+      ['Tema 7 Ej. 5: A = 5 cm, T = 2 s, λ = 10 cm, y(0,0) = 0 bajando → φ = π/2 (con coseno)', { tipo: 'T', dir: 'R', u: 'cm', A: 5, lam: 10, dat: 'T', per: 2, fas: 'c', xc: 0, tc: 0, yc: 0, sv: 'D', xp: 2.5, xq: 5, gr: 'x' }],
+      ['Tema 7 Ej. 6: T = 2 s, v = 60 cm/s; en x = 30 cm y t = 1 s: y = 0 y sube → φ = π', { tipo: 'T', dir: 'R', u: 'cm', A: 5, lam: 120, dat: 'T', per: 2, fas: 'c', xc: 30, tc: 1, yc: 0, sv: 'U', xp: 30, xq: 60, tm: 'f', tev: 1.5, gr: 'x' }],
+      ['Tema 7 P7: y = 0,2·cos(50t + x) → hacia −x, λ = 2π m, v = 50 m/s', { tipo: 'T', dir: 'L', u: 'm', A: 0.2, dat: 'wk', wv: 50, kv: 1, xp: 1, xq: 4, gr: 'x' }],
+      ['Tema 7 P8: f = 500 Hz y v = 350 m/s → 60° a 0,116 m; en Δt = 1 ms, Δφ = π', { tipo: 'L', dir: 'R', u: 'm', A: 0.001, lam: 0.7, dat: 'f', fr: 500, xp: 0, xq: 0.1167, dtt: 0.001, gr: 'x' }],
+      ['Tema 7 P9: A = 10 cm, λ = 60 cm, f = 10 Hz, y(0,0) = 10 cm → k = 10,5 m⁻¹, v = 6 m/s', { tipo: 'T', dir: 'R', u: 'cm', A: 10, lam: 60, dat: 'f', fr: 10, fas: 'c', xc: 0, tc: 0, yc: 10, sv: 'U', xp: 10, xq: 30, gr: 'x' }],
+      ['Tema 7 P14: y = 0,2·sen(4πt + kx), v = 8 m/s → en x = 0,4 m y t = 2 s: y = 0,12 m, v = 2 m/s', { tipo: 'T', dir: 'L', u: 'm', A: 0.2, dat: 'wk', wv: 12.566370614359172, kv: 1.5707963267948966, fn: 'sen', xp: 0.4, xq: 2, tm: 'f', tev: 2, gr: 'x' }],
+      ['Tema 7 P17: A = 5 cm, λ = 25 cm, T = 1 s, y(0,0) = 0 subiendo → a(x = 25 cm, t = 1 s) = 0', { tipo: 'T', dir: 'R', u: 'cm', A: 5, lam: 25, dat: 'T', per: 1, fas: 'c', xc: 0, tc: 0, yc: 0, sv: 'U', xp: 25, xq: 12.5, tm: 'f', tev: 1, gr: 'x' }],
+      ['Tema 7 P19: A = 20 cm, f = 30 Hz, v = 5 m/s → v máx = 12π m/s, a máx = 720π² m/s²', { tipo: 'T', dir: 'R', u: 'cm', A: 20, lam: 16.6667, dat: 'f', fr: 30, fas: 'c', xc: 0, tc: 0, yc: 0, sv: 'U', xp: 8, xq: 16, gr: 'x' }],
+      ['Tema 7 P20: λ = 10 cm, f = 50 Hz, A = 4 cm, hacia −x → v = 5 m/s, v máx = 4π m/s', { tipo: 'T', dir: 'L', u: 'cm', A: 4, lam: 10, dat: 'f', fr: 50, fas: 'c', xc: 0, tc: 0, yc: 0, sv: 'U', xp: 2.5, xq: 5, gr: 'x' }]
     ]
   },
   cal: {
@@ -358,8 +449,9 @@ const MD = {
       F('vc', 'Velocidad de la onda <span class="nt">v</span>', 'm/s', 1e-12, null, p => p.med === 'x'),
       SEL('dat', 'Dato de la onda', [['f', 'Conozco la frecuencia f'], ['lam', 'Conozco la longitud de onda λ'], ['T', 'Conozco el periodo T']]),
       F('fr', 'Frecuencia <span class="nt">f</span> (admite 3e8)', 'Hz', 1e-30, null, p => p.dat === 'f'), F('lam', 'Longitud de onda <span class="nt">λ</span> (admite 6,56e-7)', 'm', 1e-30, null, p => p.dat === 'lam'), F('per', 'Periodo <span class="nt">T</span>', 's', 1e-30, null, p => p.dat === 'T'),
-      SEL('ext', 'Distancia y tiempo', [['no', 'Solo f, λ, T y v'], ['d', 'Conozco una distancia → número de ondas y tiempo'], ['t', 'Conozco el tiempo → distancia recorrida'], ['eco', 'Eco: tiempo de ida y vuelta → distancia al obstáculo']]),
-      F('d', 'Distancia', 'm', 0, null, p => p.ext === 'd'), F('tt', 'Tiempo', 's', 0, null, p => p.ext === 't' || p.ext === 'eco')],
+      SEL('ext', 'Distancia y tiempo', [['no', 'Solo f, λ, T y v'], ['d', 'Conozco una distancia → número de ondas y tiempo'], ['t', 'Conozco el tiempo → distancia recorrida'], ['eco', 'Eco: tiempo de ida y vuelta → distancia al obstáculo'], ['eco2', 'Dos ecos (obstáculos a ambos lados) → distancia entre ellos']]),
+      F('d', 'Distancia', 'm', 0, null, p => p.ext === 'd'), F('tt', 'Tiempo', 's', 0, null, p => p.ext === 't' || p.ext === 'eco' || p.ext === 'eco2'),
+      F('ue', 'Velocidad del emisor hacia el obstáculo (0 = quieto)', 'm/s', 0, null, p => p.ext === 'eco'), F('tt2', 'Tiempo del segundo eco', 's', 0, null, p => p.ext === 'eco2')],
     ex: [
       ['Ej. 13.1: sonido de 450 Hz y 150 m de distancia → 198 ondas', { med: 's340', dat: 'f', fr: 450, ext: 'd', d: 150 }],
       ['Ej. 13.2: el trueno llega 3 s después del relámpago → 1020 m', { med: 's340', dat: 'f', fr: 1000, ext: 't', tt: 3 }],
@@ -369,7 +461,90 @@ const MD = {
       ['P5b: sonido de 25 kHz con v = 330 m/s', { med: 's330', dat: 'f', fr: 25000, ext: 'no' }],
       ['P19: radiación de fondo de 2,7 K (λmax = 2,9·10⁻³ m·K / T)', { med: 'em', dat: 'lam', lam: 1.07e-3, ext: 'no' }],
       ['P20: Sol a 1,5·10¹¹ m → la luz tarda ≈ 500 s', { med: 'em', dat: 'lam', lam: 5e-7, ext: 'd', d: 1.5e11 }],
-      ['Eco: un sonido vuelve a los 1,5 s (v = 340 m/s)', { med: 's340', dat: 'f', fr: 1000, ext: 'eco', tt: 1.5 }]
+      ['Eco: un sonido vuelve a los 1,5 s (v = 340 m/s)', { med: 's340', dat: 'f', fr: 1000, ext: 'eco', tt: 1.5 }],
+      ['Tema 7 P30: coche a 72 km/h (20 m/s) hacia una montaña, eco a los 2 s → 320 m', { med: 's340', dat: 'f', fr: 400, ext: 'eco', tt: 2, ue: 20 }],
+      ['Tema 7 P38: ecos a los 2 s y 3,5 s → las montañas están a 935 m', { med: 's340', dat: 'f', fr: 400, ext: 'eco2', tt: 2, tt2: 3.5 }],
+      ['Tema 7 P29: voz de bajo de 50 Hz → λ = 6,8 m', { med: 's340', dat: 'f', fr: 50, ext: 'no' }]
+    ]
+  },
+  inter: {
+    name: 'Interferencia de dos ondas coherentes',
+    fields: [F('A', 'Amplitud de cada onda <span class="nt">A</span>', 'm', 1e-12), F('lam', 'Longitud de onda <span class="nt">λ</span>', 'm', 1e-12), F('fr', 'Frecuencia <span class="nt">f</span>', 'Hz', 1e-12),
+      F('x1', 'Distancia del punto al foco 1, <span class="nt">x₁</span>', 'm', 0), F('x2', 'Distancia del punto al foco 2, <span class="nt">x₂</span>', 'm', 0)],
+    ex: [
+      ['Tema 7 Ej. 7: y = 0,5·cos(40πt − 4πx), x₁ = 0,25 m y x₂ = 0,5 m → se anulan', { A: 0.5, lam: 0.5, fr: 20, x1: 0.25, x2: 0.5 }],
+      ['Tema 7 P15: altavoces de 272 Hz, AP = 50 m y BP = 75 m → llegan en fase', { A: 1, lam: 1.25, fr: 272, x1: 50, x2: 75 }],
+      ['Tema 7 P31: 1 kHz, v = 340 m/s, a 1024 m y 990 m → llegan en fase', { A: 1, lam: 0.34, fr: 1000, x1: 990, x2: 1024 }],
+      ['Tema 7 P5: y = 0,3·cos(200t − 0,05x), x₁ = 10 m → se anulan en x₂ = 72,8 m', { A: 0.3, lam: 125.6637, fr: 31.831, x1: 10, x2: 72.832 }],
+      ['Caso intermedio: Δx = λ/3', { A: 1, lam: 3, fr: 1, x1: 0, x2: 1 }]
+    ]
+  },
+  est: {
+    name: 'Ecuación de una onda estacionaria (nodos y vientres)',
+    fields: [SEL('am', 'La amplitud que conozco es…', [['A', 'la de cada una de las ondas que interfieren, A'], ['V', 'la de los vientres de la onda estacionaria, 2A']]), F('amp', 'Amplitud', 'm', 1e-12),
+      SEL('dat', 'Datos de las ondas', [['wk', 'Conozco ω y k (de la ecuación)'], ['fl', 'Conozco la frecuencia f y la longitud de onda λ']]),
+      F('wv', 'Frecuencia angular <span class="nt">ω</span>', 'rad/s', 1e-12, null, p => p.dat === 'wk'), F('kv', 'Número de onda <span class="nt">k</span>', 'rad/m', 1e-12, null, p => p.dat === 'wk'),
+      F('fr', 'Frecuencia <span class="nt">f</span>', 'Hz', 1e-12, null, p => p.dat === 'fl'), F('lam', 'Longitud de onda <span class="nt">λ</span>', 'm', 1e-12, null, p => p.dat === 'fl'),
+      SEL('ext', 'En x = 0 hay…', [['N', 'un nodo (extremo fijo): y = 2A·sen(kx)·cos(ωt)'], ['V', 'un vientre (extremo libre): y = 2A·cos(kx)·cos(ωt)']]),
+      F('L', 'Zona que estudias, de 0 a <span class="nt">L</span>', 'm', 1e-9), F('nn', 'Nodo o vientre número (1 = el primero desde x = 0)', '', 1, 400), F('xq', 'Posición de un punto para ver cómo oscila', 'm', 0)],
+    ex: [
+      ['Tema 7 Ej. 10: y₁ = 6·cos(100πt − 5πx) e y₂ = −6·cos(100πt + 5πx) → vientres de 12 m, el 5.º a 0,9 m', { am: 'A', amp: 6, dat: 'wk', wv: 100 * Math.PI, kv: 5 * Math.PI, ext: 'N', L: 1, nn: 5, xq: 0.1 }],
+      ['Tema 7 Ej. 11: y = 0,040·cos(40πt)·sen(5πx) → nodos en 0; 0,2 y 0,4 m; v = 8 m/s', { am: 'V', amp: 0.04, dat: 'wk', wv: 40 * Math.PI, kv: 5 * Math.PI, ext: 'N', L: 0.4, nn: 2, xq: 0.1 }],
+      ['Tema 7 P22: A = 0,5 m, ω = 50π, k = π → vientres de 1 m y nodos cada 1 m', { am: 'A', amp: 0.5, dat: 'wk', wv: 50 * Math.PI, kv: Math.PI, ext: 'N', L: 4, nn: 1, xq: 0.5 }],
+      ['Tema 7 P25: y = 0,2·cos(200t − 0,1x) y su reflejada → λ = 63 m, v = 2000 m/s, nodos cada 31,4 m', { am: 'A', amp: 0.2, dat: 'wk', wv: 200, kv: 0.1, ext: 'N', L: 200, nn: 1, xq: 10 }],
+      ['Tema 7 P26: y = 0,080·cos π(100t − 0,80x) → 50 Hz, 2,5 m, 125 m/s; vientres de 0,16 m', { am: 'A', amp: 0.08, dat: 'wk', wv: 100 * Math.PI, kv: 0.8 * Math.PI, ext: 'N', L: 5, nn: 1, xq: 0.3125 }],
+      ['Tema 7 P27: y = 10·sen(πx/2)·sen(50πt) → A = 5 m, v = 100 m/s, vientres cada 2 m', { am: 'V', amp: 10, dat: 'wk', wv: 50 * Math.PI, kv: Math.PI / 2, ext: 'N', L: 8, nn: 1, xq: 1 }],
+      ['Tema 7 P28: y = 0,2·sen(πx)·cos(100πt), de 0 a 6 m → λ = 2 m, f = 50 Hz, 7 nodos', { am: 'V', amp: 0.2, dat: 'wk', wv: 100 * Math.PI, kv: Math.PI, ext: 'N', L: 6, nn: 1, xq: 0.5 }],
+      ['Extremo libre: tubo o cuerda con un vientre en x = 0', { am: 'A', amp: 1, dat: 'fl', fr: 2, lam: 4, ext: 'V', L: 8, nn: 1, xq: 1 }]
+    ]
+  },
+  sono: {
+    name: 'Intensidad, atenuación y decibelios',
+    fields: [SEL('geo', 'Tipo de onda', [['esf', 'Esférica: un foco puntual que emite en todas las direcciones'], ['pla', 'Plana: no se reparte, solo se absorbe']]),
+      SEL('dat', 'Lo que conozco', [['P', 'La potencia del foco P'], ['I1', 'La intensidad I₁ en un punto'], ['b1', 'El nivel de intensidad β₁ en un punto']]),
+      F('P', 'Potencia del foco <span class="nt">P</span>', 'W', 1e-30, null, p => p.dat === 'P'), F('I1', 'Intensidad <span class="nt">I₁</span> (admite 6e-8)', 'W/m²', 1e-30, null, p => p.dat === 'I1'), F('b1', 'Nivel <span class="nt">β₁</span>', 'dB', -1e3, null, p => p.dat === 'b1'),
+      F('r1', 'Distancia <span class="nt">r₁</span> de ese punto al foco', 'm', 1e-12, null, p => p.geo === 'esf' && p.dat !== 'P'),
+      SEL('mus', 'Absorción del medio', [['mu', 'Conozco el coeficiente de absorción μ (0 = ninguna)'], ['pc', 'Conozco el % de intensidad que se absorbe en una distancia']]),
+      F('mu', 'Coeficiente de absorción <span class="nt">μ</span>', '1/longitud', 0, null, p => p.mus === 'mu'), F('pc', 'Porcentaje absorbido', '%', 1e-9, 99.999, p => p.mus === 'pc'), F('d0', 'En una distancia', 'longitud', 1e-12, null, p => p.mus === 'pc'),
+      F('n', 'Número de focos iguales sonando a la vez', '', 1), SEL('obj', 'Qué quiero calcular', [['I', 'La intensidad y el nivel a una distancia'], ['rb', 'La distancia a la que se oye un nivel dado'], ['rf', 'La distancia a la que la intensidad baja a una fracción']]),
+      F('r2', 'Distancia <span class="nt">r₂</span> (o recorrido x en onda plana)', 'longitud', 0, null, p => p.obj === 'I'), F('bt', 'Nivel buscado', 'dB', -1e3, null, p => p.obj === 'rb'), F('fr2', 'Fracción de la intensidad inicial (0,5 = la mitad)', '', 1e-9, 0.999999, p => p.obj === 'rf'),
+      F('A1', 'Amplitud en el punto 1 (opcional, 0 = no)', 'cualquier unidad', 0), F('tt', 'Tiempo para la energía emitida (0 = no)', 's', 0), F('S', 'Superficie para la potencia recibida (0 = no)', 'm²', 0)],
+    ex: [
+      ['Tema 7 Ej. 8: I = 6·10⁻⁸ W/m² a 20 m y A = 4 mm → a 40 m: A = 2 mm; en 1 min emite 1,8·10⁻² J', { geo: 'esf', dat: 'I1', I1: 6e-8, r1: 20, r2: 40, A1: 4, tt: 60, obj: 'I', mu: 0 }],
+      ['Tema 7 Ej. 9: se absorbe el 20 % en 10 cm → la intensidad baja a la mitad a 31 cm', { geo: 'pla', dat: 'I1', I1: 1, mus: 'pc', pc: 20, d0: 10, obj: 'rf', fr2: 0.5 }],
+      ['Tema 7 Ej. 13: altavoz de 40 W → I = 0,127 W/m² a 5 m y 0,0318 W/m² a 10 m', { geo: 'esf', dat: 'P', P: 40, r2: 5, obj: 'I' }],
+      ['Tema 7 Ej. 14a: 30 dB a la distancia d → 20 dB a √10·d', { geo: 'esf', dat: 'b1', b1: 30, r1: 1, obj: 'rb', bt: 20 }],
+      ['Tema 7 Ej. 15: 40 dB → I = 10⁻⁸ W/m²', { geo: 'esf', dat: 'b1', b1: 40, r1: 1, r2: 1, obj: 'I' }],
+      ['Tema 7 P34: foco de 10⁻³ W → 79 dB a 1 m y 59 dB a 10 m', { geo: 'esf', dat: 'P', P: 1e-3, r2: 1, obj: 'I' }],
+      ['Tema 7 P34 (Prepárate): 50 dB a 10 m → P = 1,26·10⁻⁴ W y deja de oírse a 3,16 km', { geo: 'esf', dat: 'b1', b1: 50, r1: 10, obj: 'rb', bt: 0 }],
+      ['Tema 7 P36: ladrido de 1 mW; 5 perros a 20 m → 60 dB', { geo: 'esf', dat: 'P', P: 1e-3, n: 5, r2: 20, obj: 'I' }],
+      ['Tema 7 P31: 1000 espectadores a 60 dB cada uno → 90 dB', { geo: 'esf', dat: 'b1', b1: 60, r1: 1, r2: 1, n: 1000, obj: 'I' }],
+      ['Tema 7 P32: 65 dB por una ventana de 1,5 m² → 4,7·10⁻⁶ W', { geo: 'esf', dat: 'b1', b1: 65, r1: 1, r2: 1, S: 1.5, obj: 'I' }],
+      ['Tema 7 P39: altavoz de 80 W → I = 0,0637 W/m² a 10 m; 60 dB a 2523 m', { geo: 'esf', dat: 'P', P: 80, r2: 10, obj: 'rb', bt: 60 }],
+      ['Tema 7 P38: disparo de 75 W, eco de una montaña a 340 m → 77 dB', { geo: 'esf', dat: 'P', P: 75, r2: 340, obj: 'I' }]
+    ]
+  },
+  vs: {
+    name: 'Velocidad del sonido en gases, sólidos y líquidos',
+    fields: [SEL('med', 'Medio', [['gas', 'Gas ideal: v = √(γRT/M)'], ['sol', 'Barra sólida: v = √(J/ρ)'], ['liq', 'Líquido: v = √(B/ρ)']]),
+      SEL('inv', 'Qué calculo', [['v', 'La velocidad del sonido v'], ['M', 'La masa molar M (conozco v y T)'], ['T2', 'La velocidad a otra temperatura (conozco v a la primera)']], p => p.med === 'gas'),
+      F('gam', 'Coeficiente adiabático <span class="nt">γ</span>', '', 1.0000001, null, p => p.med === 'gas' && p.inv !== 'T2'), F('Mg', 'Masa molar <span class="nt">M</span>', 'g/mol', 1e-9, null, p => p.med === 'gas' && p.inv === 'v'),
+      F('T', 'Temperatura <span class="nt">T</span>', '°C', -273.14, null, p => p.med === 'gas'), F('v1', 'Velocidad conocida', 'm/s', 1e-9, null, p => p.med === 'gas' && p.inv !== 'v'), F('T2', 'Nueva temperatura', '°C', -273.14, null, p => p.med === 'gas' && p.inv === 'T2'),
+      F('J', 'Módulo de Young <span class="nt">J</span> (admite 9e10)', 'N/m²', 1e-9, null, p => p.med === 'sol'), F('B', 'Módulo volumétrico <span class="nt">B</span> (admite 2,2e9)', 'N/m²', 1e-9, null, p => p.med === 'liq'),
+      F('rho', 'Densidad <span class="nt">ρ</span>', 'kg/m³', 1e-9, null, p => p.med !== 'gas')],
+    ex: [
+      ['Tema 7 Ej. 12: aire a 25 °C (γ = 1,40; M = 28,8 g/mol) → 347 m/s', { med: 'gas', inv: 'v', gam: 1.4, Mg: 28.8, T: 25 }],
+      ['Tema 7 P24: argón a 20 °C (γ = 1,67; M = 39,9 g/mol) → 319 m/s', { med: 'gas', inv: 'v', gam: 1.67, Mg: 39.9, T: 20 }],
+      ['Tema 7 P25: 200 m/s a 10 °C → a 20 °C: 204 m/s', { med: 'gas', inv: 'T2', T: 10, v1: 200, T2: 20 }],
+      ['Tema 7 P26: 317 m/s a 0 °C con γ = 7/5 → M ≈ 32 g/mol', { med: 'gas', inv: 'M', gam: 1.4, T: 0, v1: 317 }],
+      ['Tema 7 P32: barra de acero (J = 20·10¹⁰ N/m², ρ = 7,8·10³ kg/m³) → 5,1·10³ m/s', { med: 'sol', J: 2e11, rho: 7800 }],
+      ['Tabla 7.2: aluminio (J = 7·10¹⁰; ρ = 2,7·10³)', { med: 'sol', J: 7e10, rho: 2700 }],
+      ['Tabla 7.2: hierro (J = 9·10¹⁰; ρ = 7,9·10³)', { med: 'sol', J: 9e10, rho: 7900 }],
+      ['Tabla 7.2: vidrio (J = 5,4·10¹⁰; ρ = 2,6·10³)', { med: 'sol', J: 5.4e10, rho: 2600 }],
+      ['Tema 7 P33 / Tabla 7.3: agua dulce (B = 0,22·10¹⁰; ρ = 1000) → 1483 m/s', { med: 'liq', B: 2.2e9, rho: 1000 }],
+      ['Tema 7 P33 / Tabla 7.3: agua de mar (B = 0,22·10¹⁰; ρ = 1030) → 1462 m/s', { med: 'liq', B: 2.2e9, rho: 1030 }],
+      ['Tabla 7.3: mercurio (B = 2,8·10¹⁰; ρ = 13600)', { med: 'liq', B: 2.8e10, rho: 13600 }],
+      ['Tabla 7.3: alcohol (B = 0,11·10¹⁰; ρ = 790)', { med: 'liq', B: 1.1e9, rho: 790 }]
     ]
   }
 };
@@ -377,8 +552,12 @@ const st = { sc: 'onda', par: {}, u: 0, playing: false };
 for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
 let R = null;
 const par = () => st.par[st.sc];
-function solve() { const p = par(); R = st.sc === 'onda' ? onda(p) : calc(p); return R; }
-const hintTxt = () => st.sc === 'onda' ? 'Pulsa animar o mueve «Avance»: la onda avanza, pero cada partícula solo oscila alrededor de su sitio. Compara los puntos P y Q para ver el desfase.' : 'Escribe una de las tres magnitudes de la onda (f, λ o T) y la velocidad del medio hace el resto: v = f·λ.';
+const SOLVE = { onda, cal: calc, inter, est, sono, vs };
+const ANIM = { onda: 1, est: 1 };
+function solve() { const p = par(); R = SOLVE[st.sc](p); return R; }
+const curT = () => { const p = par(); return (st.sc === 'onda' && p.tm === 'f') ? p.tev : st.u * R.T; };
+const HINT = { onda: 'Pulsa animar o mueve «Avance»: la onda avanza, pero cada partícula solo oscila alrededor de su sitio. Compara los puntos P y Q para ver el desfase. Con «Fijar el instante t» evalúas y, v y a en un instante concreto.', cal: 'Escribe una de las tres magnitudes de la onda (f, λ o T) y la velocidad del medio hace el resto: v = f·λ.', inter: 'Cada onda llega al punto con su propia fase. Si la diferencia de caminos x₂ − x₁ es un número entero de λ se suman (verde); si es un número impar de λ/2 se anulan.', est: 'Pulsa animar: los puntos de la cuerda oscilan todos en fase con la misma frecuencia, pero con amplitud distinta. Los nodos (rojo) no se mueven nunca y los vientres (azul) oscilan al máximo.', sono: 'El nivel β = 10·log(I/I₀) comprime un intervalo enorme de intensidades: cada +10 dB multiplica la intensidad por 10. Al alejarte de un foco puntual, I baja con 1/r².', vs: 'La velocidad del sonido depende solo del medio: en un gas sube con la temperatura, y en sólidos y líquidos con su rigidez y baja con la densidad.' };
+const hintTxt = () => HINT[st.sc];
 const HZ = f => f >= 1e9 ? `${fmtS(f / 1e9)} GHz` : f >= 1e6 ? `${fmtS(f / 1e6)} MHz` : f >= 1e3 ? `${fmtS(f / 1e3)} kHz` : `${fmtS(f)} Hz`;
 const LEN = l => l >= 1 ? `${fmtS(l)} m` : l >= 1e-2 ? `${fmtS(l * 100)} cm` : l >= 1e-3 ? `${fmtS(l * 1e3)} mm` : l >= 1e-6 ? `${fmtS(l * 1e6)} µm` : `${fmtS(l * 1e9)} nm`;
 
@@ -386,40 +565,51 @@ function results() {
   const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
   if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
   if (st.sc === 'onda') {
-    const t = st.u * r.T, long = p.tipo === 'L', un = UNI[p.u][0], X = v => fmtS(v / r.sc);
-    o.rows.push(row('Velocidad v = f·λ', fmtS(r.v), 'm/s', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Periodo T', fmtS(r.T), 's'));
+    const t = curT(), long = p.tipo === 'L', un = UNI[p.u][0], X = v => fmtS(v / r.sc);
+    o.rows.push(row('Velocidad v = f·λ', fmtS(r.v), 'm/s', true), row('Frecuencia f', fmtS(r.f), 'Hz'), row('Periodo T', fmtS(r.T), 's'), row('Longitud de onda λ', fmtS(r.lam), 'm'), row('Frecuencia angular ω = 2πf', fmtS(r.w), 'rad/s'), row('Número de onda k = 2π/λ', fmtS(r.k), 'rad/m'),
+      row(p.fn === 'sen' ? 'Fase inicial φ (en la función seno)' : 'Fase inicial φ (en la función coseno)', PHT(p.fn === 'sen' ? nrm(r.phi + Math.PI / 2) : r.phi), '', true));
     const yp = r.y(r.xp, t), vp = r.vy(r.xp, t), yq = r.y(r.xq, t), dirTxt = (v, big) => Math.abs(v) < 1e-9 * r.vmax ? 'momentáneamente en reposo' : long ? (v > 0 ? 'hacia la derecha' : 'hacia la izquierda') : (v > 0 ? 'hacia arriba' : 'hacia abajo');
-    o.rows2.push(row('Velocidad máxima de una partícula ω·A', fmtS(r.vmax), 'm/s'), row('Rapidez media de una partícula (4A/T)', fmtS(r.vmean), 'm/s'), row('Cociente v / rapidez media', fmtS(r.v / r.vmean)),
-      row(`Punto P en t = ${fmtS(t)} s: desplazamiento`, X(yp), un), row('P se mueve', dirTxt(vp)), row('Punto Q: desplazamiento', X(yq), un),
+    const vu = long ? 'm/s' : 'm/s', dsc = (v, nm) => row(`${nm}: velocidad de la partícula`, `${fmtS(v)}`, 'm/s');
+    o.rows2.push(row('Velocidad máxima de una partícula ω·A', fmtS(r.vmax), 'm/s'), row('Aceleración máxima de una partícula ω²·A', fmtS(r.amax), 'm/s²'), row('Rapidez media de una partícula (4A/T)', fmtS(r.vmean), 'm/s'), row('Cociente v / rapidez media', fmtS(r.v / r.vmean)),
+      row(`Punto P en t = ${fmtS(t)} s: desplazamiento`, X(yp), un), row('P: velocidad de la partícula', fmtS(vp), 'm/s'), row('P: aceleración de la partícula', fmtS(r.ay(r.xp, t)), 'm/s²'), row('P se mueve', dirTxt(vp)),
+      row('Punto Q: desplazamiento', X(yq), un), row('Q: velocidad de la partícula', fmtS(r.vy(r.xq, t)), 'm/s'), row('Q: aceleración de la partícula', fmtS(r.ay(r.xq, t)), 'm/s²'),
       row('Distancia PQ', `${X(r.dx)} ${un} = ${fmtS(r.dx / r.lam)} λ`, ''), row('Desfase entre P y Q Δφ = 2π·Δx/λ', `${fmtS(r.dphi)} rad = ${fmtS(r.dphi / Math.PI)}·π`, '', true));
+    if (p.dtt > 0) o.rows2.push(row(`Desfase de un punto tras Δt = ${fmtS(p.dtt)} s: ω·Δt`, `${fmtS(r.w * p.dtt)} rad = ${fmtS(r.w * p.dtt / Math.PI)}·π`, '', true));
+    const sg = v => v < 0 ? '− ' + fmtS(-v) : '+ ' + fmtS(v), eqf = (fn, ph) => `y(x, t) = ${fmtS(r.A)}·${fn}(${fmtS(r.w)}·t ${r.dir > 0 ? '−' : '+'} ${fmtS(r.k)}·x${ph === 0 ? '' : ' ' + sg(ph)})`;
+    o.means.push(`<p><b>Función de onda</b> (en unidades del SI): ${eqf('cos', r.phi)}. En forma de seno: ${eqf('sen', nrm(r.phi + Math.PI / 2))}. El signo de kx es <b>${r.dir > 0 ? 'negativo: la onda viaja hacia +x' : 'positivo: la onda viaja hacia −x'}</b>.</p>`);
+    o.means.push(`<p>Velocidad de una partícula: v<sub>y</sub> = dy/dt = −A·ω·sen(ωt ∓ kx + φ), con máximo ω·A = ${fmtS(r.vmax)} m/s. Aceleración: a = −ω²·y, con máximo ω²·A = ${fmtS(r.amax)} m/s². No confundas la velocidad de la <em>onda</em> (v = ${fmtS(r.v)} m/s, constante) con la de las <em>partículas</em> (cambia con el tiempo).</p>`);
     if (!r.inside) { o.status = 'Algún punto cae fuera de la zona dibujada (de 0 a 3λ): no se ve, pero el cálculo es válido.'; o.cls = 'warn'; }
     o.means.push(`<p><b>Una onda es una perturbación que viaja</b> por un medio sin que las partículas viajen con ella: cada una oscila con MAS de frecuencia f alrededor de su posición de equilibrio. Lo que avanza es la forma de la onda (las crestas), y con ella la energía.</p>`);
     o.means.push(`<p>En un periodo la onda avanza una longitud de onda: v = λ/T = f·λ = ${fmtS(r.lam)}·${fmtS(r.f)} = <b>${fmtS(r.v)} m/s</b>. La velocidad depende solo del medio: si cambias f, cambia λ (no v).</p>`);
     o.means.push(long ? `<p><b>Onda longitudinal:</b> las partículas oscilan en la misma dirección en que viaja la onda. Hay <b>compresiones</b> (partículas juntas, presión alta) y <b>rarefacciones</b> (separadas, presión baja). Se dibujan en los puntos donde el desplazamiento es cero: una compresión si a su izquierda las partículas van a la derecha y a su derecha van a la izquierda. La gráfica y(x) es igual que la de una transversal.</p>` : `<p><b>Onda transversal:</b> las partículas oscilan perpendicularmente a la dirección en que viaja la onda. Para saber hacia dónde se mueve un punto, desplaza un poco la onda hacia donde viaja (línea discontinua de la gráfica): el punto pasa a la nueva altura.</p>`);
     o.means.push(`<p>La rapidez media de una partícula en un periodo es 4A/T (recorre 4A) y su velocidad media es cero. Entre dos puntos separados Δx el desfase es Δφ = 2π·Δx/λ: a λ/2 están en oposición (π) y a una λ vuelven a estar en fase (2π).</p>`);
-  } else {
+  } else if (st.sc === 'cal') {
     const med = p.med === 'x' ? 'onda de velocidad dada' : MEDIOS[p.med][0];
     o.rows.push(row('Velocidad v', fmtS(r.v), 'm/s'), row('Frecuencia f', fmtS(r.f), 'Hz', true), row('Longitud de onda λ = v/f', fmtS(r.lam), 'm', true), row('Periodo T', fmtS(r.T), 's'));
     if (r.N !== undefined) o.rows2.push(row(`Número de ondas en ${fmtS(p.d)} m`, fmtS(r.N), ''), row('Tiempo en recorrer esa distancia', fmtS(r.t), 's', true));
-    if (r.d !== undefined) o.rows2.push(row(p.ext === 'eco' ? 'Distancia al obstáculo v·t/2' : 'Distancia recorrida v·t', fmtS(r.d), 'm', true));
+    if (r.d !== undefined) { o.rows2.push(row(p.ext === 'eco2' ? 'Distancia entre los obstáculos v·(t₁+t₂)/2' : p.ext === 'eco' ? (p.ue > 0 ? 'Distancia al obstáculo al recibir el eco (v−u)·t/2' : 'Distancia al obstáculo v·t/2') : 'Distancia recorrida v·t', fmtS(r.d), 'm', true));
+      if (p.ext === 'eco' && p.ue > 0) o.rows2.push(row('Distancia al emitir el sonido (v+u)·t/2', fmtS(r.d0), 'm')); if (p.ext === 'eco2') o.rows2.push(row('Distancia al primer obstáculo v·t₁/2', fmtS(r.d1), 'm'), row('Distancia al segundo obstáculo v·t₂/2', fmtS(r.d2), 'm')); }
     if (r.em) o.rows2.push(row('Región del espectro', region(r.lam), ''));
     else o.rows2.push(row('Zona del sonido', r.f < 20 ? 'infrasonidos (< 20 Hz)' : r.f <= 20000 ? 'audible (20 Hz – 20 kHz)' : 'ultrasonidos (> 20 kHz)', ''));
     o.means.push(`<p>Para ${med}: v = f·λ y f = 1/T. Con v = ${fmtS(r.v)} m/s: λ = v/f = ${fmtS(r.v)}/${fmtS(r.f)} = <b>${fmtS(r.lam)} m</b>.</p>`);
     if (r.N !== undefined) o.means.push(`<p>Número de ondas = d/λ = ${fmtS(p.d)}/${fmtS(r.lam)} = <b>${fmtS(r.N)}</b>. Tiempo = d/v = ${fmtS(r.t)} s.</p>`);
-    if (r.d !== undefined) o.means.push(p.ext === 'eco' ? `<p>En un eco la onda hace el viaje de ida y vuelta: 2d = v·t, así que d = ${fmtS(r.v)}·${fmtS(p.tt)}/2 = <b>${fmtS(r.d)} m</b>.</p>` : `<p>d = v·t = ${fmtS(r.v)}·${fmtS(p.tt)} = <b>${fmtS(r.d)} m</b>. (En un trueno la luz llega «al instante»: la velocidad del sonido es la que cuenta.)</p>`);
+    if (p.ext === 'eco2') o.means.push(`<p>Cada eco recorre ida y vuelta: d₁ = v·t₁/2 = <b>${fmtS(r.d1)} m</b> y d₂ = v·t₂/2 = <b>${fmtS(r.d2)} m</b>. Las montañas están a ambos lados de ti, así que la distancia entre ellas es d₁ + d₂ = <b>${fmtS(r.d)} m</b>.</p>`);
+    if (p.ext === 'eco' && p.ue > 0) o.means.push(`<p>Si el emisor se acerca al obstáculo con velocidad u, el sonido recorre v·t = d₀ + (d₀ − u·t) (ida y vuelta hasta el emisor, que ya se ha movido u·t). Distancia al emitir: d₀ = (v+u)·t/2 = ${fmtS(r.d0)} m; al recibir el eco: d₀ − u·t = (v−u)·t/2 = <b>${fmtS(r.d)} m</b>.</p>`);
+    if (r.d !== undefined && p.ext !== 'eco2' && !(p.ext === 'eco' && p.ue > 0)) o.means.push(p.ext === 'eco' ? `<p>En un eco la onda hace el viaje de ida y vuelta: 2d = v·t, así que d = ${fmtS(r.v)}·${fmtS(p.tt)}/2 = <b>${fmtS(r.d)} m</b>.</p>` : `<p>d = v·t = ${fmtS(r.v)}·${fmtS(p.tt)} = <b>${fmtS(r.d)} m</b>. (En un trueno la luz llega «al instante»: la velocidad del sonido es la que cuenta.)</p>`);
     if (r.em) o.means.push('<p class="note">Todas las ondas electromagnéticas viajan en el vacío a c ≈ 3,00·10⁸ m/s, sea cual sea su frecuencia. Se producen cuando se aceleran cargas eléctricas o hay transiciones de energía en moléculas, átomos o núcleos. Son transversales (campos E y B perpendiculares entre sí y a la propagación) y no necesitan medio. El sonido es longitudinal y sí lo necesita.</p>');
-  }
+  } else RES[st.sc](p, r, o);
   return o;
 }
+const PHT = a => `${fmtS(a)} rad = ${fmtS(a / Math.PI)}·π`;
 
 /* =====================================================================
    DIBUJO
    ===================================================================== */
 function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
 function drawOnda() {
-  const c = $('c0'), p = par(), r = R, long = p.tipo === 'L', { x, w } = prep(c, () => long ? 200 : 210), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), t = st.u * r.T;
+  const c = $('c0'), p = par(), r = R, long = p.tipo === 'L', { x, w } = prep(c, () => long ? 200 : 210), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), t = curT();
   const X0 = 16, Wd = w - 32, px = xx => X0 + xx / r.xmax * Wd, lamPx = Wd / 3;
-  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`${long ? 'Onda longitudinal' : 'Onda transversal'} · t = ${fmtS(t)} s (${fmtS(st.u)} T) · avanza hacia la ${r.dir > 0 ? 'derecha' : 'izquierda'}`, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(`${long ? 'Onda longitudinal' : 'Onda transversal'} · t = ${fmtS(t)} s (${fmtS(t / r.T)} T) · avanza hacia la ${r.dir > 0 ? 'derecha' : 'izquierda'}`, 8, 14);
   const dr = r.dir > 0 ? 1 : -1; arrow(x, w / 2 - 30 * dr, 30, w / 2 + 30 * dr, 30, tok('--meet'), 2.6); label(x, 'propagación', w / 2, 46, tok('--meet'), 'center', 10);
   const inRange = xx => xx >= -1e-12 && xx <= r.xmax * (1 + 1e-9);
   if (!long) {
@@ -432,7 +622,7 @@ function drawOnda() {
     const rows = [92, 112, 132, 152], dmax = Math.min(0.1 * lamPx, 20), N = 36;
     rows.forEach(cy => { for (let i = 0; i <= N; i++) { const xx = r.xmax * i / N, sh = r.y(xx, t) / r.A * dmax; x.fillStyle = mu; x.globalAlpha = 0.75; x.beginPath(); x.arc(px(xx) + sh, cy, 3.2, 0, 7); x.fill(); x.globalAlpha = 1; } });
     [[r.xp, cA, 'P'], [r.xq, cB, 'Q']].forEach(([xx, col, nm]) => { if (!inRange(xx)) return; const sh = r.y(xx, t) / r.A * dmax; x.setLineDash([3, 3]); line(x, px(xx), 76, px(xx), 168, col, 1.1); x.setLineDash([]); rows.forEach(cy => { x.fillStyle = col; x.strokeStyle = tok('--panel'); x.lineWidth = 1.5; x.beginPath(); x.arc(px(xx) + sh, cy, 4.8, 0, 7); x.fill(); x.stroke(); }); label(x, nm, px(xx), 186, col, 'center', 11); });
-    const ph0 = -r.dir * r.w * t; // fase en x = 0
+    const ph0 = -r.dir * (r.w * t + r.phi); // fase en x = 0
     for (let n = -4; n < 8; n++) for (const [a, nm] of [[Math.PI / 2, 'C'], [3 * Math.PI / 2, 'R']]) { const xx = (a + n * TAU - ph0) / r.k; if (xx >= 0 && xx <= r.xmax) label(x, nm, px(xx), 72, nm === 'C' ? tok('--A') : tok('--B'), 'center', 11); }
     label(x, 'C = centro de compresión · R = centro de rarefacción (desplazamientos exagerados)', 8, 196, mu, 'left', 10);
   }
@@ -458,10 +648,11 @@ function drawEsp() {
     const lf = clamp(Math.log10(r.f), lo, hi), mx = px(lf); arrow(x, mx, 120, mx, 80, tok('--meet'), 3); label(x, `${HZ(r.f)} · λ = ${LEN(r.lam)}`, mx, 126, tok('--meet'), mx < 150 ? 'left' : mx > w - 150 ? 'right' : 'center', 11);
   }
 }
-function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } if (st.sc === 'onda') drawOnda(); else drawEsp(); }
+function drawScene() { const c = $('c0'); if (st.sc !== 'onda' && st.sc !== 'cal') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false; if (!R || R.err) { prep(c, () => 20); return; } if (st.sc === 'onda') drawOnda(); else drawEsp(); }
 function drawPlotMain() {
-  const c = $('c1'), p = par(), r = R; if (!r || r.err || st.sc !== 'onda') { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
-  const un = UNI[p.u][0], N = 240, t = st.u * r.T, s = r.sc, long = p.tipo === 'L';
+  const c = $('c1'), p = par(), r = R; if (!r || r.err || (st.sc !== 'onda' && !PLOTS[st.sc])) { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  if (st.sc !== 'onda') { PLOTS[st.sc](c, p, r); return; }
+  const un = UNI[p.u][0], N = 240, t = curT(), s = r.sc, long = p.tipo === 'L';
   if (p.gr === 'x') {
     const pts = tt => { const a = []; for (let i = 0; i <= N; i++) { const xx = r.xmax * i / N; a.push([xx / s, r.y(xx, tt) / s]); } return a; };
     const mk = []; if (r.xp <= r.xmax * (1 + 1e-9)) mk.push({ x: r.xp / s, y: r.y(r.xp, t) / s, c: '--A', t: 'P' }); if (r.xq <= r.xmax * (1 + 1e-9)) mk.push({ x: r.xq / s, y: r.y(r.xq, t) / s, c: '--B', t: 'Q' });
@@ -471,6 +662,80 @@ function drawPlotMain() {
     plotN(c, { title: 'Desplazamiento y frente al tiempo en los puntos P y Q', xl: 't (s)', yl: `y (${un})`, xmin: 0, xmax: T2, ymin: -r.A / s * 1.3, ymax: r.A / s * 1.55, series: [{ c: '--A', pts: pts(r.xp) }, { c: '--B', pts: pts(r.xq) }], leg: [['P', '--A'], ['Q', '--B']], mk: [{ x: t, y: r.y(r.xp, t) / s, c: '--A' }, { x: t, y: r.y(r.xq, t) / s, c: '--B' }], vl: [{ x: r.T, c: '--meet' }] });
   }
 }
+const RES = {
+  inter(p, r, o) {
+    o.rows.push(row('Diferencia de caminos x₂ − x₁', fmtS(r.dx), 'm', true), row('Δx / λ', fmtS(r.q), ''), row('Desfase Δφ = 2π·Δx/λ', `${fmtS(r.dphi)} rad = ${fmtS(r.dphi / Math.PI)}·π`, ''),
+      row('Interferencia', r.tipo, '', true), row('Amplitud resultante A<sub>r</sub> = |2A·cos(π·Δx/λ)|', fmtS(r.Ar), 'm', true));
+    o.rows2.push(row('Velocidad v = f·λ', fmtS(r.v), 'm/s'), row('Periodo T', fmtS(r.T), 's'), row('Amplitud máxima posible 2A', fmtS(2 * r.A), 'm'));
+    o.cls = r.tipo === 'constructiva' ? 'ok' : ''; o.status = r.tipo === 'constructiva' ? 'Llegan en fase: se suman y la amplitud es máxima (2A).' : r.tipo === 'destructiva' ? 'Llegan en oposición de fase: se anulan.' : '';
+    o.means.push(`<p>Cada onda llega al punto con su fase: y₁ = A·cos(ωt − kx₁) e y₂ = A·cos(ωt − kx₂). Por el principio de superposición y = y₁ + y₂ = 2A·cos[π(x₂−x₁)/λ]·cos(ωt − k(x₁+x₂)/2). La amplitud resultante es A<sub>r</sub> = 2A·|cos(π·Δx/λ)| = <b>${fmtS(r.Ar)} m</b>.</p>`);
+    o.means.push(`<p><b>Constructiva</b> (A<sub>r</sub> = 2A) si x₂ − x₁ = n·λ. <b>Destructiva</b> (A<sub>r</sub> = 0) si x₂ − x₁ = (2n+1)·λ/2. Aquí Δx/λ = ${fmtS(r.q)}: la interferencia es <b>${r.tipo}</b>. La energía no se destruye: se redistribuye entre unos puntos y otros.</p>`);
+  },
+  est(p, r, o) {
+    const t = st.u * r.T, ls = a => a.length ? a.slice(0, 10).map(x => fmtS(x)).join('; ') + (a.length > 10 ? '; …' : '') : '—', ex = r.fijo ? 'sen' : 'cos';
+    o.rows.push(row('Longitud de onda λ = 2π/k', fmtS(r.lam), 'm'), row('Frecuencia f = ω/2π', fmtS(r.f), 'Hz'), row('Periodo T', fmtS(r.T), 's'), row('Velocidad de las ondas v = ω/k', fmtS(r.v), 'm/s', true),
+      row('Amplitud de cada onda A', fmtS(r.A), 'm'), row('Amplitud de los vientres 2A', fmtS(2 * r.A), 'm', true), row('Distancia entre dos nodos (o vientres) consecutivos λ/2', fmtS(r.lam / 2), 'm', true));
+    o.rows2.push(row(`Nodos entre 0 y ${fmtS(r.L)} m (${r.nodes.length})`, ls(r.nodes), 'm'), row(`Vientres entre 0 y ${fmtS(r.L)} m (${r.ants.length})`, ls(r.ants), 'm'),
+      row(`Nodo número ${r.nn}`, fmtS(r.xn), 'm'), row(`Vientre número ${r.nn}`, fmtS(r.xv), 'm'),
+      row(`Punto x = ${fmtS(p.xq)} m: amplitud de su oscilación`, fmtS(r.env(p.xq)), 'm'), row('Su velocidad máxima ω·amplitud', fmtS(r.w * r.env(p.xq)), 'm/s'), row(`Su elongación en t = ${fmtS(t)} s`, fmtS(r.y(p.xq, t)), 'm'));
+    o.means.push(`<p>Una onda estacionaria es la suma de dos ondas iguales que viajan en sentidos opuestos: y = y₁ + y₂ = <b>${fmtS(2 * r.A)}·${ex}(${fmtS(r.k)}·x)·cos(${fmtS(r.w)}·t)</b>. Todos los puntos oscilan con MAS de la misma frecuencia, pero la amplitud A<sub>r</sub> = 2A·|${ex}(kx)| depende del punto: no hay propagación de energía.</p>`);
+    o.means.push(r.fijo ? `<p><b>Nodos</b> (A<sub>r</sub> = 0): sen(kx) = 0 → kx = nπ → x = n·λ/2 (el primero, en x = 0). <b>Vientres</b>: sen(kx) = ±1 → x = (2n+1)·λ/4. Entre dos nodos consecutivos hay λ/2.</p>` : `<p><b>Vientres</b> (A<sub>r</sub> = 2A): cos(kx) = ±1 → x = n·λ/2 (el primero, en x = 0). <b>Nodos</b>: cos(kx) = 0 → x = (2n+1)·λ/4. Entre dos nodos consecutivos hay λ/2.</p>`);
+  },
+  sono(p, r, o) {
+    const E = x => fmtS(x), n = r.n, I = r.I2, b = r.b2, I0 = r.I0, obj = p.obj;
+    o.rows.push(row(r.esf ? `Intensidad en r = ${E(r.r2)} m` : `Intensidad tras recorrer x = ${E(r.r2)}`, E(I), 'W/m²', true), row('Nivel de intensidad β = 10·log(I/I₀)', E(Math.abs(b) < 1e-9 ? 0 : b), 'dB', true));
+    if (obj !== 'I') o.rows.unshift(row(r.esf ? 'Distancia pedida' : 'Recorrido pedido', E(r.r2), r.esf ? 'm' : 'unidades de longitud', true));
+    if (!isNaN(r.I1)) o.rows2.push(row(`Intensidad de referencia I₁ (${r.esf ? 'a ' + E(r.r1) + ' m' : 'en el origen'})`, E(n * r.I1), 'W/m²'), row('Nivel de referencia β₁', E(10 * Math.log10(n * r.I1 / I0)), 'dB'), row('Cociente I₂ / I₁', E(I / (n * r.I1))));
+    if (r.esf) o.rows2.push(row('Potencia de cada foco P = I·4πr²', E(r.P), 'W')); if (r.esf && n > 1) o.rows2.push(row(`Potencia total de los ${E(n)} focos`, E(n * r.P), 'W'));
+    if (r.esf && p.tt > 0) o.rows2.push(row(`Energía emitida en ${E(p.tt)} s: E = P·t`, E(n * r.P * p.tt), 'J', true));
+    if (!isNaN(r.A2)) o.rows2.push(row('Amplitud en el punto 2', E(r.A2), '(la misma unidad)', true));
+    if (p.S > 0) o.rows2.push(row(`Potencia que atraviesa ${E(p.S)} m²: P = I·S`, E(I * p.S), 'W', true));
+    if (r.mu > 0) o.rows2.push(row('Coeficiente de absorción μ', E(r.mu), '1/longitud'));
+    o.means.push(`<p>El <b>nivel de intensidad</b> β = 10·log(I/I₀) usa la intensidad umbral de audición I₀ = 10⁻¹² W/m². Es logarítmico: <b>+10 dB multiplica la intensidad por 10</b> (+3 dB, por 2), y de 0 dB (umbral) a 120 dB (dolor) hay un factor 10¹². Despejando: I = I₀·10<sup>β/10</sup>.</p>`);
+    o.means.push(r.esf ? `<p><b>Atenuación</b> en una onda esférica: la misma energía se reparte sobre superficies S = 4πr² cada vez mayores, así que I = P/(4πr²) (I ∝ 1/r²) y, como I ∝ A², la amplitud baja como A ∝ 1/r (r·A = cte).${r.mu > 0 ? ' Además, con <b>absorción</b>, I se multiplica por e<sup>−μ·(distancia)</sup>.' : ''}</p>` : `<p>En una onda plana la energía no se reparte (no hay atenuación), pero el medio la <b>absorbe</b>: dI = −μ·I·dx, de donde I = I₀·e<sup>−μx</sup> (decae exponencialmente). Si se absorbe una fracción f en la distancia d, μ = −ln(1−f)/d.</p>`);
+    if (n > 1) o.means.push(`<p>Con ${E(n)} focos iguales sonando a la vez las <b>intensidades se suman</b> (no los decibelios): I = ${E(n)}·I<sub>1</sub>, es decir, β sube 10·log(${E(n)}) = ${E(10 * Math.log10(n))} dB.</p>`);
+  },
+  vs(p, r, o) {
+    const E = x => fmtS(x);
+    o.rows.push(row('Velocidad del sonido v', E(r.v), 'm/s', true));
+    if (r.med === 'gas') {
+      o.rows2.push(row('Temperatura absoluta T', E(r.Tk), 'K'));
+      if (r.inv === 'M') o.rows.unshift(row('Masa molar M = γRT/v²', E(r.M * 1000), 'g/mol', true));
+      if (r.inv === 'T2') o.rows2.push(row('Temperatura absoluta de la nueva situación', E(r.T2k), 'K'), row('Cociente v₂/v₁ = √(T₂/T₁)', E(r.v / r.v1), ''));
+      o.means.push(`<p>En un gas la compresión es tan rápida que no hay intercambio de calor (proceso <b>adiabático</b>): v = √(γ·R·T/M), con R = 8,31 J/(mol·K), T en <b>kelvin</b> y M en kg/mol. Con γ ≈ 1,4 en el aire: v ≈ 331 m/s a 0 °C y ≈ 343 m/s a 20 °C. Como v ∝ √T, ${r.inv === 'T2' ? 'v₂ = v₁·√(T₂/T₁)' : 'al subir la temperatura el sonido va más rápido'}.</p>`);
+    } else {
+      o.rows2.push(row(r.med === 'sol' ? 'Módulo de Young J' : 'Módulo volumétrico B', E(r.K), 'N/m²'), row('Densidad ρ', E(p.rho), 'kg/m³'));
+      o.means.push(r.med === 'sol' ? `<p>En una <b>barra sólida</b> delgada v = √(J/ρ), con J el módulo de Young. Los sólidos son muy «rígidos» (J enorme) y por eso el sonido va mucho más rápido que en el aire (acero ≈ 5000 m/s).</p>` : `<p>En un <b>líquido</b> v = √(B/ρ), con B el módulo de compresibilidad (volumétrico). Más denso no significa más lento: lo que importa es el cociente rigidez/densidad. El agua dulce (${E(Math.sqrt(2.2e9 / 1000))} m/s) es algo más rápida que el agua de mar (${E(Math.sqrt(2.2e9 / 1030))} m/s) con el B de la tabla, porque ρ es menor.</p>`);
+    }
+    o.means.push(`<p>Orden de magnitud: gases ≈ 300 m/s, líquidos ≈ 1500 m/s y sólidos ≈ 5000 m/s. En general v<sub>sólido</sub> &gt; v<sub>líquido</sub> &gt; v<sub>gas</sub>.</p>`);
+  }
+};
+const PLOTS = {
+  inter(c, p, r) {
+    const N = 240, T2 = 2 * r.T, mk = (fn) => { const a = []; for (let i = 0; i <= N; i++) { const t = T2 * i / N; a.push([t, fn(t)]); } return a; };
+    const top = 2 * r.A * 1.25; plotN(c, { title: 'Elongación en el punto frente al tiempo: onda 1, onda 2 y suma', xl: 't (s)', yl: 'y (m)', xmin: 0, xmax: T2, ymin: -top, ymax: top,
+      series: [{ c: '--A', pts: mk(r.y1), lw: 1.8 }, { c: '--B', pts: mk(r.y2), lw: 1.8 }, { c: '--ink', pts: mk(t => r.y1(t) + r.y2(t)), lw: 3.2 }], leg: [['y₁', '--A'], ['y₂', '--B'], ['y₁+y₂', '--ink']] });
+  },
+  est(c, p, r) {
+    const N = 400, t = st.u * r.T, L = r.L, top = 2 * r.A * 1.35, pts = fn => { const a = []; for (let i = 0; i <= N; i++) { const x = L * i / N; a.push([x, fn(x)]); } return a; };
+    const mk = []; r.nodes.slice(0, 40).forEach(x => mk.push({ x, y: 0, c: '--A' })); r.ants.slice(0, 40).forEach(x => { if (x <= L * (1 + 1e-9)) mk.push({ x, y: r.y(x, t), c: '--B' }); });
+    plotN(c, { title: 'Onda estacionaria: envolvente (discontinua) y perfil en el instante t', xl: 'x (m)', yl: 'y (m)', xmin: 0, xmax: L, ymin: -top, ymax: top,
+      series: [{ c: '--meet', pts: pts(x => r.env(x)), dash: [6, 4], lw: 1.6 }, { c: '--meet', pts: pts(x => -r.env(x)), dash: [6, 4], lw: 1.6 }, { c: '--ink', pts: pts(x => r.y(x, t)), lw: 3 }], mk, leg: [['nodo', '--A'], ['vientre', '--B']] });
+  },
+  sono(c, p, r) {
+    const esf = r.esf, N = 200;
+    if (esf) {
+      const a = Math.min(r.r2, r.rref || r.r2), b = Math.max(r.r2, r.rref || r.r2), x0 = a * 0.5, x1 = b * 1.5, pts = [];
+      for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N; pts.push([x, r.lev(x)]); }
+      const ys = pts.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = Math.max(2, (y1 - y0) * 0.12), mk = [{ x: r.r2, y: r.b2, c: '--B', t: `r₂ · ${fmtS(r.b2)} dB` }];
+      if (r.rref && isFinite(r.rref)) mk.push({ x: r.rref, y: r.lev(r.rref), c: '--A', t: `r₁ · ${fmtS(r.lev(r.rref))} dB` });
+      plotN(c, { title: 'Nivel de intensidad β frente a la distancia al foco', xl: 'r (m)', yl: 'β (dB)', xmin: x0, xmax: x1, ymin: Math.floor(y0 - pad), ymax: Math.ceil(y1 + pad), series: [{ c: '--ink', pts }], mk });
+    } else {
+      const x1 = Math.max(r.r2, 1e-9) * 1.4, pts = [], I00 = r.tot(0); for (let i = 0; i <= N; i++) { const x = x1 * i / N; pts.push([x, 100 * r.tot(x) / I00]); }
+      plotN(c, { title: 'Intensidad (% de la inicial) frente al recorrido en el medio', xl: 'x', yl: 'I (%)', xmin: 0, xmax: x1, ymin: 0, ymax: 105, series: [{ c: '--ink', pts }], mk: [{ x: r.r2, y: 100 * r.I2 / I00, c: '--B', t: `${fmtS(100 * r.I2 / I00)} %` }] });
+    }
+  }
+};
 function redraw() { drawScene(); drawPlotMain(); }
 
 /* =====================================================================
@@ -490,7 +755,7 @@ function buildFields() {
     if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); update(); };
     else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
   }
-  $('ctl').hidden = st.sc !== 'onda'; $('hint').textContent = hintTxt();
+  $('ctl').hidden = !ANIM[st.sc]; $('hint').textContent = hintTxt();
 }
 function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
 function update(skip) {
@@ -504,7 +769,7 @@ let raf = 0, lastT = 0;
 function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
 function frame(ts) {
   raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts;
-  if (!st.playing || !R || R.err || st.sc !== 'onda') { lastT = 0; return; }
+  if (!st.playing || !R || R.err || !ANIM[st.sc]) { lastT = 0; return; }
   st.u += dt / 3; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame);
 }
 $('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (1 periodo = 3 s)'; lastT = 0; loop(); };
