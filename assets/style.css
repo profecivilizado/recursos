@@ -420,3 +420,13 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .topic:hover { text-decoration: none; border-color: var(--accent); }
 .topic .app-icon { width: 30px; height: 30px; font-size: 13px; margin: 0; border-radius: 50%; }
 [hidden] { display: none !important; }
+
+/* Bloques desplegables (Recursos Bachillerato) */
+.block > summary { display: flex; align-items: center; gap: 16px; padding: 22px 4px; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line); }
+.block > summary::-webkit-details-marker { display: none; }
+.block > summary .b-title { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.block > summary h2 { font-size: 30px; }
+.block > summary::after { content: "+"; font-size: 28px; color: var(--muted); transition: transform .2s; }
+.block[open] > summary::after { transform: rotate(45deg); }
+.block > .resources { padding-top: 24px; padding-bottom: 8px; }
+.block > summary:hover h2 { color: var(--accent); }
