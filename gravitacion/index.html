@@ -106,7 +106,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Gravitación</div>
     <h1>Gravitación <span class="eq">F = GMm/r²</span></h1>
-    <p>Fuerza, campo y potencial gravitatorios de uno o dos cuerpos, órbitas circulares y elípticas con las leyes de Kepler, momento angular, lanzamiento horizontal, cambio de órbita, y energía y velocidad de escape.</p>
+    <p>Fuerza, campo y potencial gravitatorios de uno o varios cuerpos (también dentro de un planeta), órbitas circulares y elípticas con las leyes de Kepler, momento angular, lanzamiento horizontal, cambio de órbita, y energía y velocidad de escape.</p>
   </header>
 
   <div class="main">
@@ -294,10 +294,10 @@ function plotG(c, o) {
 /* ---------- cálculo ---------- */
 function calcCampo(p) {
   const [M, R] = bodyMR(p); if (!(M > 0 && R > 0)) return { err: 'La masa y el radio del cuerpo deben ser positivos.' };
-  const pt = (v, mode) => { const r = mode === 'h' ? R + v : v; return r; }, r1 = pt(p.r1, p.pos), r2 = pt(p.r2, p.pos);
+  const pt = (v, mode) => mode === 'h' ? R + v : mode === 'd' ? R - v : v, r1 = pt(p.r1, p.pos), r2 = pt(p.r2, p.pos);
   if (!(p.m > 0)) return { err: 'La masa de prueba debe ser positiva.' };
-  if (r1 < R * (1 - 1e-9) || (p.p2 === 'si' && r2 < R * (1 - 1e-9))) return { err: 'El punto está dentro del cuerpo: la fórmula g = GM/r² solo vale fuera de él (r ≥ R).' };
-  const at = r => ({ r, g: G * M / (r * r), F: G * M * p.m / (r * r), V: -G * M / r, Ep: -G * M * p.m / r });
+  if (!(r1 > 0) || (p.p2 === 'si' && !(r2 > 0))) return { err: 'El punto debe estar a una distancia positiva del centro (la profundidad no puede superar el radio).' };
+  const at = r => { if (r < R * (1 - 1e-9)) { const V = -G * M * (3 * R * R - r * r) / (2 * R ** 3), g = G * M * r / R ** 3; return { r, g, F: g * p.m, V, Ep: V * p.m, inside: true }; } return { r, g: G * M / (r * r), F: G * M * p.m / (r * r), V: -G * M / r, Ep: -G * M * p.m / r }; };
   return { M, R, a: at(r1), b: p.p2 === 'si' ? at(r2) : null, gs: G * M / (R * R) };
 }
 function calcDos(p) {
@@ -353,17 +353,22 @@ const DEF = {
   campo: { sc: 'campo', body: 'tierra', M: 6e24, R: 6.4e6, m: 1500, pos: 'h', r1: 0, p2: 'si', r2: 5e5 },
   dos: { sc: 'dos', M1: 6e24, M2: 6e24 / 81, d: 3.8e8, pt: 'n', x: 1e8 },
   orbita: { sc: 'orbita', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, tipo: 'c', dat: 'h', h: 5e5, r: 6.9e6, T: 86400, dat2: 'rr', rp: 8.8e10, ra: 5.3e12, T2: 2.3652e9, h0: 5e5, v0: 8000, cam: 'no', r2: 1.92e7 },
-  escape: { sc: 'escape', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, pos: 'h', r: 0, v: 11200, hf: 0 }
+  escape: { sc: 'escape', body: 'tierra', M: 6e24, R: 6.4e6, m: 1000, pos: 'h', r: 0, v: 11200, hf: 0 },
+  varias: { sc: 'varias', m1: 6, x1: 0, y1: 0, m2: 6, x2: 2, y2: 0, m3: 6, x3: 2, y3: 2, m4: 6, x4: 0, y4: 2, px: 1, py: 0, mt: 1 }
 };
+const NEGV = -1e30, VS = [1, 2, 3, 4];
+const slotM = () => VS.reduce((a, i) => a.concat([F(`m${i}`, `Masa ${i} <span class="nt">M${i}</span>`, 'kg', 0), F(`x${i}`, `Posición x${i}`, 'm', NEGV), F(`y${i}`, `Posición y${i}`, 'm', NEGV)]), []);
 const MD = {
   campo: { name: 'Fuerza, campo y potencial de un cuerpo', fields: [...BODYF, F('m', 'Masa de prueba <span class="nt">m</span>', 'kg', 1e-9),
-      SEL('pos', 'Posición dada como', [['r', 'Distancia al centro r'], ['h', 'Altura h sobre la superficie']]), F('r1', 'Punto 1', 'm', 0), SEL('p2', 'Segundo punto', [['no', 'No'], ['si', 'Sí, para comparar y calcular el trabajo']]), F('r2', 'Punto 2', 'm', 0, null, p => p.p2 === 'si')],
+      SEL('pos', 'Posición dada como', [['r', 'Distancia al centro r'], ['h', 'Altura h sobre la superficie'], ['d', 'Profundidad bajo la superficie (interior)']]), F('r1', 'Punto 1', 'm', 0), SEL('p2', 'Segundo punto', [['no', 'No'], ['si', 'Sí, para comparar y calcular el trabajo']]), F('r2', 'Punto 2', 'm', 0, null, p => p.p2 === 'si')],
     ex: [
       ['Ej. 17.4: g a 300 km de altura sobre la Tierra → ≈ 9 N/kg', { body: 'tierra', pos: 'h', r1: 3e5, p2: 'no', m: 1 }],
       ['Ej. 17.1: Sol y Tierra (d = 1,5·10¹¹ m) → F = 3,6·10²² N', { body: 'x', M: 2e30, R: 7e8, m: 6e24, pos: 'r', r1: 1.5e11, p2: 'no' }],
       ['Ej. 17.3: planeta de 10 M⊕ y radio 20 R⊕ → g ≈ 0,25 N/kg', { body: 'x', M: 6e25, R: 1.28e8, m: 1, pos: 'h', r1: 0, p2: 'no' }],
       ['Ej. 17.6: satélite de 1500 kg, de la superficie a 500 km → ΔE ≈ 7·10⁹ J', { body: 'tierra', m: 1500, pos: 'h', r1: 0, p2: 'si', r2: 5e5 }],
       ['P20: a 5 radios terrestres del centro, satélite de 500 kg', { body: 'tierra', m: 500, pos: 'r', r1: 3.2e7, p2: 'no' }],
+      ['Tema 2 Ej. 2: a mitad de camino hacia el centro, g es la mitad', { body: 'tierra', m: 1, pos: 'd', r1: 3.2e6, p2: 'no' }],
+      ['Tema 2 Ej. 1: Plutón (M = 1,25·10²² kg, R = 1195 km) → g = 0,58 N/kg', { body: 'x', M: 1.25e22, R: 1.195e6, m: 1, pos: 'h', r1: 0, p2: 'no' }],
       ['Comprueba 2: a una altura igual al radio, g es la cuarta parte', { body: 'tierra', m: 1, pos: 'h', r1: 0, p2: 'si', r2: 6.4e6 }]
     ] },
   dos: { name: 'Campo y potencial de dos masas', fields: [F('M1', 'Masa <span class="nt">M₁</span> (izquierda)', 'kg', 1e-9), F('M2', 'Masa <span class="nt">M₂</span> (derecha)', 'kg', 1e-9), F('d', 'Distancia entre centros <span class="nt">d</span>', 'm', 1e-9),
@@ -373,6 +378,15 @@ const MD = {
       ['Fig. 17.5: g = 0 en x/d = 0,75 → M/m = 9', { M1: 9, M2: 1, d: 1, pt: 'n' }],
       ['P19: masas m y 16m → g = 0 a d/5 de la menor', { M1: 16, M2: 1, d: 5, pt: 'n' }],
       ['Dos masas iguales: el punto neutro está en el centro', { M1: 1e22, M2: 1e22, d: 1e9, pt: 'x', x: 3e8 }]
+    ] },
+  varias: { name: 'Varias masas en el plano: campo, potencial y energía', fields: [...slotM(), F('px', 'Punto P: x', 'm', NEGV), F('py', 'Punto P: y', 'm', NEGV), F('mt', 'Masa de prueba en P (para la fuerza)', 'kg', 0)],
+    note: 'Pon una masa a 0 para quitarla.',
+    ex: [
+      ['Tema 2 P8: cuatro masas de 6 kg en un cuadrado de 2 m, campo en el centro de un lado → 1,44·10⁻¹⁰ N/kg', {}],
+      ['Tema 2 P8b: las mismas cuatro masas, en el centro del cuadrado g = 0 y V = −1,1·10⁻⁹ J/kg', { px: 1, py: 1 }],
+      ['Tema 2 Ponte a prueba 5: 100, 200 y 300 kg, punto vacío del cuadrado', { m1: 100, x1: 0, y1: 0, m2: 200, x2: 0, y2: -2, m3: 300, x3: 2, y3: -2, m4: 0, px: 2, py: 0, mt: 1 }],
+      ['Tema 1 Ej. 3: masas de 1, 2 y 3 kg en un triángulo rectángulo (energía del sistema)', { m1: 1, x1: 0, y1: 0, m2: 2, x2: 0, y2: 3, m3: 3, x3: 4, y3: 0, m4: 0, px: 4, py: 3 }],
+      ['Tema 2 Ej. 3 y 4: masas de 3 y 5 kg a 4 m, punto medio → 3,3·10⁻¹¹ N/kg y −2,67·10⁻¹⁰ J/kg', { m1: 3, x1: 0, y1: 0, m2: 5, x2: 4, y2: 0, m3: 0, m4: 0, px: 2, py: 0 }]
     ] },
   orbita: { name: 'Órbitas y leyes de Kepler', fields: [...BODYF, F('m', 'Masa del satélite <span class="nt">m</span>', 'kg', 1e-9), SEL('tipo', 'Órbita', [['c', 'Circular'], ['e', 'Elíptica (leyes de Kepler)']]),
       SEL('dat', 'Dato de la órbita', [['h', 'Altura h sobre la superficie'], ['r', 'Radio de la órbita r'], ['T', 'Periodo T'], ['MT', 'Radio r y periodo T: calculo la masa del cuerpo']], p => p.tipo === 'c'),
@@ -409,18 +423,36 @@ const st = { sc: 'campo', par: {}, u: 0, playing: false };
 for (const k in DEF) st.par[k] = { ...DEF[k], ...(MD[k].ex[0][1]) };
 let R = null;
 const par = () => st.par[st.sc];
-function solve() { const p = par(); R = st.sc === 'campo' ? calcCampo(p) : st.sc === 'dos' ? calcDos(p) : st.sc === 'orbita' ? calcOrb(p) : calcEsc(p); return R; }
-const HINT = { campo: 'Compara dos puntos: g decrece con el cuadrado de la distancia y la energía potencial es negativa y crece hacia 0 al alejarse.', dos: 'Entre dos masas hay un punto donde sus campos se anulan; está más cerca de la masa menor.', orbita: 'Pulsa animar: la velocidad de la elipse es mayor en el perihelio y cambian Ek y Ep, pero la energía total se mantiene.', escape: 'Cambia la velocidad: la energía total E = Ek + Ep decide si el cuerpo queda ligado, escapa justo o escapa con velocidad sobrante.' };
+function calcVarias(p) {
+  const C = VS.map(i => ({ i, m: p['m' + i], x: p['x' + i], y: p['y' + i] })).filter(c => c.m > 0);
+  if (C.length < 1) return { err: 'Pon al menos una masa mayor que cero.' };
+  let gx = 0, gy = 0, V = 0; const parts = [];
+  for (const c of C) { const dx = c.x - p.px, dy = c.y - p.py, d = Math.hypot(dx, dy); if (d < 1e-9) return { err: `El punto P coincide con la masa ${c.i}: allí el campo no está definido (una masa no crea campo sobre sí misma).` }; const g = G * c.m / (d * d); parts.push({ i: c.i, d, gx: g * dx / d, gy: g * dy / d, g }); gx += g * dx / d; gy += g * dy / d; V -= G * c.m / d; }
+  let Ep = 0, pares = 0; for (let a = 0; a < C.length; a++) for (let b = a + 1; b < C.length; b++) { const d = Math.hypot(C[a].x - C[b].x, C[a].y - C[b].y); if (d < 1e-9) return { err: `Las masas ${C[a].i} y ${C[b].i} están en el mismo punto.` }; Ep -= G * C[a].m * C[b].m / d; pares++; }
+  const gm = Math.hypot(gx, gy);
+  return { C, gx, gy, gm, ang: Math.atan2(gy, gx) * 180 / Math.PI, V, Ep, pares, parts, F: gm * p.mt };
+}
+function solve() { const p = par(); R = st.sc === 'campo' ? calcCampo(p) : st.sc === 'varias' ? calcVarias(p) : st.sc === 'dos' ? calcDos(p) : st.sc === 'orbita' ? calcOrb(p) : calcEsc(p); return R; }
+const HINT = { varias: 'El campo se suma como vector (componentes) y el potencial como escalar: por eso g puede ser 0 con V ≠ 0.', campo: 'Compara dos puntos: g decrece con el cuadrado de la distancia y la energía potencial es negativa y crece hacia 0 al alejarse.', dos: 'Entre dos masas hay un punto donde sus campos se anulan; está más cerca de la masa menor.', orbita: 'Pulsa animar: la velocidad de la elipse es mayor en el perihelio y cambian Ek y Ep, pero la energía total se mantiene.', escape: 'Cambia la velocidad: la energía total E = Ek + Ep decide si el cuerpo queda ligado, escapa justo o escapa con velocidad sobrante.' };
 
 function results() {
   const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
   if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
   if (st.sc === 'campo') {
     const A = r.a, B = r.b;
-    o.rows.push(row('Distancia al centro r', fmtS(A.r), 'm'), row('Campo g = GM/r²', fmtS(A.g), 'N/kg', true), row('Fuerza F = m·g', fmtS(A.F), 'N'));
-    o.rows2.push(row('Potencial V = −GM/r', fmtS(A.V), 'J/kg'), row('Energía potencial Ep = m·V', fmtS(A.Ep), 'J', true), row('g en la superficie', fmtS(r.gs), 'N/kg'));
+    o.rows.push(row('Distancia al centro r', fmtS(A.r), 'm'), row(A.inside ? 'Campo interior g = GM·r/R³ = g₀·r/R' : 'Campo g = GM/r²', fmtS(A.g), 'N/kg', true), row('Fuerza F = m·g', fmtS(A.F), 'N'));
+    o.rows2.push(row(A.inside ? 'Potencial interior V = −GM(3R² − r²)/2R³' : 'Potencial V = −GM/r', fmtS(A.V), 'J/kg'), row('Energía potencial Ep = m·V', fmtS(A.Ep), 'J', true), row('g en la superficie', fmtS(r.gs), 'N/kg'));
     if (B) o.rows2.push(row('Punto 2: r', fmtS(B.r), 'm'), row('Punto 2: g', fmtS(B.g), 'N/kg', true), row('Punto 2: Ep', fmtS(B.Ep), 'J'), row('Cociente g₁/g₂', fmtS(A.g / B.g), ''), row('Trabajo del agente externo W = ΔEp = m·(V₂ − V₁)', fmtS(B.Ep - A.Ep), 'J', true), row('Trabajo de la fuerza gravitatoria', fmtS(A.Ep - B.Ep), 'J'));
-    o.means.push(`<p>g = G·M/r² = ${fmtS(G)}·${fmtS(r.M)}/(${fmtS(A.r)})² = <b>${fmtS(A.g)} N/kg</b> (es también la aceleración de caída libre). La fuerza sobre la masa m es F = m·g = <b>${fmtS(A.F)} N</b>. Si r se multiplica por 2, g se divide por 4.</p>`, `<p>El potencial es V = −GM/r = ${fmtS(A.V)} J/kg y la energía potencial Ep = m·V = <b>${fmtS(A.Ep)} J</b>: es negativa porque se toma Ep = 0 a distancia infinita.${B ? ` Para pasar del punto 1 al 2 un agente externo, a velocidad constante pequeña, hace el trabajo W = ΔEp = <b>${fmtS(B.Ep - A.Ep)} J</b>; la fuerza gravitatoria hace el trabajo opuesto.` : ''}</p>`);
+    if (A.inside) o.means.push(`<p><b>Punto interior</b> (esfera de densidad uniforme): solo atrae la masa contenida en la esfera de radio r, m′ = M·r³/R³, y por el teorema de Gauss g = G·m′/r² = <b>GM·r/R³</b> = g₀·r/R = <b>${fmtS(A.g)} N/kg</b>. Dentro, g crece linealmente desde 0 en el centro hasta su máximo g₀ = ${fmtS(r.gs)} N/kg en la superficie; fuera decrece como 1/r².</p>`);
+    if (A.inside) o.means.push(`<p>El potencial interior de la esfera homogénea es V = −GM(3R² − r²)/(2R³) = <b>${fmtS(A.V)} J/kg</b> y la energía potencial Ep = m·V = <b>${fmtS(A.Ep)} J</b>${B ? '. Con dos puntos se obtiene el trabajo W = ΔEp = <b>' + fmtS(B.Ep - A.Ep) + ' J</b>' : ''}. En el centro V vale −3GM/2R: es el mínimo.</p>`);
+    else o.means.push(`<p>g = G·M/r² = ${fmtS(G)}·${fmtS(r.M)}/(${fmtS(A.r)})² = <b>${fmtS(A.g)} N/kg</b> (es también la aceleración de caída libre). La fuerza sobre la masa m es F = m·g = <b>${fmtS(A.F)} N</b>. Si r se multiplica por 2, g se divide por 4.</p>`, `<p>El potencial es V = −GM/r = ${fmtS(A.V)} J/kg y la energía potencial Ep = m·V = <b>${fmtS(A.Ep)} J</b>: es negativa porque se toma Ep = 0 a distancia infinita.${B ? ` Para pasar del punto 1 al 2 un agente externo, a velocidad constante pequeña, hace el trabajo W = ΔEp = <b>${fmtS(B.Ep - A.Ep)} J</b>; la fuerza gravitatoria hace el trabajo opuesto.` : ''}</p>`);
+    return o;
+  }
+  if (st.sc === 'varias') {
+    o.rows.push(row('Campo g: componente x', fmtS(r.gx), 'N/kg'), row('Campo g: componente y', fmtS(r.gy), 'N/kg'), row('Módulo |g|', fmtS(r.gm), 'N/kg', true));
+    o.rows2.push(row('Dirección de g respecto al eje x', Math.abs(r.gm) < 1e-30 ? 'g = 0' : fmtS(r.ang), Math.abs(r.gm) < 1e-30 ? '' : '°'), row('Potencial V en P (suma escalar)', fmtS(r.V), 'J/kg', true), row('Fuerza sobre la masa de prueba', fmtS(r.F), 'N'), row('Energía potencial del conjunto de masas', r.pares ? fmtS(r.Ep) : '— (una sola masa)', r.pares ? 'J' : '', r.pares > 0));
+    r.parts.forEach(q => o.rows2.push(row(`Masa ${q.i}: g a ${fmtS(q.d)} m`, fmtS(q.g), 'N/kg')));
+    o.means.push(`<p><b>Principio de superposición:</b> el campo en P es la <b>suma vectorial</b> de los campos de cada masa, g = Σ G·Mᵢ/dᵢ² dirigido hacia Mᵢ. Aquí g = (${fmtS(r.gx)}, ${fmtS(r.gy)}) N/kg, de módulo <b>${fmtS(r.gm)} N/kg</b>. El potencial en cambio se suma como <b>escalar</b>: V = −Σ G·Mᵢ/dᵢ = <b>${fmtS(r.V)} J/kg</b>.</p>`, `<p>La energía potencial del sistema es la suma de las energías de cada pareja: E<sub>p</sub> = −Σ G·Mᵢ·Mⱼ/dᵢⱼ${r.pares ? ` = <b>${fmtS(r.Ep)} J</b> (${r.pares} parejas)` : ''}. Es el trabajo que habría que hacer desde fuera para separar todas las masas hasta el infinito.</p>`);
     return o;
   }
   if (st.sc === 'dos') {
@@ -464,6 +496,17 @@ function drawCampo() {
   [[r.a, cA, '1'], r.b ? [r.b, cB, '2'] : null].filter(Boolean).forEach(([q, col, n]) => { const px = x0 + q.r * sc; body(x, px, cy, 6, col, 1); const k = +n - 1, len = 14 + 56 * q.g / gmax; arrow(x, px - 8, cy + 24 + 10 * k, px - 8 - len, cy + 24 + 10 * k, col); label(x, `${n}: g = ${fmtS(q.g)} N/kg`, px, cy - 14 - 14 * k, col, 'center', 10); label(x, `r = ${fmtS(q.r)} m`, px, cy + 52 + 14 * k, col, 'center', 10); });
 }
 function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function drawVarias() {
+  const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 300), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
+  const xs = r.C.map(q => q.x).concat([p.px]), ys = r.C.map(q => q.y).concat([p.py]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), span = Math.max(x1 - x0, y1 - y0, 1e-9), pad = 52, side = Math.min(w - 2 * pad, 220), sc = side / span, cxm = (x0 + x1) / 2, cym = (y0 + y1) / 2, ox = w / 2, oy = 150;
+  const X = v => ox + (v - cxm) * sc, Y = v => oy - (v - cym) * sc, mmax = Math.max(...r.C.map(q => q.m));
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText('Rojo: campo total en P · azul: contribución de cada masa', 8, 14);
+  const gmax = Math.max(r.gm, ...r.parts.map(q => q.g), 1e-300), L = 60;
+  r.C.forEach((q, k) => { const rad = 8 + 12 * Math.cbrt(q.m / mmax); body(x, X(q.x), Y(q.y), rad, cB, 0.55); x.strokeStyle = ink; x.lineWidth = 1.5; x.beginPath(); x.arc(X(q.x), Y(q.y), rad, 0, 7); x.stroke(); label(x, String(q.i), X(q.x), Y(q.y) + 4, ink, 'center', 11); label(x, `${fmtS(q.m)} kg`, X(q.x), Y(q.y) - rad - 5, mu, 'center', 9); });
+  r.parts.forEach(q => { const l = 8 + L * q.g / gmax; arrow(x, X(p.px), Y(p.py), X(p.px) + q.gx / q.g * l, Y(p.py) - q.gy / q.g * l, cB, 1.2); });
+  if (r.gm > 1e-30) { const l = 8 + L * r.gm / gmax; arrow(x, X(p.px), Y(p.py), X(p.px) + r.gx / r.gm * l, Y(p.py) - r.gy / r.gm * l, cA, 2.6); label(x, `g = ${fmtS(r.gm)} N/kg`, X(p.px), Y(p.py) + 22, cA, 'center', 10); } else label(x, 'g = 0', X(p.px), Y(p.py) + 22, cm, 'center', 11);
+  body(x, X(p.px), Y(p.py), 5, cm, 1); label(x, 'P', X(p.px) + 9, Y(p.py) - 6, cm, 'left', 11);
+}
 function drawDos() {
   const c = $('c0'), p = par(), r = R, { x, w } = prep(c, () => 170), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cm = tok('--meet');
   const X0 = 50, X1 = w - 50, W = X1 - X0, cy = 78, rad = m => 12 + 22 * Math.cbrt(m / Math.max(p.M1, p.M2)), px = v => X0 + v / p.d * W;
@@ -500,12 +543,13 @@ function drawEscape() {
   body(x, cx, y0, 5, cA, 1); label(x, `v = ${fmtS(p.v)} m/s`, cx - 12, y0 + 18, ink, 'right', 10); label(x, `v_esc = ${fmtS(r.ve)} m/s`, w - 14, cy + 40, cm, 'right', 11); label(x, `E/m = ${fmtS(r.Et)} J/kg`, w - 14, cy + 58, ink, 'right', 11);
   arrow(x, cx, y0, cx, y0 - 30, cA);
 }
-function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ campo: drawCampo, dos: drawDos, orbita: drawOrbita, escape: drawEscape })[st.sc](); }
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ campo: drawCampo, dos: drawDos, orbita: drawOrbita, escape: drawEscape, varias: drawVarias })[st.sc](); }
 function drawPlotMain() {
   const c = $('c1'), r = R; if (!r || r.err) { c.parentElement.hidden = true; return; } c.parentElement.hidden = false; const p = par();
+  if (st.sc === 'varias') { c.parentElement.hidden = true; return; }
   if (st.sc === 'campo') {
-    const r0 = r.R, rm = Math.max(r.a.r, r.b ? r.b.r : 0) * 1.5, N = 160, pts = [], pv = []; for (let i = 0; i <= N; i++) { const rr = r0 + (rm - r0) * i / N; pts.push([rr, G * r.M / (rr * rr)]); }
-    plotG(c, { title: 'Campo g(r) = GM/r² (N/kg) fuera del cuerpo', xl: 'r (m)', xmin: 0, xmax: rm, ymin: 0, ymax: r.gs * 1.1, series: [{ c: '--B', pts }], mk: [{ x: r.a.r, y: r.a.g, c: '--A', t: '1' }].concat(r.b ? [{ x: r.b.r, y: r.b.g, c: '--meet', t: '2' }] : []) });
+    const rm = Math.max(r.a.r, r.b ? r.b.r : 0, r.R) * 1.5, N = 200, pts = []; for (let i = 0; i <= N; i++) { const rr = rm * i / N; pts.push([rr, rr < r.R ? G * r.M * rr / r.R ** 3 : G * r.M / (rr * rr)]); }
+    plotG(c, { title: 'Campo g(r) (N/kg): ∝ r dentro del cuerpo, ∝ 1/r² fuera', xl: 'r (m)', xmin: 0, xmax: rm, ymin: 0, ymax: r.gs * 1.1, series: [{ c: '--B', pts }], mk: [{ x: r.R, y: r.gs, c: '--muted', t: 'R' }, { x: r.a.r, y: r.a.g, c: '--A', t: '1' }].concat(r.b ? [{ x: r.b.r, y: r.b.g, c: '--meet', t: '2' }] : []) });
   } else if (st.sc === 'dos') {
     const N = 300, pts = [], S = G * (p.M1 + p.M2) / ((p.d / 2) ** 2) * 6; for (let i = 1; i < N; i++) { const xx = p.d * i / N; pts.push([xx / p.d, r.gv(xx)]); }
     plotG(c, { title: 'Campo g(x) entre las masas (N/kg): + hacia M₂, − hacia M₁', xl: 'x/d', xmin: 0, xmax: 1, ymin: -S, ymax: S, series: [{ c: '--B', pts }], mk: [{ x: r.x0 / p.d, y: 0, c: '--meet', t: 'g = 0' }, { x: r.xx / p.d, y: r.g, c: '--A', t: 'P' }].filter(m => m.t !== 'P' || Math.abs(r.xx - r.x0) > 1e-6 * p.d) });
@@ -537,7 +581,7 @@ function buildFields() {
     if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); st.u = 0; update(); };
     else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
   }
-  $('hint').textContent = HINT[st.sc]; $('ctl').hidden = st.sc !== 'orbita';
+  $('hint').textContent = (MD[st.sc].note ? MD[st.sc].note + ' ' : '') + HINT[st.sc]; $('ctl').hidden = st.sc !== 'orbita';
 }
 function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
 function update(skip) {
