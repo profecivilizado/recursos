@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Átomo de Bohr y espectros</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Física atómica</div>
+    <h1>Átomo de Bohr <span class="eq">ΔE = hf = hc/λ</span></h1>
+    <p>Órbitas y energías del modelo de Bohr, transiciones entre niveles con el fotón emitido o absorbido (y su color), y excitación del átomo con fotones y electrones.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (4 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const TAU = 2 * Math.PI, K = 8.988e9, QE = 1.602e-19, ME = 9.109e-31, H = 6.626e-34, C = 2.998e8, A0 = 5.29e-11, E1 = 13.6;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
+const lineD = (x, x1, y1, x2, y2, col, lw = 2) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
+const dot = (x, cx, cy, r, col, a = 1) => { x.fillStyle = col; x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.globalAlpha = 1; };
+const HG = [-10.44, -5.77, -5.55, -4.98, -3.74];
+const SYS = { 1: ['Hidrógeno (Z = 1)', 1], 2: ['Helio ionizado He⁺ (Z = 2)', 2], 3: ['Litio doblemente ionizado Li²⁺ (Z = 3)', 3], hg: ['Mercurio (niveles de la fig. 21.4b)', 0] };
+const SYSSEL = SEL('sys', 'Átomo', [['1', 'Hidrógeno (Z = 1)'], ['2', 'He⁺ (Z = 2)'], ['3', 'Li²⁺ (Z = 3)'], ['hg', 'Mercurio (niveles del libro)']]);
+const isHg = p => p.sys === 'hg';
+const nmax = p => isHg(p) ? 5 : 40;
+const Lev = (p, n) => isHg(p) ? HG[n - 1] : -E1 * Math.pow(+p.sys, 2) / (n * n);
+const wl = dE => H * C / (Math.abs(dE) * QE);
+function wlRGB(l) { l = +l; let r = 0, g = 0, b = 0; if (l >= 380 && l < 440) { r = -(l - 440) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; } else if (l < 510) { g = 1; b = -(l - 510) / 20; } else if (l < 580) { r = (l - 510) / 70; g = 1; } else if (l < 645) { r = 1; g = -(l - 645) / 65; } else if (l <= 780) { r = 1; }
+  let f = l < 420 ? 0.3 + 0.7 * (l - 380) / 40 : l > 700 ? 0.3 + 0.7 * (780 - l) / 80 : 1; if (l < 380 || l > 780) return null; return `rgb(${Math.round(255 * r * f)},${Math.round(255 * g * f)},${Math.round(255 * b * f)})`; }
+function region(l) { return l < 10 ? 'rayos X' : l < 380 ? 'ultravioleta' : l <= 780 ? 'visible' : l < 1e6 ? 'infrarrojo' : 'microondas'; }
+const SERIE = { 1: 'Lyman (UV)', 2: 'Balmer (visible)', 3: 'Paschen (IR)', 4: 'Brackett (IR)', 5: 'Pfund (IR)' };
+
+function calcBohr(p) {
+  const n = Math.round(p.n), Z = +p.sys; if (!(n >= 1)) return { err: 'n debe ser un número entero mayor o igual que 1.' };
+  const r = A0 * n * n / Z, v = TAU * K * Z * QE * QE / (n * H), Ek = E1 * Z * Z / (n * n);
+  return { n, Z, r, v, pm: ME * v, L: n * H / TAU, Ek, Ep: -2 * Ek, E: -Ek, T: TAU * r / v, vrel: v / C };
+}
+function calcTr(p) {
+  const ni = Math.round(p.ni), nf = Math.round(p.nf), N = nmax(p); if (!(ni >= 1 && nf >= 1)) return { err: 'Los niveles deben ser números enteros mayores o iguales que 1.' };
+  if (ni > N || nf > N) return { err: `Para este átomo solo hay ${N} niveles.` }; if (ni === nf) return { err: 'Elige dos niveles distintos.' };
+  const Ei = Lev(p, ni), Ef = Lev(p, nf), dE = Ef - Ei, lam = wl(dE) * 1e9;
+  return { ni, nf, Ei, Ef, dE, emi: dE < 0, lam, f: Math.abs(dE) * QE / H, ph: Math.abs(dE) * QE, serie: !isHg(p) ? SERIE[Math.min(ni, nf)] : null, reg: region(lam), col: wlRGB(lam) };
+}
+function calcExc(p) {
+  const n0 = Math.round(p.n0), N = nmax(p); if (!(n0 >= 1 && n0 <= N)) return { err: `El nivel inicial debe estar entre 1 y ${N}.` }; if (!(p.E >= 0)) return { err: 'La energía no puede ser negativa.' };
+  const E0 = Lev(p, n0), ion = isHg(p) ? -E0 : -E0, tol = 0.005; let top = n0, ex = null;
+  for (let n = n0 + 1; n <= N; n++) { const d = Lev(p, n) - E0; if (p.src === 'f') { if (Math.abs(d - p.E) < tol) { top = n; ex = 'abs'; } } else if (d <= p.E + 1e-9) top = n; }
+  let res = null, left = 0, ionz = false;
+  if (p.src === 'f') { if (ex) res = 'El fotón se absorbe: el electrón pasa al nivel n = ' + top + '.'; else if (!isHg(p) && p.E >= ion) { ionz = true; left = p.E - ion; res = 'El fotón ioniza el átomo (se absorbe) y el electrón sale con energía cinética ' + fmtS(left) + ' eV.'; } else if (isHg(p) && p.E >= ion) { ionz = true; left = p.E - ion; res = 'El fotón ioniza el átomo y el electrón sale con ' + fmtS(left) + ' eV.'; } else res = 'El fotón no se absorbe (su energía no coincide con ninguna diferencia de niveles): el átomo queda como estaba.'; }
+  else { if (p.E >= ion && !isHg(p) || (isHg(p) && p.E >= ion)) { ionz = true; left = p.E - ion; res = 'El electrón ioniza el átomo y se aleja con ' + fmtS(left) + ' eV de energía cinética.'; } else if (top > n0) { left = p.E - (Lev(p, top) - E0); res = 'El electrón excita el átomo hasta n = ' + top + ' (el más alto posible) y sale con ' + fmtS(left) + ' eV.'; } else { left = p.E; res = 'El electrón no puede excitar el átomo: rebota con toda su energía.'; } }
+  return { n0, E0, ion, top: ionz ? null : (ex || p.src === 'e') && top > n0 ? top : null, res, left, ionz, vmin: Math.sqrt(2 * ion * QE / ME), vel: Math.sqrt(2 * Math.max(left, 0) * QE / ME) };
+}
+
+const DEF = { bohr: { sc: 'bohr', sys: '1', n: 2 }, tr: { sc: 'tr', sys: '1', ni: 3, nf: 2 }, exc: { sc: 'exc', sys: '1', src: 'e', E: 10.4, n0: 1 } };
+const MD = {
+  bohr: { name: 'Modelo de Bohr: órbitas, velocidades y energías', fields: [SYSSEL, F('n', 'Número cuántico <span class="nt">n</span>', '', 1, 40, p => !isHg(p))],
+    ex: [['P14: hidrógeno en n = 2 (radio, momento, momento angular y energías)', {}], ['Estado fundamental del hidrógeno (n = 1): a₀ = 5,29·10⁻¹¹ m', { n: 1 }], ['P16: periodo de revolución en n = 1 → T = 1,52·10⁻¹⁶ s', { n: 1 }], ['P20: He⁺ en n = 1 → r = a₀/2 y E = −54,4 eV', { sys: '2', n: 1 }], ['Hidrógeno en n = 5', { n: 5 }]] },
+  tr: { name: 'Transiciones, fotones y espectros', fields: [SYSSEL, F('ni', 'Nivel inicial <span class="nt">n</span>', '', 1, 40), F('nf', 'Nivel final <span class="nt">n</span>', '', 1, 40)],
+    ex: [['Ej. 21: hidrógeno de n = 3 a n = 2 → λ = 656 nm (línea roja)', {}], ['P8: hidrógeno de n = 4 a n = 2 → 486 nm', { ni: 4, nf: 2 }], ['P17b: serie de Balmer, de n = 3 a n = 2: λ = 365·n²/(n²−4) nm', { ni: 3, nf: 2 }], ['Ej. 21.2: mercurio, primer excitado → fundamental → 4,67 eV y 2,7·10⁻⁷ m', { sys: 'hg', ni: 2, nf: 1 }], ['Ionización desde el fundamental: de n = 1 a n = 40 ≈ 13,6 eV', { ni: 1, nf: 40 }], ['Absorción: el átomo pasa de n = 1 a n = 3 absorbiendo 12,09 eV', { ni: 1, nf: 3 }]] },
+  exc: { name: 'Excitar un átomo con un fotón o un electrón', fields: [SYSSEL, SEL('src', 'Lo que llega al átomo', [['f', 'Un fotón'], ['e', 'Un electrón con esa energía cinética']]), F('E', 'Energía <span class="nt">E</span>', 'eV', 0), F('n0', 'Nivel en que está el átomo', '', 1, 40)],
+    ex: [['P10c: electrón de 10,4 eV contra hidrógeno fundamental → n = 2', {}], ['P10b: fotón de 10,4 eV → no se absorbe', { src: 'f', E: 10.4 }], ['Ej. Comprueba 5: fotón de 10,2 eV → n = 2', { src: 'f', E: 10.2 }], ['P11b-i: electrón de 10,10 eV → no excita', { E: 10.1 }], ['P11b-ii: electrón de 12,80 eV → hasta n = 4', { E: 12.8 }], ['P11b-iii: electrón de 13,25 eV → hasta n = 6', { E: 13.25 }], ['P13: electrón con 13,6 eV → ioniza y velocidad mínima', { E: 13.6 }]] }
+};
+const st = { sc: 'bohr', par: {}, u: 0, playing: false };
+for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
+let R = null;
+const par = () => st.par[st.sc];
+function solve() { const p = par(); R = ({ bohr: calcBohr, tr: calcTr, exc: calcExc })[st.sc](p); return R; }
+const HINT = { bohr: 'En el modelo de Bohr el momento angular está cuantizado, mvr = nh/2π, y de ahí salen el radio r = a₀n² y la energía −13,6/n² eV.', tr: 'Un átomo emite (o absorbe) un fotón cuando el electrón salta entre dos niveles; la energía del fotón es la diferencia de energías: ΔE = hf = hc/λ.', exc: 'Un fotón solo se absorbe si su energía coincide exactamente con una diferencia entre niveles; un electrón puede ceder solo una parte de su energía.' };
+const sci = (v, u) => fmtS(v);
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  if (st.sc === 'bohr') {
+    o.rows.push(row('Radio r = a₀n²/Z', fmtS(r.r), 'm', true), row('Velocidad v', fmtS(r.v), 'm/s'), row('Energía total E', fmtS(r.E), 'eV', true));
+    o.rows2.push(row('Momento lineal mv', fmtS(r.pm), 'kg·m/s'), row('Momento angular L = nh/2π', fmtS(r.L), 'J·s'), row('Energía cinética', fmtS(r.Ek), 'eV'), row('Energía potencial', fmtS(r.Ep), 'eV'), row('Periodo de revolución', fmtS(r.T), 's'), row('Frecuencia de giro', fmtS(1 / r.T), 'Hz'), row('Energía de ionización desde este nivel', fmtS(r.Ek), 'eV'));
+    o.means.push(`<p>Bohr impone que el momento angular solo puede valer <b>mvr = n·h/2π</b>. Junto con la fuerza de Coulomb como fuerza centrípeta (ke²/r² = mv²/r) resulta r = n²·a₀ con a₀ = h²/(4π²ke²m) = 5,29·10⁻¹¹ m, y una energía total E = −½·ke²/r = −13,6·Z²/n² eV.</p>`, `<p>La energía potencial es el doble de la total y de signo opuesto (E<sub>p</sub> = −2E<sub>k</sub>), y la energía total es negativa porque el electrón está ligado. Los periodos cumplen T² ∝ r³, igual que en la gravitación.</p>`);
+    return o;
+  }
+  if (st.sc === 'tr') {
+    o.rows.push(row('Energía del nivel inicial', fmtS(r.Ei), 'eV'), row('Energía del nivel final', fmtS(r.Ef), 'eV'), row(r.emi ? 'Se emite un fotón de' : 'Se absorbe un fotón de', fmtS(Math.abs(r.dE)), 'eV', true));
+    o.rows2.push(row('Longitud de onda λ = hc/ΔE', fmtS(r.lam * 1e-9), 'm', true), row('Longitud de onda', fmtS(r.lam), 'nm'), row('Frecuencia f = ΔE/h', fmtS(r.f), 'Hz'), row('Energía del fotón', fmtS(r.ph), 'J'), row('Región del espectro', r.reg + (r.col ? ' (color en el dibujo)' : ''), ''), ...(r.serie ? [row('Serie', r.serie, '')] : []));
+    o.means.push(`<p>El electrón pasa de un nivel a otro y el átomo emite (si baja) o absorbe (si sube) un fotón cuya energía es exactamente la diferencia de energías: <b>ΔE = hf = hc/λ</b>. Hay que pasar los eV a julios (1 eV = 1,6·10⁻¹⁹ J).</p>`, `<p>Cada elemento tiene sus propios niveles, así que sus líneas son una "huella dactilar". Las líneas oscuras del espectro de absorción coinciden con las brillantes del de emisión.</p>`);
+    return o;
+  }
+  o.rows.push(row('Energía del nivel de partida', fmtS(r.E0), 'eV'), row('Energía de ionización desde él', fmtS(r.ion), 'eV'), row('Qué ocurre', r.res, '', true));
+  if (r.top && !r.ionz) o.rows2.push(row('Nivel alcanzado', 'n = ' + r.top, '', true));
+  if (p.src === 'e' || r.ionz) o.rows2.push(row('Energía que conserva el electrón', fmtS(r.left), 'eV'), row('Velocidad del electrón al marcharse', fmtS(r.vel), 'm/s'));
+  o.rows2.push(row('Velocidad mínima de un electrón que ioniza', fmtS(r.vmin), 'm/s'));
+  o.means.push(`<p>Un <b>fotón</b> se absorbe solo si su energía es justo la diferencia entre dos niveles (o mayor que la energía de ionización). Si no, el átomo no lo absorbe.</p>`, `<p>Un <b>electrón</b> que choca puede ceder solo una parte de su energía: excita al átomo al nivel más alto que alcance su energía cinética y sigue con lo que le sobra. Para ionizar hay que aportar al menos la energía de ionización (13,6 eV en el hidrógeno fundamental).</p>`);
+  return o;
+}
+
+/* ---------- dibujo ---------- */
+function levels(x, w, h, p, hl, extra) {
+  const ink = tok('--ink'), mu = tok('--muted'), N = isHg(p) ? 5 : Math.min(7, 40), mn = isHg(p) ? -10.44 : -E1 * Math.pow(+p.sys, 2), L0 = 60, L1 = w - 30, top = 28, bot = h - 20, y = E => top + (0 - E) / (0 - mn * 1.0) * (bot - top) * 0.92;
+  const ye = E => bot - (E - mn) / (0 - mn) * (bot - top) * 0.94 - 0 + 0;
+  const Y = E => top + (-E / -mn) * 0 + ((0 - E) / (0 - mn)) * (bot - top - 10);
+  lineD(x, L0, Y(0), L1, Y(0), mu, 1); label(x, 'E = 0 (libre)', L0, Y(0) - 5, mu, 'left', 10); label(x, 'eV', 6, 14, mu, 'left', 10);
+  for (let n = 1; n <= N; n++) { const E = Lev(p, n), yy = Y(E), sel = hl && hl.includes(n); lineD(x, L0, yy, L1, yy, sel ? '#d1342f' : ink, sel ? 3.2 : 1.8); if (n <= 4 || sel) { label(x, `n = ${n}`, L0 + 4, yy - 4, sel ? '#d1342f' : ink, 'left', 10); label(x, fmtS(E), L1 - 4, yy + 12, mu, 'right', 10); } }
+  if (!isHg(p)) { label(x, '…', (L0 + L1) / 2, Y(Lev(p, N)) - 6, mu, 'center', 12); }
+  return { Y, L0, L1 };
+}
+function photon(x, x1, y1, x2, y2, col, ph) { const d = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.floor(d / 6)); x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= n; i++) { const t = i / n, a = Math.sin(t * d / 4 + ph) * 4, nx = -(y2 - y1) / d, ny = (x2 - x1) / d, X = x1 + (x2 - x1) * t + nx * a, Yy = y1 + (y2 - y1) * t + ny * a; i ? x.lineTo(X, Yy) : x.moveTo(X, Yy); } x.stroke(); }
+function drawBohr() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 320), ink = tok('--ink'), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), cx = w / 2, cy = 160, M = 142, Rmax = r.n * r.n, sc = Math.min(M / Rmax, 1e9), shown = Math.min(r.n + 1, r.n <= 3 ? 4 : r.n + 1);
+  const rad = k => Math.max(14, 14 + (M - 14) * (k * k - 1) / Math.max(1, Rmax - 1) * 0 + (M - 14) * (k * k) / (Math.max(r.n, 3) ** 2));
+  for (let k = 1; k <= Math.max(r.n, 3) && k <= 6 || k === r.n; k++) { if (k > r.n + 0 && k > 3) break; const rr = (M - 6) * k * k / (Math.max(r.n, 3) ** 2); x.setLineDash(k === r.n ? [] : [4, 4]); x.strokeStyle = k === r.n ? ink : mu; x.lineWidth = k === r.n ? 2 : 1; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.stroke(); x.setLineDash([]); label(x, 'n=' + k, cx + rr * 0.72, cy - rr * 0.72 - 3, k === r.n ? ink : mu, 'left', 10); if (k >= 6) break; }
+  dot(x, cx, cy, 6, cA, 1); label(x, `+${r.Z}e`, cx, cy + 20, cA, 'center', 10);
+  const rr = (M - 6) * r.n * r.n / (Math.max(r.n, 3) ** 2), ang = (st.u * 3 / Math.pow(r.n, 1.5)) * TAU * 1.0;
+  dot(x, cx + rr * Math.cos(ang), cy - rr * Math.sin(ang), 6, cB, 1); label(x, 'e⁻', cx + rr * Math.cos(ang) + 10, cy - rr * Math.sin(ang) - 8, cB, 'left', 10);
+  label(x, `n = ${r.n} · r = ${fmtS(r.r)} m · E = ${fmtS(r.E)} eV`, 8, 14, mu, 'left', 10);
+}
+function drawTr() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 300), N = isHg(p) ? 5 : 7, g = levels(x, w, 300, p, [r.ni, r.nf]);
+  const xa = (g.L0 + g.L1) / 2 + 30, y1 = g.Y(Lev(p, Math.min(r.ni, N))), y2 = g.Y(Lev(p, Math.min(r.nf, N))), col = r.col || tok('--ink');
+  if (r.ni > N || r.nf > N) { /* nivel fuera del dibujo: se muestra en el nivel libre */ }
+  const ya = r.ni > N ? g.Y(Lev(p, N)) - 12 : y1, yb2 = r.nf > N ? g.Y(Lev(p, N)) - 12 : y2;
+  arrow(x, xa - 40, ya, xa - 40, yb2, '#d1342f'); const ym = (ya + yb2) / 2; photon(x, xa, ym, xa + 90, ym, col, 0);
+  x.fillStyle = col; label(x, r.emi ? `fotón emitido ${fmtS(r.lam)} nm` : `fotón absorbido ${fmtS(r.lam)} nm`, (g.L0 + g.L1) / 2, 170, col, 'center', 12);
+}
+function drawExc() {
+  const c = $('c0'), r = R, p = par(), { x, w } = prep(c, () => 300), N = isHg(p) ? 5 : 7, g = levels(x, w, 300, p, r.top ? [r.n0, r.top] : [r.n0]), xa = (g.L0 + g.L1) / 2;
+  if (r.top) arrow(x, xa, g.Y(Lev(p, r.n0)), xa, g.Y(Lev(p, Math.min(r.top, N))), '#d1342f');
+  else if (r.ionz) arrow(x, xa, g.Y(Lev(p, r.n0)), xa, g.Y(0), '#d1342f');
+  label(x, `${p.src === 'f' ? 'fotón' : 'electrón'} de ${fmtS(p.E)} eV`, g.L0 + 6, 14, tok('--muted'), 'left', 11);
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ bohr: drawBohr, tr: drawTr, exc: drawExc })[st.sc](); }
+function drawSpec() {
+  const c = $('c1'), p = par(), box = c.parentElement; if (st.sc !== 'tr' || !R || R.err) { box.hidden = true; return; } box.hidden = false;
+  const { x, w } = prep(c, () => 130), ink = tok('--ink'), mu = tok('--muted'), X0 = 20, X1 = w - 20, sx = l => X0 + (l - 380) / 400 * (X1 - X0), N = isHg(p) ? 5 : 10;
+  x.fillStyle = '#05060a'; x.fillRect(X0, 24, X1 - X0, 56);
+  const lines = []; for (let a = 1; a <= N; a++) for (let b = a + 1; b <= N; b++) { const l = wl(Lev(p, a) - Lev(p, b)) * 1e9; if (l >= 380 && l <= 780) lines.push([l, a, b]); }
+  lines.forEach(([l, a, b]) => { const sel = Math.min(R.ni, R.nf) === a && Math.max(R.ni, R.nf) === b; x.fillStyle = wlRGB(l); x.fillRect(sx(l) - (sel ? 2 : 1), 24, sel ? 4 : 2, 56); if (!isHg(p) && a === 2 && l >= 400) label(x, fmtS(l), sx(l), 94, mu, 'center', 9); });
+  for (let l = 400; l <= 750; l += 50) { lineD(x, sx(l), 80, sx(l), 85, mu, 1); label(x, '' + l, sx(l), 98 + 14, mu, 'center', 10); }
+  label(x, 'Espectro visible (nm): líneas del átomo elegido' + (isHg(p) ? ' — las líneas del mercurio con estos niveles están en el UV' : ''), X0, 14, mu, 'left', 10);
+  if (R.col) { const l = R.lam; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(sx(l) - 5, 22, 10, 60); }
+}
+function redraw() { drawScene(); drawSpec(); if (st.sc !== 'tr') $('c1').parentElement.hidden = true; $('ctl').hidden = st.sc !== 'bohr'; }
+
+/* ---------- interfaz ---------- */
+function buildFields() {
+  const md = MD[st.sc], p = par(); let html = '';
+  for (const fd of md.fields) {
+    if (fd.vis && !fd.vis(p)) continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + md.ex.map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of md.fields) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; if (fd.id === 'sys') { const N = nmax(p); ['n', 'ni', 'nf', 'n0'].forEach(k => { if (p[k] > N) p[k] = N; }); } buildFields(); st.u = 0; update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = HINT[st.sc];
+}
+function syncFields(skip) { const md = MD[st.sc], p = par(); for (const fd of md.fields) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  $('prog').value = Math.round(st.u * 1000); redraw(); loop();
+}
+let raf = 0, lastT = 0;
+function loop() { if (raf || !st.playing) return; raf = requestAnimationFrame(frame); }
+function frame(ts) { raf = 0; const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0; lastT = ts; if (!st.playing || !R || R.err) { lastT = 0; return; } st.u += dt / 4; if (st.u > 2) st.u -= 2; $('prog').value = Math.round(st.u * 1000); redraw(); raf = requestAnimationFrame(frame); }
+$('bPlay').onclick = () => { st.playing = !st.playing; $('bPlay').textContent = st.playing ? '❚❚ Pausa' : '▶ Animar (4 s)'; lastT = 0; loop(); };
+$('prog').oninput = e => { st.u = e.target.value / 1000; st.playing = false; $('bPlay').textContent = '▶ Animar (4 s)'; if (R && !R.err) redraw(); };
+$('scS').innerHTML = Object.keys(MD).map(k => `<option value="${k}">${MD[k].name}</option>`).join('');
+$('scS').onchange = e => { st.sc = e.target.value; st.u = 0; st.playing = false; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par[st.sc] = { ...DEF[st.sc], ...MD[st.sc].ex[+i][1] }; st.u = 0; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
