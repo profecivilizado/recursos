@@ -106,7 +106,7 @@ input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;b
   <header>
     <div class="eyebrow">Física · Física nuclear</div>
     <h1>Física nuclear <span class="eq">E = μc²</span></h1>
-    <p>Defecto de masa y energía de enlace, desintegraciones α, β y γ, ley de desintegración radiactiva, radio nuclear y fisión nuclear con la energía de combustible y centrales.</p>
+    <p>Defecto de masa y energía de enlace, desintegraciones α, β y γ, ley de desintegración radiactiva, radio nuclear, fisión con la energía de combustible y centrales, y reacciones nucleares y fusión.</p>
   </header>
 
   <div class="main">
@@ -313,6 +313,25 @@ function calcRad(p) {
   return { A, Z, R, d, rho, ratio: d / R, Ra: 1e-10 / R };
 }
 
+
+const PNAME = { '1,0': ['n', 'n'], '1,1': ['H', 'p'], '4,2': ['He', 'α'], '0,-1': ['e', 'e⁻'], '0,1': ['e', 'e⁺'], '0,0': ['γ', 'γ'] };
+const pn = (A, Z) => { const k = A + ',' + Z; return PNAME[k] ? nuc(A, Z, PNAME[k][0]) : nuc(A, Z, sym(Z)); };
+function calcRea(p) {
+  if (p.q === 'm') {
+    if (!(p.dm >= 0)) return { err: 'La masa no puede ser negativa.' };
+    const E = p.dm * 9e16; return { mode: 'm', E, kwh: E / 3.6e6, MeV: E / 1.602e-13, t: p.Pw > 0 ? E / p.Pw : null };
+  }
+  const Za = Math.round(p.Za), Aa = Math.round(p.Aa), Zb = Math.round(p.Zb), Ab = Math.round(p.Ab), Zc = Math.round(p.Zc), Ac = Math.round(p.Ac);
+  if (!(Aa >= 0 && Ab >= 0 && Ac >= 0)) return { err: 'Los números másicos no pueden ser negativos.' };
+  const Zd = Za + Zb - Zc, Ad = Aa + Ab - Ac;
+  if (Ad < 0) return { err: `El producto conocido tiene más nucleones (${Ac}) que los reactivos (${Aa + Ab}).` };
+  if (Ad === 0 && Zd !== 0 && Zd !== 1 && Zd !== -1) return { err: 'Con esos datos no sale una partícula posible: revisa Z y A.' };
+  if (Ad > 0 && (Zd < 0 || Zd > Ad)) return { err: `Sale un núcleo imposible (Z = ${Zd}, A = ${Ad}): revisa los datos.` };
+  let Q = null; if (p.Ma > 0 && p.Mb > 0 && p.Mc > 0) Q = (p.Ma + p.Mb - p.Mc - (p.Md > 0 ? p.Md : 0)) * UMEV;
+  const nk = (Aa + Ab) > 0 ? 1000 / (Aa + Ab) * 6.02e23 : null, Ekg = Q != null && nk ? nk * Q * 1.602e-13 : null;
+  return { mode: 'r', Za, Aa, Zb, Ab, Zc, Ac, Zd, Ad, Q, Ekg };
+}
+
 function calcFis(p) {
   const Z0 = Math.round(p.Z0), A0 = Math.round(p.A0), Z1 = Math.round(p.Z1), A1 = Math.round(p.A1), Z2 = Math.round(p.Z2), A2 = Math.round(p.A2), ind = p.tipo === 'n';
   if (!(A0 > 0 && A1 > 0 && A2 > 0)) return { err: 'Los números másicos deben ser positivos.' };
@@ -327,6 +346,7 @@ const DEF = {
   dec: { sc: 'dec', how: 'uno', Z: 88, A: 226, t: 'a', na: 6, nm: 4, np: 0, Mp: 226.0254, Md: 222.0176 },
   law: { sc: 'law', inc: 'N', T: 20, t: 60, C0: 1024, b: 0, tgt: 'c', Cf: 128, rho: 3, live: false },
   rad: { sc: 'rad', A: 58, Zt: 28, Ek: 4.5 },
+  rea: { sc: 'rea', q: 'r', Za: 3, Aa: 7, Zb: 1, Ab: 1, Zc: 2, Ac: 4, Ma: 7.0182, Mb: 1.0073, Mc: 4.0038, Md: 4.0038, dm: 0.054, Pw: 0 },
   fis: { sc: 'fis', tipo: 'n', inc: 'm', Z0: 92, A0: 235, Z1: 56, A1: 144, Z2: 36, A2: 89, M0: 235.0439299, M1: 143.92292, M2: 88.91781, b0: 7.59, b1: 8.27, b2: 8.62, Qov: 0, enr: 100, Pe: 0, eta: 35, th: 8760 }
 };
 const MD = {
@@ -338,6 +358,12 @@ const MD = {
     ex: [['Ej. 23.6: T½ = 20 min, 1024 g → quedan 128 g tras 60 min', {}], ['Ej. 23.6 al revés: ¿cuánto tarda en quedar 128 g?', { inc: 't', T: 20, C0: 1024, Cf: 128, tgt: 'c' }], ['Ej. 23.7: fondo 16, 80 cuentas/min iniciales, 3 vidas medias después → 24', { T: 10, C0: 80, b: 16, t: 30 }], ['P38: T½ = 3,0 min, 32 mg: tras 18 min', { T: 3, t: 18, C0: 32 }], ['P42: 10 000 → 625 cuentas/min en 36 días → T½ = 9 días', { inc: 'T', t: 36, C0: 10000, Cf: 625, tgt: 'c', b: 0 }], ['P43: fondo 20, 310 cuentas/min, T½ = 4 días, tras 4 días', { T: 4, t: 4, C0: 310, b: 20 }], ['P44: fondo 25, 565 → 160 en 12 días → T½', { inc: 'T', t: 12, C0: 565, Cf: 160, b: 25, tgt: 'c' }], ['P40: relación Y/X = 3 a los 12 min → T½ = 6 min', { inc: 'T', t: 12, tgt: 'r', rho: 3, C0: 100, b: 0 }], ['P46: K-40, relación Ar/K = 7 → edad de las rocas lunares (T½ = 1,25·10⁹ años)', { inc: 't', T: 1.25e9, tgt: 'r', rho: 7, C0: 100, b: 0 }]] },
   fis: { name: 'Fisión nuclear: energía liberada y combustible', fields: [SEL('tipo', 'Tipo de fisión', [['n', 'Inducida: el padre absorbe un neutrón'], ['s', 'Espontánea']]), F('Z0', 'Padre: número atómico <span class="nt">Z</span>', '', 1, 120), F('A0', 'Padre: número másico <span class="nt">A</span>', '', 1, 300), F('Z1', 'Fragmento 1: <span class="nt">Z</span>', '', 1, 120), F('A1', 'Fragmento 1: <span class="nt">A</span>', '', 1, 300), F('Z2', 'Fragmento 2: <span class="nt">Z</span>', '', 1, 120), F('A2', 'Fragmento 2: <span class="nt">A</span>', '', 1, 300), SEL('inc', 'Calculo la energía con', [['m', 'Masas atómicas'], ['b', 'Energías de enlace por nucleón']]), F('M0', 'Masa del padre', 'u', 1e-6, null, p => p.inc === 'm'), F('M1', 'Masa del fragmento 1', 'u', 1e-6, null, p => p.inc === 'm'), F('M2', 'Masa del fragmento 2', 'u', 1e-6, null, p => p.inc === 'm'), F('b0', 'b del padre', 'MeV', 0, null, p => p.inc === 'b'), F('b1', 'b del fragmento 1', 'MeV', 0, null, p => p.inc === 'b'), F('b2', 'b del fragmento 2', 'MeV', 0, null, p => p.inc === 'b'), F('Qov', 'Usar esta energía por fisión (0 = la calculada)', 'MeV', 0), F('enr', 'Proporción del isótopo fisionable en el combustible', '%', 1e-6, 100), F('Pe', 'Central: potencia eléctrica (0 = no calcular)', 'W', 0), F('eta', 'Central: rendimiento', '%', 1e-6, 100, p => p.Pe > 0), F('th', 'Central: tiempo de funcionamiento', 'h', 1e-9, null, p => p.Pe > 0)],
     ex: [['Ej. 24 (teoría): n + U-235 → Ba-144 + Kr-89 + 3n con masas → Q = 173 MeV', {}], ['Ej. 24.2: U-238 → La-145 + Br-90 + 3n (espontánea) con b → 159 MeV', { tipo: 's', inc: 'b', Z0: 92, A0: 238, Z1: 57, A1: 145, Z2: 35, A2: 90, b0: 7.57, b1: 8.26, b2: 8.48 }], ['P1a: n + U-235 → Zr-98 + Te-135 + 3n con masas → 184 MeV', { Z1: 40, A1: 98, Z2: 52, A2: 135, M0: 235.0439, M1: 97.9128, M2: 134.9165 }], ['P1a con energías de enlace por nucleón', { inc: 'b', Z1: 40, A1: 98, Z2: 52, A2: 135, b0: 7.5909, b1: 8.5814, b2: 8.3465 }], ['P2: U-236 → dos núcleos de paladio-117 (¿cuántos neutrones y qué energía?)', { tipo: 's', Z0: 92, A0: 236, Z1: 46, A1: 117, Z2: 46, A2: 117, M0: 236.0456, M1: 116.9178, M2: 116.9178 }], ['P4: n + U-235 → La-145 + X + 3n (X = Br-88) con b → 167 MeV', { inc: 'b', Z1: 57, A1: 145, Z2: 35, A2: 88, b0: 7.59, b1: 8.26, b2: 8.56 }], ['Ej. 24.1/24.3: 1 kg de U-235 con 185 MeV por fisión ≈ 7,6·10¹³ J', { Qov: 185 }], ['Ej. 24.3b: uranio natural (0,7 % de U-235) → 5,3·10¹¹ J/kg', { Qov: 185, enr: 0.7 }], ['Ej. 24.4: central de 800 MW con 35 % y 170 MeV por fisión → ≈ 1000 kg al año', { Qov: 170, Pe: 8e8, eta: 35, th: 8760 }], ['P8: bombilla de 60 W durante 12 h con 170 MeV por fisión', { Qov: 170, Pe: 60, eta: 100, th: 12 }]] },
+  rea: { name: 'Reacciones nucleares y fusión: completar y energía', fields: [SEL('q', 'Qué quiero calcular', [['r', 'Completar una reacción y su energía'], ['m', 'Energía equivalente a una masa (E = mc²)']]),
+      F('Za', 'Reactivo 1: <span class="nt">Z</span>', '', 0, 120, p => p.q === 'r'), F('Aa', 'Reactivo 1: <span class="nt">A</span>', '', 0, 300, p => p.q === 'r'), F('Zb', 'Reactivo 2: <span class="nt">Z</span>', '', -1, 120, p => p.q === 'r'), F('Ab', 'Reactivo 2: <span class="nt">A</span>', '', 0, 300, p => p.q === 'r'),
+      F('Zc', 'Producto conocido: <span class="nt">Z</span>', '', -1, 120, p => p.q === 'r'), F('Ac', 'Producto conocido: <span class="nt">A</span>', '', 0, 300, p => p.q === 'r'),
+      F('Ma', 'Masa del reactivo 1 (0 = no calcular energía)', 'u', 0, null, p => p.q === 'r'), F('Mb', 'Masa del reactivo 2', 'u', 0, null, p => p.q === 'r'), F('Mc', 'Masa del producto conocido', 'u', 0, null, p => p.q === 'r'), F('Md', 'Masa del producto que sale (0 si es γ o neutrino)', 'u', 0, null, p => p.q === 'r'),
+      F('dm', 'Masa que se convierte en energía', 'kg', 0, null, p => p.q === 'm'), F('Pw', 'Potencia (0 = no calcular el tiempo)', 'W', 0, null, p => p.q === 'm')],
+    ex: [['P24: Li-7 + H-1 → He-4 + otro He-4: Q = 16,7 MeV', {}], ['Fusión D + T → He-4 + n (17,6 MeV, la del reactor ITER)', { Za: 1, Aa: 2, Zb: 1, Ab: 3, Zc: 2, Ac: 4, Ma: 2.0141, Mb: 3.0161, Mc: 4.0026, Md: 1.0087 }], ['P26: 2 H-2 → He-4 + γ: Q = 23,8 MeV', { Za: 1, Aa: 2, Zb: 1, Ab: 2, Zc: 2, Ac: 4, Ma: 2.0141, Mb: 2.0141, Mc: 4.0026, Md: 0 }], ['P13a: Al-27 + α → P-30 + ?', { Za: 13, Aa: 27, Zb: 2, Ab: 4, Zc: 15, Ac: 30, Ma: 0, Mb: 0, Mc: 0, Md: 0 }], ['P13c: Be-9 + α → n + ?', { Za: 4, Aa: 9, Zb: 2, Ab: 4, Zc: 0, Ac: 1, Ma: 0, Mb: 0, Mc: 0, Md: 0 }], ['P13d (Rutherford, 1919): N-14 + α → ? + H-1', { Za: 7, Aa: 14, Zb: 2, Ab: 4, Zc: 1, Ac: 1, Ma: 0, Mb: 0, Mc: 0, Md: 0 }], ['P23c: K-39 + α → ? + p', { Za: 19, Aa: 39, Zb: 2, Ab: 4, Zc: 1, Ac: 1, Ma: 0, Mb: 0, Mc: 0, Md: 0 }], ['P30: un reactor pierde 54,0 g de masa → 1,35·10⁹ kWh', { q: 'm', dm: 0.054 }], ['P19: el Sol (3,6·10²⁶ W) pierde la mitad de su masa (10³⁰ kg de 2·10³⁰): ¿cuánto tarda?', { q: 'm', dm: 1e30, Pw: 3.6e26 }]] },
   rad: { name: 'Radio nuclear y distancia de máximo acercamiento', fields: [F('A', 'Número másico del núcleo <span class="nt">A</span>', '', 1, 300), F('Zt', 'Número atómico del núcleo blanco <span class="nt">Z</span>', '', 1, 120), F('Ek', 'Energía cinética de la partícula α', 'MeV', 1e-9)],
     ex: [['Níquel (Z = 28) con partículas α de 4,5 MeV → d = 1,8·10⁻¹⁴ m', {}], ['Oro (Z = 79, A = 197) con α de 5,0 MeV', { A: 197, Zt: 79, Ek: 5 }], ['Aluminio (Z = 13, A = 27) con α de 5,0 MeV: se acercan más', { A: 27, Zt: 13, Ek: 5 }], ['Ej. 23.9: la densidad nuclear es ≈ 2·10¹⁷ kg/m³ para cualquier núcleo (mira la densidad)', { A: 12, Zt: 6, Ek: 5 }]] }
 };
@@ -345,8 +371,9 @@ const st = { sc: 'bind', par: {}, u: 0, playing: false };
 for (const k in DEF) st.par[k] = { ...DEF[k], ...MD[k].ex[0][1] };
 let R = null;
 const par = () => st.par[st.sc];
-function solve() { const p = par(); R = ({ bind: calcBind, dec: calcDec, law: calcLaw, rad: calcRad, fis: calcFis })[st.sc](p); return R; }
+function solve() { const p = par(); R = ({ bind: calcBind, dec: calcDec, law: calcLaw, rad: calcRad, fis: calcFis, rea: calcRea })[st.sc](p); return R; }
 const HINT = { bind: 'La masa de un núcleo es menor que la suma de las masas de sus nucleones; esa diferencia (defecto de masa) corresponde a la energía de enlace, E = μc², con 1 u = 931,5 MeV/c².', dec: 'En cada desintegración se conservan el número de protones (carga) y el número de nucleones.', law: 'La actividad y el número de núcleos se reducen a la mitad en cada vida media; la radiación de fondo se resta antes de aplicar la ley.', rad: 'El radio de un núcleo es R = 1,2·10⁻¹⁵ A^(1/3) m. Si la partícula α llega hasta el núcleo, la distancia de máximo acercamiento se mide igualando energía cinética y potencial.' };
+HINT.rea = 'En toda reacción nuclear se conservan la carga (Z) y el número de nucleones (A). La energía liberada es Q = Δm·931,5 MeV, con Δm = masa de los reactivos − masa de los productos; y una masa m equivale a E = m·c².';
 HINT.fis = 'En la fisión un núcleo pesado se divide en dos más ligeros (con mayor energía de enlace por nucleón) y varios neutrones; la energía liberada es Q = Δm·c² = ΣE_b(productos) − E_b(padre).';
 
 function results() {
@@ -371,6 +398,19 @@ function results() {
     o.rows.push(row('Vida media T½', fmtS(r.T), 'u. t.', p.inc === 'T'), row('Tiempo transcurrido t', fmtS(r.t), 'u. t.', p.inc === 't'), row('Vidas medias transcurridas', fmtS(r.nh), '', true));
     o.rows2.push(row('Fracción que queda', fmtS(r.f), ''), row('Fracción desintegrada', fmtS(r.dec * 100), '%'), row('Valor al final (con fondo)', fmtS(r.Cf), ''), row('Relación hijos / padres', fmtS(r.rho), ''), row('Constante de desintegración λ = ln2/T½', fmtS(r.lam), '1/u. t.'));
     o.means.push(`<p>En cada vida media la cantidad de núcleos (y la actividad) se divide por 2: <b>N = N₀·2<sup>−t/T½</sup></b>. Con radiación de fondo b, el valor medido es C = b + (C₀ − b)·2<sup>−t/T½</sup>; primero se resta el fondo.</p>`, `<p>Si no hay hijos al principio, tras n vidas medias la relación hijos/padres es 2ⁿ − 1 (1 tras una vida media, 3 tras dos, 7 tras tres). Cada núcleo tiene un 50 % de probabilidad de desintegrarse en una vida media, tanto si es nuevo como si ya ha aguantado una.</p>`);
+    return o;
+  }
+  if (st.sc === 'rea') {
+    if (r.mode === 'm') {
+      o.rows.push(row('Energía E = m·c²', fmtS(r.E), 'J', true), row('Energía', fmtS(r.kwh), 'kWh', true), row('Energía', fmtS(r.MeV), 'MeV'));
+      if (r.t != null) o.rows2.push(row('Tiempo a esa potencia', fmtS(r.t), 's', true), row('Tiempo', fmtS(r.t / 3.156e7), 'años'));
+      o.means.push('<p>Equivalencia masa-energía: <b>E = m·c²</b>, con c = 3·10⁸ m/s. 1 kWh = 3,6·10⁶ J. El tiempo que dura esa energía a una potencia P es t = E/P.</p>');
+      return o;
+    }
+    const lhs = pn(r.Aa, r.Za) + ' + ' + pn(r.Ab, r.Zb), rhs = pn(r.Ac, r.Zc) + ' + ' + pn(r.Ad, r.Zd);
+    o.rows.push(row('Reacción completa', lhs + ' → ' + rhs, '', true), row('Producto que falta', `Z = ${r.Zd}, A = ${r.Ad}${PNAME[r.Ad + ',' + r.Zd] ? ' (' + PNAME[r.Ad + ',' + r.Zd][1] + ')' : ' (' + sym(r.Zd) + '-' + r.Ad + ')'}`, ''));
+    if (r.Q != null) { o.rows.push(row(r.Q >= 0 ? 'Energía liberada Q' : 'Energía absorbida', fmtS(Math.abs(r.Q)), 'MeV', true)); o.rows2.push(row('Q', fmtS(r.Q * 1.602e-13), 'J'), ...(r.Ekg != null ? [row('Energía por kg de reactivos', fmtS(r.Ekg), 'J/kg')] : [])); o.status = r.Q >= 0 ? 'Reacción exotérmica: la masa de los productos es menor que la de los reactivos.' : 'Reacción endotérmica: hay que aportar energía.'; o.cls = r.Q >= 0 ? 'ok' : 'warn'; }
+    o.means.push('<p>Se conservan la carga y el número de nucleones: Z<sub>1</sub> + Z<sub>2</sub> = Z<sub>3</sub> + Z<sub>4</sub> y A<sub>1</sub> + A<sub>2</sub> = A<sub>3</sub> + A<sub>4</sub>. Eso permite identificar el producto que falta.</p>', '<p>La energía sale de la diferencia de masas: Q = (m<sub>reactivos</sub> − m<sub>productos</sub>)·931,5 MeV/u. La <b>fusión</b> (núcleos ligeros que se unen) y la <b>fisión</b> liberan energía porque el producto tiene mayor energía de enlace por nucleón.</p>');
     return o;
   }
   if (st.sc === 'fis') {
@@ -427,6 +467,16 @@ function drawRad() {
   label(x, 'escala logarítmica (m)', Rr, 135, mu, 'right', 10);
   [[r.R, 'R (núcleo)', cA, 40], [r.d, 'd (acercamiento)', cB, 62], [1e-10, 'átomo', mu, 40]].forEach(([v, t, col, yy]) => { const X = px(v); lineD(x, X, yy + 6, X, 90, col, 2); dot(x, X, 90, 4, col); label(x, t + ' ' + fmtS(v), X, yy, col, X > Rr - 90 ? 'right' : X < L + 60 ? 'left' : 'center', 10); });
 }
+function drawRea() {
+  const c = $('c0'), r = R, { x, w } = prep(c, () => 200), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), ink = tok('--ink'), cy = 90;
+  if (r.mode === 'm') { label(x, 'masa m', w * 0.18, cy + 5, cB, 'center', 18); arrow(x, w * 0.3, cy, w * 0.7, cy, mu, 3); label(x, 'E = m·c²', w * 0.5, cy - 12, ink, 'center', 14); label(x, `${fmtS(r.E)} J`, w * 0.84, cy - 6, cA, 'center', 18); label(x, `${fmtS(r.kwh)} kWh`, w * 0.84, cy + 18, cA, 'center', 13); return; }
+  const rad = A => 9 + 3.2 * Math.cbrt(Math.max(A, 0.2)), items = [[r.Aa, r.Za, cB], [r.Ab, r.Zb, cB], null, [r.Ac, r.Zc, cA], [r.Ad, r.Zd, cA]], lab = (A, Z) => PNAME[A + ',' + Z] ? PNAME[A + ',' + Z][1] : sym(Z) + '-' + A;
+  const xs = [w * 0.09, w * 0.27, w * 0.45, w * 0.62, w * 0.82];
+  items.forEach((q, i) => { if (!q) { arrow(x, xs[i] - 30, cy, xs[i] + 30, cy, mu, 3); return; } dot(x, xs[i], cy, rad(q[0]), q[2], q[0] ? 0.9 : 0.35); label(x, lab(q[0], q[1]), xs[i], cy + rad(q[0]) + 16, ink, 'center', 11); label(x, `A=${q[0]} · Z=${q[1]}`, xs[i], cy - rad(q[0]) - 8, mu, 'center', 10); });
+  label(x, '+', (xs[0] + xs[1]) / 2, cy + 5, ink, 'center', 18); label(x, '+', (xs[3] + xs[4]) / 2, cy + 5, ink, 'center', 18);
+  if (r.Q != null) label(x, `Q = ${fmtS(r.Q)} MeV`, w / 2, 24, r.Q >= 0 ? cA : mu, 'center', 13);
+  label(x, 'el último producto es el que se deduce', 8, 188, mu, 'left', 10);
+}
 function drawFis() {
   const c = $('c0'), r = R, { x, w } = prep(c, () => 230), mu = tok('--muted'), cA = tok('--A'), cB = tok('--B'), ink = tok('--ink'), t = st.u === 0 ? 1 : st.u / 2, cy = 115, X0 = 50, XC = w * 0.38, ph = (a, b) => clamp((t - a) / (b - a), 0, 1), rad = A => 7 + 2.6 * Math.cbrt(A);
   const rr0 = rad(r.A0);
@@ -436,7 +486,7 @@ function drawFis() {
     for (let i = 0; i < r.N; i++) { const ang = -0.8 + i * (1.6 / Math.max(1, r.N - 1)) + (r.N === 1 ? 0.8 : 0), len = 40 + 150 * s; dot(x, XC + dx * 0.5 + Math.cos(ang) * len * 0.9, cy + Math.sin(ang) * len * 0.9 * 0.5 - 0, 4, mu); } if (s > 0.9) label(x, `+ ${r.N} neutrones · Q = ${fmtS(r.Q)} MeV`, w - 8, 18, ink, 'right', 11); }
   label(x, r.ind ? 'fisión inducida por un neutrón' : 'fisión espontánea', 8, 18, mu, 'left', 10);
 }
-function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ bind: drawBind, dec: drawDec, law: drawLaw, rad: drawRad, fis: drawFis })[st.sc](); }
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } ({ bind: drawBind, dec: drawDec, law: drawLaw, rad: drawRad, fis: drawFis, rea: drawRea })[st.sc](); }
 function redraw() { drawScene(); const c1 = $('c1'); if (st.sc === 'law' && R && !R.err) { c1.parentElement.hidden = false; drawLawPlot(); } else c1.parentElement.hidden = true; $('ctl').hidden = !(st.sc === 'law' || st.sc === 'dec' || st.sc === 'fis'); }
 
 /* ---------- interfaz ---------- */
