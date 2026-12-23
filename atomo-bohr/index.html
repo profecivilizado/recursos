@@ -271,7 +271,7 @@ function plot(c, o) {
 /* =====================================================================
    FÍSICA
    ===================================================================== */
-const TAU = 2 * Math.PI, K = 9e9, QE = 1.602e-19, ME = 9.109e-31, H = 6.626e-34, C = 2.998e8, A0 = 5.29e-11, E1 = 13.6;
+const TAU = 2 * Math.PI, K = 9e9, QE = 1.6e-19, ME = 9.1e-31, H = 6.63e-34, C = 3e8, A0 = 5.29e-11, E1 = 13.6;
 const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
 const SEL = (id, lab, opts, vis) => ({ id, lab, sel: opts, vis });
 const lineD = (x, x1, y1, x2, y2, col, lw = 2) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };

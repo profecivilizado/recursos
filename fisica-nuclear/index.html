@@ -287,7 +287,7 @@ function calcBind(p) {
   let mu, Eb, M;
   if (p.inc === 'b') { if (!(p.b >= 0)) return { err: 'La energía de enlace por nucleón no puede ser negativa.' }; Eb = p.b * A; mu = Eb / UMEV; M = Z * MPU + N * MNU - mu; }
   else { if (!(p.M > 0)) return { err: 'La masa debe ser positiva.' }; mu = p.mt === 'a' ? Z * MHU + N * MNU - p.M : Z * MPU + N * MNU - p.M; Eb = mu * UMEV; M = p.mt === 'a' ? p.M - Z * MEU : p.M; }
-  return { Z, A, N, mu, Eb, b: Eb / A, M, MM: M * UMEV, sep: Z * MPU + N * MNU, EbJ: Eb * 1.602e-13 };
+  return { Z, A, N, mu, Eb, b: Eb / A, M, MM: M * UMEV, sep: Z * MPU + N * MNU, EbJ: Eb * 1.6e-13 };
 }
 function calcDec(p) {
   let Z = Math.round(p.Z), A = Math.round(p.A); if (!(A >= 1 && Z >= 0 && Z <= A)) return { err: 'Revisa Z y A: debe cumplirse 0 ≤ Z ≤ A.' };
@@ -319,7 +319,7 @@ const pn = (A, Z) => { const k = A + ',' + Z; return PNAME[k] ? nuc(A, Z, PNAME[
 function calcRea(p) {
   if (p.q === 'm') {
     if (!(p.dm >= 0)) return { err: 'La masa no puede ser negativa.' };
-    const E = p.dm * 9e16; return { mode: 'm', E, kwh: E / 3.6e6, MeV: E / 1.602e-13, t: p.Pw > 0 ? E / p.Pw : null };
+    const E = p.dm * 9e16; return { mode: 'm', E, kwh: E / 3.6e6, MeV: E / 1.6e-13, t: p.Pw > 0 ? E / p.Pw : null };
   }
   const Za = Math.round(p.Za), Aa = Math.round(p.Aa), Zb = Math.round(p.Zb), Ab = Math.round(p.Ab), Zc = Math.round(p.Zc), Ac = Math.round(p.Ac);
   if (!(Aa >= 0 && Ab >= 0 && Ac >= 0)) return { err: 'Los números másicos no pueden ser negativos.' };
@@ -328,7 +328,7 @@ function calcRea(p) {
   if (Ad === 0 && Zd !== 0 && Zd !== 1 && Zd !== -1) return { err: 'Con esos datos no sale una partícula posible: revisa Z y A.' };
   if (Ad > 0 && (Zd < 0 || Zd > Ad)) return { err: `Sale un núcleo imposible (Z = ${Zd}, A = ${Ad}): revisa los datos.` };
   let Q = null; if (p.Ma > 0 && p.Mb > 0 && p.Mc > 0) Q = (p.Ma + p.Mb - p.Mc - (p.Md > 0 ? p.Md : 0)) * UMEV;
-  const nk = (Aa + Ab) > 0 ? 1000 / (Aa + Ab) * 6.02e23 : null, Ekg = Q != null && nk ? nk * Q * 1.602e-13 : null;
+  const nk = (Aa + Ab) > 0 ? 1000 / (Aa + Ab) * 6.02e23 : null, Ekg = Q != null && nk ? nk * Q * 1.6e-13 : null;
   return { mode: 'r', Za, Aa, Zb, Ab, Zc, Ac, Zd, Ad, Q, Ekg };
 }
 
@@ -337,7 +337,7 @@ function calcFis(p) {
   if (!(A0 > 0 && A1 > 0 && A2 > 0)) return { err: 'Los números másicos deben ser positivos.' };
   const N = A0 + (ind ? 1 : 0) - A1 - A2; if (Z0 !== Z1 + Z2) return { err: `No se conserva la carga: Z del padre = ${Z0} y la suma de los fragmentos = ${Z1 + Z2}.` }; if (N < 0) return { err: 'Los fragmentos tienen más nucleones que el padre: no se conserva el número másico.' };
   let Q; if (p.inc === 'b') Q = A1 * p.b1 + A2 * p.b2 - A0 * p.b0; else Q = (p.M0 + (ind ? MNU : 0) - p.M1 - p.M2 - N * MNU) * UMEV;
-  const Qu = p.Qov > 0 ? p.Qov : Q, ef = p.enr > 0 ? p.enr / 100 : 1, QJ = Qu * 1.602e-13, nkg = 1000 / A0 * 6.02e23, Ekg = nkg * QJ;
+  const Qu = p.Qov > 0 ? p.Qov : Q, ef = p.enr > 0 ? p.enr / 100 : 1, QJ = Qu * 1.6e-13, nkg = 1000 / A0 * 6.02e23, Ekg = nkg * QJ;
   let plant = null; if (p.Pe > 0) { const eta = (p.eta > 0 ? p.eta : 100) / 100, Eel = p.Pe * p.th * 3600, Eth = Eel / eta, nf = Eth / QJ, m235 = nf * A0 * 1.66e-27; plant = { Eel, Eth, nf, m235, fuel: m235 / ef }; }
   return { Z0, A0, Z1, A1, Z2, A2, N, ind, Q, Qu, ef, Ekg, Efuel: Ekg * ef, plant, frac: Qu / (A0 * 931.5) };
 }
@@ -409,7 +409,7 @@ function results() {
     }
     const lhs = pn(r.Aa, r.Za) + ' + ' + pn(r.Ab, r.Zb), rhs = pn(r.Ac, r.Zc) + ' + ' + pn(r.Ad, r.Zd);
     o.rows.push(row('Reacción completa', lhs + ' → ' + rhs, '', true), row('Producto que falta', `Z = ${r.Zd}, A = ${r.Ad}${PNAME[r.Ad + ',' + r.Zd] ? ' (' + PNAME[r.Ad + ',' + r.Zd][1] + ')' : ' (' + sym(r.Zd) + '-' + r.Ad + ')'}`, ''));
-    if (r.Q != null) { o.rows.push(row(r.Q >= 0 ? 'Energía liberada Q' : 'Energía absorbida', fmtS(Math.abs(r.Q)), 'MeV', true)); o.rows2.push(row('Q', fmtS(r.Q * 1.602e-13), 'J'), ...(r.Ekg != null ? [row('Energía por kg de reactivos', fmtS(r.Ekg), 'J/kg')] : [])); o.status = r.Q >= 0 ? 'Reacción exotérmica: la masa de los productos es menor que la de los reactivos.' : 'Reacción endotérmica: hay que aportar energía.'; o.cls = r.Q >= 0 ? 'ok' : 'warn'; }
+    if (r.Q != null) { o.rows.push(row(r.Q >= 0 ? 'Energía liberada Q' : 'Energía absorbida', fmtS(Math.abs(r.Q)), 'MeV', true)); o.rows2.push(row('Q', fmtS(r.Q * 1.6e-13), 'J'), ...(r.Ekg != null ? [row('Energía por kg de reactivos', fmtS(r.Ekg), 'J/kg')] : [])); o.status = r.Q >= 0 ? 'Reacción exotérmica: la masa de los productos es menor que la de los reactivos.' : 'Reacción endotérmica: hay que aportar energía.'; o.cls = r.Q >= 0 ? 'ok' : 'warn'; }
     o.means.push('<p>Se conservan la carga y el número de nucleones: Z<sub>1</sub> + Z<sub>2</sub> = Z<sub>3</sub> + Z<sub>4</sub> y A<sub>1</sub> + A<sub>2</sub> = A<sub>3</sub> + A<sub>4</sub>. Eso permite identificar el producto que falta.</p>', '<p>La energía sale de la diferencia de masas: Q = (m<sub>reactivos</sub> − m<sub>productos</sub>)·931,5 MeV/u. La <b>fusión</b> (núcleos ligeros que se unen) y la <b>fisión</b> liberan energía porque el producto tiene mayor energía de enlace por nucleón.</p>');
     return o;
   }
