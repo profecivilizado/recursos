@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Tema de Profe Civilizado (botón 🌓) y modo incrustado (?embed) */
+(function () {
+  var r = document.documentElement;
+  try { var t = localStorage.getItem("pc-theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+  if (/[?&]embed\b/.test(location.search)) r.classList.add("embed");
+  addEventListener("storage", function (e) {
+    if (e.key === "pc-theme" && (e.newValue === "dark" || e.newValue === "light")) r.setAttribute("data-theme", e.newValue);
+  });
+})();
+</script>
+<style>
+body{margin:0}
+.embed body{padding-block:4px 16px}
+.embed .wrap > header{display:none}
+</style>
+<title>Difracción e interferencia con rendijas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f6fa; --panel:#ffffff; --ink:#15203a; --muted:#5a6479; --line:#d6dde8; --ground:#e6ebf3;
+  --A:#df4a1c; --B:#1f55d6; --meet:#7b3fc4; --vel:#0b8a5c;
+  --chip-n:#eef1f6; --chip-warn:#fdeee7; --chip-warn-ink:#a3360f;
+  --btn:#eef2f8; --btn-hover:#e2e8f2; --accent:#df4a1c;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+    --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+    --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+    --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1420; --panel:#151d2b; --ink:#e7ecf5; --muted:#9aa5ba; --line:#28344a; --ground:#1f2a3c;
+  --A:#ff7c4f; --B:#6e9dff; --meet:#c49bff; --vel:#3fd09a;
+  --chip-n:#1e283a; --chip-warn:#3a1d12; --chip-warn-ink:#ffab88;
+  --btn:#1d2738; --btn-hover:#253148; --accent:#ff7c4f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px}
+header{display:grid;gap:4px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--f-display);letter-spacing:-.02em;margin:6px 0 2px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+h2{font:700 14px/1.2 var(--f-display);letter-spacing:.04em;margin:0;text-transform:uppercase}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.left{display:grid;gap:14px;position:sticky;top:12px;min-width:0}
+@media (max-width:980px){.left{position:static}}
+.right{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+canvas{display:block;width:100%;border-radius:8px}
+.cwrap{min-width:0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tbar[hidden]{display:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;line-height:1.2}
+button:hover{background:var(--btn-hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+/* ω y φ en mayúsculas se confunden con Ω y Φ */
+.ro .k,.field label span:not(.u){text-transform:none !important;letter-spacing:.01em !important}
+button.play{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700;min-width:116px}
+select{font:14px var(--f-body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;max-width:100%;width:100%}
+.note{font-size:13px;color:var(--muted);margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font:600 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field label .nt{text-transform:none}
+.field .u{font:12px var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+input[type=text]{font:600 15px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+@media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fgrid .full{grid-column:1/-1}
+.means{display:grid;gap:8px;font-size:15px}
+.means p{margin:0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.ro .k{font:600 11px/1.25 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ro .k .nt{text-transform:none}
+.ro .v{font:600 16px/1.4 var(--f-mono);font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.unit{color:var(--muted);font:13px var(--f-mono)}
+.status{border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;background:var(--chip-n)}
+.status.warn{background:var(--chip-warn);color:var(--chip-warn-ink);font-weight:700}
+.status.ok{color:var(--vel);font-weight:700}
+.sub{font:700 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Física · Ondas</div>
+    <h1>Difracción con rendijas <span class="eq">d sen θ = nλ</span></h1>
+    <p>Una rendija, dos rendijas con anchura y redes de difracción: mira el patrón en la pantalla y su gráfica de intensidad, y comprueba cómo cambian al variar la anchura de la rendija, la separación, la longitud de onda o el número de rendijas.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="card">
+        <div class="tbar" id="ctl"><button id="bPlay" class="play" style="min-width:190px">▶ Animar (1 periodo = 3 s)</button><label style="display:flex;align-items:center;gap:8px;flex:1 1 200px;font:600 12px var(--f-mono);color:var(--muted)">Avance<input type="range" id="prog" min="0" max="2000" value="0" style="flex:1;min-width:0"></label></div>
+        <div class="cwrap"><canvas id="c0" aria-label="Esquema de la situación"></canvas></div>
+        <div class="cwrap"><canvas id="c1" aria-label="Gráfica"></canvas></div>
+        <p class="note" id="hint"></p>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>1 · Situación</h2>
+        <select id="scS" aria-label="Situación"></select>
+        <div class="field"><label for="exS">Ejemplo de partida</label><select id="exS"></select></div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+      <div class="card">
+        <h2>2 · Resultados</h2>
+        <div class="status" id="status" hidden></div>
+        <div class="res" id="res"></div>
+        <div class="sub" id="sub2">Detalle</div>
+        <div class="res" id="res2"></div>
+      </div>
+      <div class="card">
+        <h2>3 · Cómo se calcula</h2>
+        <div class="means" id="means"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const fmtS = n => {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e6 || a < 1e-3) {
+    const [m, e] = a.toExponential(2).split('e');
+    return sg + m.replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + '·10' + String(+e).split('').map(c => SUP[c] || c).join('');
+  }
+  return sg + Number(a.toPrecision(4)).toLocaleString('es-ES', { useGrouping: false, maximumSignificantDigits: 4 });
+};
+const plain = n => { if (!isFinite(n)) return ''; return String(+n.toPrecision(5)).replace('.', ','); };
+const parseNum = s => { const x = Number(String(s).trim().replace(',', '.').replace('−', '-')); return isFinite(x) ? x : NaN; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mono = (s, w = 400) => `${w} ${s}px "JetBrains Mono", ui-monospace, monospace`;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nice = span => { const r = span / 5, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const U = (s, u) => `${s}<span class="unit"> ${u}</span>`;
+const row = (k, v, u, hl) => ({ k, v: u ? U(v, u) : v, hl });
+const D2R = Math.PI / 180;
+const sum = a => a.reduce((s, e) => s + e.v, 0);
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+function prep(c, hFn) {
+  const w = Math.max(200, Math.floor(c.parentElement.clientWidth)), h = Math.round(hFn(w)), d = devicePixelRatio || 1, key = w + 'x' + h + '@' + d;
+  if (c._k !== key) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; c._k = key; }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+function label(x, t, px, py, col, align = 'left', sz = 12) {
+  x.font = mono(sz, 700); const tw = x.measureText(t).width, W = x.canvas.clientWidth || 9999;
+  let Lx = align === 'center' ? px - tw / 2 : align === 'right' ? px - tw : px; Lx = clamp(Lx, 4, Math.max(4, W - 4 - tw)); px = align === 'center' ? Lx + tw / 2 : align === 'right' ? Lx + tw : Lx;
+  x.textAlign = align; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = tok('--panel'); x.strokeText(t, px, py); x.fillStyle = col; x.fillText(t, px, py);
+}
+function arrow(x, x1, y1, x2, y2, col, lw = 2.6, dash) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1) return;
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]);
+  const a = Math.atan2(dy, dx), hl = Math.min(9, L * 0.5);
+  x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4)); x.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); x.closePath(); x.fill();
+}
+function plot(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 48, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin || 0, px = v => L + v / o.xmax * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14);
+  x.font = mono(10); x.fillStyle = mu; x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillText(fmtS(v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax); x.textAlign = 'center'; for (let v = 0; v <= o.xmax + 1e-9; v += sx) x.fillText(fmtS(v), px(v), B + 13);
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  if (y0 < 0) { x.strokeStyle = mu; x.lineWidth = 1; x.beginPath(); x.moveTo(L, py(0)); x.lineTo(Rr, py(0)); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.hl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.6; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(L, py(l.y)); x.lineTo(Rr, py(l.y)); x.stroke(); x.setLineDash([]); label(x, l.t, Rr - 2, py(l.y) - 5, tok(l.c), 'right', 10); });
+  (o.series || []).forEach(s => { x.strokeStyle = tok(s.c); x.lineWidth = 2.6; x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); });
+  (o.mk || []).forEach(m => { x.fillStyle = tok(m.c); x.strokeStyle = tok('--panel'); x.lineWidth = 2; x.beginPath(); x.arc(px(m.x), py(m.y), 5, 0, 7); x.fill(); x.stroke(); if (m.t) label(x, m.t, px(m.x) + (px(m.x) > Rr - 90 ? -8 : 8), py(m.y) - 8, tok(m.c), px(m.x) > Rr - 90 ? 'right' : 'left', 10); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.4; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); if (l.t) label(x, l.t, px(l.x) + 4, T + 12, tok(l.c), 'left', 10); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, c]) => { x.fillStyle = tok(c); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+
+/* =====================================================================
+   FÍSICA
+   ===================================================================== */
+const D2 = Math.PI / 180;
+const F = (id, lab, u, min, max, vis) => ({ id, lab, u, min, max, vis });
+const SEL = (id, lab, opts, vis, on) => ({ id, lab, sel: opts, vis, on });
+
+function plotN(c, o) {
+  const { x, w, h } = prep(c, w => w < 480 ? 250 : 240), ink = tok('--ink'), mu = tok('--muted'), ln = tok('--line');
+  const L = 50, Rr = w - 12, T = 24, B = h - 30, y0 = o.ymin ?? 0, x0 = o.xmin ?? 0, px = v => L + (v - x0) / (o.xmax - x0) * (Rr - L), py = v => B - (v - y0) / (o.ymax - y0) * (B - T);
+  x.font = mono(11, 700); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(o.title, 8, 14); x.font = mono(10); x.lineWidth = 1;
+  const sv = nice(o.ymax - y0); x.textAlign = 'right'; for (let v = Math.ceil(y0 / sv - 1e-9) * sv; v <= o.ymax + 1e-9; v += sv) { x.strokeStyle = ln; x.beginPath(); x.moveTo(L, py(v)); x.lineTo(Rr, py(v)); x.stroke(); x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sv * 1e-6 ? 0 : v), L - 4, py(v) + 3); }
+  const sx = nice(o.xmax - x0); x.textAlign = 'center'; for (let v = Math.ceil(x0 / sx - 1e-9) * sx; v <= o.xmax + 1e-9; v += sx) { x.fillStyle = mu; x.fillText(fmtS(Math.abs(v) < sx * 1e-6 ? 0 : v), px(v), B + 13); }
+  x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(L, T); x.lineTo(L, B); x.lineTo(Rr, B); x.stroke();
+  x.strokeStyle = mu; x.lineWidth = 1; if (x0 < 0) { x.beginPath(); x.moveTo(px(0), T); x.lineTo(px(0), B); x.stroke(); }
+  x.fillStyle = mu; x.textAlign = 'right'; x.fillText(o.xl, Rr, h - 4); x.textAlign = 'left'; x.fillText(o.yl, L + 4, T + 2);
+  (o.series || []).forEach(s => { x.strokeStyle = s.col || tok(s.c); x.lineWidth = s.lw || 2.2; x.setLineDash(s.dash || []); x.beginPath(); s.pts.forEach((q, i) => i ? x.lineTo(px(q[0]), py(q[1])) : x.moveTo(px(q[0]), py(q[1]))); x.stroke(); x.setLineDash([]); });
+  (o.vl || []).forEach(l => { x.strokeStyle = tok(l.c); x.lineWidth = 1.2; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(px(l.x), T); x.lineTo(px(l.x), B); x.stroke(); x.setLineDash([]); });
+  if (o.leg) { let lx = L + 8; o.leg.forEach(([t, cc, raw]) => { x.fillStyle = raw ? cc : tok(cc); x.fillRect(lx, T + 16, 12, 3); x.font = mono(10, 600); x.textAlign = 'left'; x.fillText(t, lx + 16, T + 22); lx += 24 + x.measureText(t).width; }); }
+}
+function colorVis(lam) { // color aproximado por longitud de onda en nm
+  const l = lam; let r = 0, g = 0, b = 0;
+  if (l < 380) { r = 0.55; b = 0.8; } else if (l < 440) { r = (440 - l) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; } else if (l < 510) { g = 1; b = (510 - l) / 20; } else if (l < 580) { r = (l - 510) / 70; g = 1; } else if (l < 645) { r = 1; g = (645 - l) / 65; } else if (l <= 780) r = 1; else { r = 0.7; }
+  return [Math.round(255 * r), Math.round(255 * g), Math.round(255 * b)];
+}
+
+/* ---------- Intensidad: N rendijas de anchura b y separación d ---------- */
+const sinc2 = v => Math.abs(v) < 1e-9 ? 1 : (Math.sin(v) / v) ** 2;
+function inten(th, lam, b, d, N) { // lam, b, d en las mismas unidades; devuelve I/I(0) (máx. central = 1)
+  const s = Math.sin(th), beta = Math.PI * b * s / lam, env = sinc2(beta); if (N === 1) return env;
+  const del = Math.PI * d * s / lam, sd = Math.sin(del), f = Math.abs(sd) < 1e-9 ? 1 : (Math.sin(N * del) / (N * sd)) ** 2;
+  return env * f;
+}
+function model(p) {
+  const N = p.sc === 'uno' ? 1 : p.sc === 'dos' ? 2 : Math.round(p.N);
+  const d = p.sc === 'red' && p.dd === 'l' ? 1000 / p.lmm : p.d;
+  const b = p.b, lam = p.lam * 1e-3; // todo en µm
+  if (!(lam > 0 && b > 0 && (N === 1 || d > 0) && N >= 1 && N <= 300)) return { err: 'Revisa los datos: todos los valores deben ser positivos (N entre 1 y 300).' };
+  if (N > 1 && b > d * 1.0001) return { err: 'La anchura de cada rendija b no puede ser mayor que la separación d entre rendijas.' };
+  const lam2 = p.sc === 'red' && p.lam2 > 0 ? p.lam2 * 1e-3 : 0;
+  const r = { N, d, b, lam, lam2, sc: p.sc, D: p.D };
+  const sb = lam / b; r.sb = sb; r.th1 = sb <= 1 ? Math.asin(sb) : NaN;
+  if (N > 1) { const sd = lam / d; r.nmax = Math.ceil(d / lam) - 1; r.angs = []; for (let n = 1; n <= r.nmax; n++) { const sn = n * sd; r.angs.push(Math.asin(sn)); } r.ratio = d / b; r.isInt = Math.abs(r.ratio - Math.round(r.ratio)) < 1e-6; r.inside = Math.ceil(r.ratio - 1e-9) - 1; r.s = lam * p.D / d; }
+  const tm = Math.min(1, Math.max(2.2 * sb, N > 1 ? 3.4 * lam / d : 0)); r.tmax = Math.asin(tm) ; if (r.tmax < 0.02) r.tmax = 0.02;
+  if (lam2) { r.lam2 = lam2; const a = Math.round(p.lam * 1e3), c = Math.round(p.lam2 * 1e3), g = (u, v) => v ? g(v, u % v) : u, gg = g(a, c); r.coin = [c / gg, a / gg]; } // n1·λ1 = n2·λ2 → n1/n2 = λ2/λ1
+  return r;
+}
+function curve(r, lam, K) {
+  const th = []; const M = 3000; for (let i = 0; i <= M; i++) th.push(-r.tmax + 2 * r.tmax * i / M);
+  if (r.N > 1) { const w = lam / (r.N * r.d); for (let n = -r.nmax; n <= r.nmax; n++) { const t = Math.asin(clamp(n * lam / r.d, -1, 1)); [-0.5, -0.25, 0, 0.25, 0.5].forEach(k => th.push(t + k * w / Math.max(0.2, Math.cos(t)))); } }
+  th.sort((a, b) => a - b); const pts = []; th.forEach(t => { if (Math.abs(t) <= r.tmax + 1e-12) pts.push([t / D2, inten(t, lam, r.b, r.d, r.N)]); }); return pts;
+}
+
+/* =====================================================================
+   MODOS
+   ===================================================================== */
+const DEF = { sc: 'uno', b: 14, d: 40, N: 4, dd: 'd', lmm: 600, lam: 700, lam2: 0, D: 2 };
+const SCN = { uno: 'Difracción por una rendija', dos: 'Dos rendijas con anchura (Young)', red: 'Varias rendijas y redes de difracción' };
+const FLD = [
+  F('b', 'Anchura de cada rendija <span class="nt">b</span>', 'µm', 1e-4), F('d', 'Separación entre rendijas <span class="nt">d</span>', 'µm', 1e-4, null, p => p.sc === 'dos' || (p.sc === 'red' && p.dd === 'd')),
+  SEL('dd', 'Dato de la red', [['d', 'Conozco la separación d'], ['l', 'Conozco las líneas por milímetro']], p => p.sc === 'red'),
+  F('lmm', 'Líneas por milímetro', 'líneas/mm', 1e-3, null, p => p.sc === 'red' && p.dd === 'l'), F('N', 'Número de rendijas <span class="nt">N</span>', '', 1, 300, p => p.sc === 'red'),
+  F('lam', 'Longitud de onda <span class="nt">λ</span>', 'nm', 1), F('lam2', 'Segunda longitud de onda (0 = ninguna)', 'nm', 0, null, p => p.sc === 'red'), F('D', 'Distancia a la pantalla <span class="nt">D</span>', 'm', 1e-6, null, p => p.sc !== 'red' || true)
+];
+const EX = {
+  uno: [
+    ['Fig. 14.47: b = 14 µm y luz roja de 700 nm → primer mínimo en 0,05 rad', { sc: 'uno', b: 14, lam: 700, D: 2 }],
+    ['Ej. 14.7: b = 2,0 µm, primer mínimo a 12,5° → λ ≈ 4,4·10⁻⁷ m', { sc: 'uno', b: 2, lam: 440, D: 2 }],
+    ['P35: b = 1,50 µm y λ = 500 nm → anchura angular del máximo central ≈ 0,67 rad', { sc: 'uno', b: 1.5, lam: 500, D: 2 }],
+    ['P36: b = 0,12 mm, λ = 600 nm y pantalla a 2,00 m → anchura central 2,0 cm', { sc: 'uno', b: 120, lam: 600, D: 2 }],
+    ['Fig. 14.48: la misma rendija con luz azul (450 nm): patrón más estrecho', { sc: 'uno', b: 14, lam: 450, D: 2 }],
+    ['λ mayor que b: ya no hay mínimos (difracción máxima)', { sc: 'uno', b: 0.6, lam: 700, D: 2 }]
+  ],
+  dos: [
+    ['Fig. 14.52: b = 3λ y d = 8λ (con λ = 500 nm)', { sc: 'dos', b: 1.5, d: 4, lam: 500, D: 1 }],
+    ['Comprueba 5: b = d/3 → el máximo de tercer orden desaparece', { sc: 'dos', b: 2, d: 6, lam: 500, D: 1 }],
+    ['P27: d = 0,12 mm, λ = 680 nm y D = 1,50 m (b muy pequeña) → s = 8,5 mm', { sc: 'dos', b: 5, d: 120, lam: 680, D: 1.5 }],
+    ['P38: d = 14 µm, λ = 700 nm y b = 4,7 µm', { sc: 'dos', b: 4.7, d: 14, lam: 700, D: 1 }],
+    ['Rendijas muy estrechas: franjas de la misma intensidad (Fig. 14.35)', { sc: 'dos', b: 0.1, d: 10, lam: 550, D: 1 }]
+  ],
+  red: [
+    ['Fig. 14.54: cuatro rendijas (dos máximos secundarios entre los principales)', { sc: 'red', N: 4, b: 1.5, d: 4, dd: 'd', lam: 500, lam2: 0, D: 1 }],
+    ['Fig. 14.55: seis rendijas (cuatro máximos secundarios)', { sc: 'red', N: 6, b: 1.5, d: 4, dd: 'd', lam: 500, lam2: 0, D: 1 }],
+    ['Fig. 14.56a: 20 rendijas con b = 3λ y d = 8λ', { sc: 'red', N: 20, b: 1.5, d: 4, dd: 'd', lam: 500, lam2: 0, D: 1 }],
+    ['Ej. 14.9: red de 600 líneas/mm y luz de 680 nm → 24,1° y 54,7° (5 máximos)', { sc: 'red', N: 100, b: 0.3, dd: 'l', lmm: 600, lam: 680, lam2: 0, D: 1 }],
+    ['Comprueba 6: luz de 400 nm y 500 nm → coinciden el orden 5 del violeta y el 4 del verde', { sc: 'red', N: 100, b: 0.3, dd: 'l', lmm: 200, lam: 400, lam2: 500, D: 1 }],
+    ['Luz de dos colores en una red de 300 líneas/mm (450 y 650 nm)', { sc: 'red', N: 100, b: 0.5, dd: 'l', lmm: 300, lam: 450, lam2: 650, D: 1 }]
+  ]
+};
+const st = { sc: 'uno', par: { ...DEF, ...EX.uno[0][1] } };
+let R = null;
+const par = () => st.par;
+function solve() { R = model(par()); return R; }
+const hintTxt = () => st.par.sc === 'uno' ? 'Cuanto más estrecha es la rendija (b pequeña), más se abre el patrón: el primer mínimo está en sen θ = λ/b.' : st.par.sc === 'dos' ? 'Las franjas de Young están moduladas por la difracción de cada rendija: aparecen dentro de la curva de la rendija simple (línea discontinua).' : 'Al aumentar N los máximos principales se estrechan y se hacen más brillantes, y los secundarios casi desaparecen. Sus posiciones no cambian.';
+const deg = r => fmtS(r / D2);
+
+function results() {
+  const p = par(), r = R, o = { rows: [], rows2: [], means: [], status: '', cls: '' };
+  if (r.err) { o.status = r.err; o.cls = 'warn'; return o; }
+  const lamS = `${fmtS(p.lam)} nm`;
+  if (p.sc === 'uno') {
+    if (isNaN(r.th1)) { o.rows.push(row('Primer mínimo', 'no existe (λ > b)', '', true)); o.status = 'La longitud de onda es mayor que la rendija: la onda se difracta en todas direcciones y no hay mínimos.'; o.cls = 'warn'; }
+    else {
+      o.rows.push(row('Primer mínimo θ = λ/b', fmtS(r.sb), 'rad', true), row('Primer mínimo (sen θ = λ/b)', deg(r.th1), '°'), row('Anchura angular del máximo central 2λ/b', fmtS(2 * r.sb), 'rad', true));
+      o.rows2.push(row('Anchura del máximo central en la pantalla 2λD/b', fmtS(2 * p.D * Math.tan(r.th1) * 100), 'cm'), row('Intensidad del primer máximo secundario', '≈ 4,7 % del central', ''));
+    }
+    o.means.push(`<p>Cada punto de la rendija actúa como una fuente de ondas. Comparando el punto de arriba con el del centro de la rendija, llegan en oposición cuando su diferencia de camino es λ/2, es decir (b/2)·sen θ = λ/2. Entonces <b>b·sen θ = λ</b> da el primer mínimo, y para ángulos pequeños <b>θ ≈ λ/b</b> (en radianes).</p>`);
+    o.means.push(`<p>Aquí: θ ≈ ${fmtS(p.lam * 1e-3)} µm / ${fmtS(p.b)} µm = ${fmtS(r.sb)} rad. El máximo central tiene la anchura angular 2λ/b y es mucho más brillante que los secundarios. <b>Cuanto más estrecha la rendija, más ancho el patrón</b>; con luz azul (λ menor) es más estrecho que con luz roja. La difracción es apreciable cuando λ es del orden de b o mayor, y despreciable si λ ≪ b.</p>`);
+  } else if (p.sc === 'dos') {
+    o.rows.push(row('Separación de franjas s = λD/d', fmtS(r.s * 1000), 'mm', true), row('Primer máximo (sen θ = λ/d)', deg(Math.asin(Math.min(1, r.lam / r.d))), '°'), row('Primer mínimo de la envolvente (sen θ = λ/b)', isNaN(r.th1) ? 'no existe' : deg(r.th1), isNaN(r.th1) ? '' : '°'));
+    o.rows2.push(row('Cociente d / b', fmtS(r.ratio), ''), row('Franjas brillantes dentro del máximo central de la difracción', `${2 * r.inside + 1}`, ''));
+    if (r.isInt) o.rows2.push(row('Órdenes que faltan', `${Math.round(r.ratio)}, ${2 * Math.round(r.ratio)}, …`, '', true));
+    o.means.push(`<p>Dos rendijas muy estrechas dan franjas de igual intensidad en sen θ = nλ/d, separadas s = λD/d = ${fmtS(r.s * 1000)} mm. Con rendijas de anchura b, la <b>difracción de cada rendija modula</b> ese patrón: la intensidad es (franjas de Young) × (curva de una rendija).</p>`);
+    o.means.push(r.isInt ? `<p>Como d/b = ${fmtS(r.ratio)} es un número entero, el máximo de interferencia de orden ${Math.round(r.ratio)} cae justo en el primer mínimo de la difracción (d·sen θ = ${Math.round(r.ratio)}λ y b·sen θ = λ a la vez): <b>ese orden no se observa</b> (ni los múltiplos).</p>` : `<p>Dentro del máximo central de la difracción caben ${2 * r.inside + 1} franjas brillantes (órdenes de −${r.inside} a +${r.inside}), pues el máximo de orden n está en sen θ = nλ/d y el primer mínimo de la difracción en λ/b.</p>`);
+  } else {
+    o.rows.push(row('Separación entre rendijas d', fmtS(r.d), 'µm', true), row('Máximo orden visible', `${r.nmax}`, '', true), row('Número de máximos principales', `${2 * r.nmax + 1}`, ''));
+    r.angs.forEach((a, i) => o.rows2.push(row(`Ángulo del orden n = ${i + 1}`, deg(a), '°')));
+    o.rows2.push(row('Máximos secundarios entre dos principales (N − 2)', `${r.N - 2}`, ''), row('Anchura angular de un máximo principal ≈ 2λ/(N·d)', fmtS(2 * r.lam / (r.N * r.d)), 'rad'), row('Intensidad central frente a una sola rendija', `N² = ${r.N * r.N}`, ''));
+    if (r.coin) { const [a, c] = r.coin; o.rows2.push(row(`Coinciden el orden ${a} de ${fmtS(p.lam)} nm y el ${c} de ${fmtS(p.lam2)} nm`, a * r.lam < r.d - 1e-9 ? 'se observa' : 'ya no cabe (sen θ > 1)', '', true)); }
+    o.means.push(`<p><b>Red de difracción:</b> los máximos principales están donde la diferencia de camino entre rendijas contiguas es un número entero de longitudes de onda: <b>d·sen θ = nλ</b> (n = 0, ±1, ±2…). Con ${p.dd === 'l' ? fmtS(p.lmm) + ' líneas/mm' : 'd = ' + fmtS(r.d) + ' µm'}, d = ${fmtS(r.d)} µm; para ${lamS}: sen θ = n·${fmtS(r.lam / r.d)}.</p>`);
+    o.means.push(`<p>El orden máximo cumple n < d/λ = ${fmtS(r.d / r.lam)}, es decir n = ${r.nmax}: ${2 * r.nmax + 1} máximos en total (${r.nmax} a cada lado más el central).</p>`);
+    o.means.push(`<p>Al aumentar el número de rendijas N: los máximos principales <b>no cambian de sitio</b>, se hacen más <b>estrechos y brillantes</b> (su intensidad es N² veces la de una rendija) y hay N − 2 máximos secundarios cada vez menos importantes. La curva discontinua es la difracción de una rendija de anchura b, que actúa de envolvente.</p>`);
+    if (r.coin) o.means.push(`<p>Dos longitudes de onda coinciden cuando n₁·λ₁ = n₂·λ₂: n₁/n₂ = ${fmtS(p.lam2)}/${fmtS(p.lam)} = ${r.coin[0]}/${r.coin[1]}, así que coinciden los órdenes ${r.coin[0]} (de ${fmtS(p.lam)} nm) y ${r.coin[1]} (de ${fmtS(p.lam2)} nm), y sus múltiplos.</p>`);
+  }
+  return o;
+}
+
+/* =====================================================================
+   DIBUJO
+   ===================================================================== */
+function line(x, x1, y1, x2, y2, col, lw = 2) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); }
+function drawStrip() {
+  const c = $('c0'), p = par(), r = R, { x, w, h } = prep(c, () => 140), ink = tok('--ink'), mu = tok('--muted'), X0 = 16, Wd = w - 32, dark = getComputedStyle(document.documentElement).colorScheme === 'dark' || document.documentElement.dataset.theme === 'dark';
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'left'; x.fillText(p.sc === 'red' ? `Pantalla: luz de ${fmtS(p.lam)} nm${r.lam2 ? ' y ' + fmtS(p.lam2) + ' nm' : ''} (las zonas claras son máximos)` : `Pantalla: franjas de la luz de ${fmtS(p.lam)} nm (las zonas claras son máximos)`, 8, 14);
+  // franja de pantalla
+  const sy = 30, sh = 70; x.fillStyle = '#05060a'; x.fillRect(X0, sy, Wd, sh);
+  const img = x.createImageData(Math.max(1, Math.round(Wd * (devicePixelRatio || 1))), 1), W = img.width; const cols = [[colorVis(p.lam), r.lam]]; if (r.lam2) cols.push([colorVis(p.lam2), r.lam2]);
+  const row1 = new Uint8ClampedArray(W * 4);
+  for (let i = 0; i < W; i++) { const t = (-1 + 2 * (i + 0.5) / W) * r.tmax; let R0 = 0, G0 = 0, B0 = 0; cols.forEach(([rgb, lam]) => { const I = Math.pow(inten(t, lam, r.b, r.d, r.N), 0.5); R0 += rgb[0] * I; G0 += rgb[1] * I; B0 += rgb[2] * I; }); row1[i * 4] = Math.min(255, R0); row1[i * 4 + 1] = Math.min(255, G0); row1[i * 4 + 2] = Math.min(255, B0); row1[i * 4 + 3] = 255; }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = 1; cv.getContext('2d').putImageData(new ImageData(row1, W, 1), 0, 0); x.imageSmoothingEnabled = false; x.drawImage(cv, X0, sy, Wd, sh);
+  x.strokeStyle = ink; x.lineWidth = 1.5; x.strokeRect(X0, sy, Wd, sh);
+  // eje de ángulos
+  const px = a => X0 + (a / r.tmax + 1) / 2 * Wd, tmDeg = r.tmax / D2, sv = nice(2 * tmDeg) ;
+  x.font = mono(10); x.fillStyle = mu; x.textAlign = 'center'; for (let v = Math.ceil(-tmDeg / sv) * sv; v <= tmDeg + 1e-9; v += sv) { const a = px(v * D2); line(x, a, sy + sh, a, sy + sh + 6, mu, 1); x.fillText(fmtS(Math.abs(v) < sv * 1e-6 ? 0 : v) + '°', a, sy + sh + 18); }
+  // marcas de órdenes y mínimos
+  if (p.sc !== 'uno') { for (let n = -r.nmax; n <= r.nmax; n++) { const a = px(Math.asin(n * r.lam / r.d)); if (Math.abs(a - px(0)) > Wd / 2) continue; if (r.isInt && r.N === 2 && n !== 0 && n % Math.round(r.ratio) === 0) continue; label(x, `${n}`, a, sy - 4, tok('--A'), 'center', 10); } }
+  if (!isNaN(r.th1)) [-1, 1].forEach(sg => { const a = px(sg * r.th1); if (a > X0 && a < X0 + Wd) { x.setLineDash([3, 3]); line(x, a, sy + sh, a, sy + sh + 24, tok('--B'), 1.2); x.setLineDash([]); } });
+  label(x, p.sc === 'uno' ? 'las rayas azules marcan los mínimos de la difracción (sen θ = λ/b)' : 'números rojos: orden n de cada máximo · rayas azules: mínimos de la difracción', 8, h - 6, mu, 'left', 10);
+}
+function drawScene() { const c = $('c0'); if (!R || R.err) { prep(c, () => 20); return; } drawStrip(); }
+function drawPlotMain() {
+  const c = $('c1'), p = par(), r = R; if (!r || r.err) { c.parentElement.hidden = true; return; } c.parentElement.hidden = false;
+  const series = [], leg = [], dens = N => N;
+  const env = []; for (let i = 0; i <= 400; i++) { const t = -r.tmax + 2 * r.tmax * i / 400; env.push([t / D2, sinc2(Math.PI * r.b * Math.sin(t) / r.lam)]); }
+  if (r.N > 1) series.push({ c: '--ink', pts: env, dash: [6, 4], lw: 1.6 });
+  const rgb = colorVis(p.lam), col = `rgb(${Math.min(200, rgb[0])},${Math.min(200, rgb[1])},${Math.min(200, rgb[2])})`;
+  const tone = v => (getComputedStyle(document.documentElement).getPropertyValue('--ink').trim());
+  series.push({ col: r.lam2 ? tok('--A') : tok('--B'), pts: curve(r, r.lam, 1), lw: 2 }); leg.push([`${fmtS(p.lam)} nm`, r.lam2 ? '--A' : '--B']);
+  if (r.lam2) { series.push({ col: tok('--vel'), pts: curve(r, r.lam2, 1), lw: 2 }); leg.push([`${fmtS(p.lam2)} nm`, '--vel']); }
+  if (r.N > 1) leg.push(['rendija simple', '--ink']);
+  const tmDeg = r.tmax / D2;
+  plotN(c, { title: 'Intensidad relativa I/I₀ frente al ángulo θ', xl: 'θ (°)', yl: 'I / I₀', xmin: -tmDeg, xmax: tmDeg, ymin: 0, ymax: 1.1, series, leg });
+}
+function redraw() { drawScene(); drawPlotMain(); }
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+function buildFields() {
+  const p = par(); let html = '';
+  for (const fd of FLD) {
+    if (fd.vis && !fd.vis(p)) continue; if (p.sc === 'uno' && fd.id === 'd') continue;
+    if (fd.sel) html += `<div class="field full"><label for="f_${fd.id}"><span>${fd.lab}</span></label><select id="f_${fd.id}">${fd.sel.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+    else html += `<div class="field"><label for="f_${fd.id}"><span>${fd.lab}</span><span class="u">${fd.u}</span></label><input type="text" id="f_${fd.id}" inputmode="decimal" autocomplete="off"></div>`;
+  }
+  $('fgrid').innerHTML = html;
+  $('exS').innerHTML = '<option value="">Elige un ejemplo…</option>' + EX[p.sc].map((e, i) => `<option value="${i}">${e[0]}</option>`).join('');
+  for (const fd of FLD) {
+    const el = $('f_' + fd.id); if (!el) continue;
+    if (fd.sel) el.onchange = e => { p[fd.id] = e.target.value; buildFields(); update(); };
+    else el.oninput = () => { const v = parseNum(el.value); el.style.borderColor = ''; if (!(v >= fd.min) || (fd.max != null && v > fd.max)) { el.style.borderColor = 'var(--A)'; return; } p[fd.id] = v; update(el); };
+  }
+  $('hint').textContent = hintTxt();
+}
+function syncFields(skip) { const p = par(); for (const fd of FLD) { const el = $('f_' + fd.id); if (!el || el === skip) continue; el.value = fd.sel ? p[fd.id] : plain(p[fd.id]); } }
+function update(skip) {
+  solve(); syncFields(skip);
+  const o = results(), rr = r => `<div class="ro${r.hl ? ' hl' : ''}"><div class="k">${r.k}</div><div class="v">${r.v}</div></div>`;
+  $('res').innerHTML = o.rows.map(rr).join(''); $('res2').innerHTML = o.rows2.map(rr).join(''); $('sub2').hidden = !o.rows2.length; $('means').innerHTML = o.means.join('');
+  const s = $('status'); s.hidden = !o.status; s.className = 'status ' + o.cls; s.textContent = o.status || '';
+  redraw();
+}
+$('ctl').hidden = true;
+$('scS').innerHTML = Object.keys(SCN).map(k => `<option value="${k}">${SCN[k]}</option>`).join('');
+$('scS').onchange = e => { const k = e.target.value; st.par = { ...DEF, ...EX[k][0][1], sc: k }; buildFields(); update(); };
+$('exS').onchange = e => { const i = e.target.value; if (i === '') return; st.par = { ...DEF, ...EX[st.par.sc][+i][1] }; buildFields(); update(); e.target.value = ''; };
+addEventListener('resize', () => R && redraw());
+new MutationObserver(() => R && redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => R && redraw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R && redraw());
+buildFields(); update();
+</script>
+</body>
+</html>
